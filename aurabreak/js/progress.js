@@ -46,5 +46,5 @@ function findGoal() {
   if (!P.perks.oolong) return via(prop('oolong'), 'Get ' + PERK.oolong.n, PERK.oolong.cost, 2.4);
   if (!P.guns.some(w => w.up)) return via(prop('forge'), 'Forge your weapon', 4000, 2.6);
   for (const k of ['matcha', 'double', 'chai']) if (!P.perks[k]) return via(prop(k), 'Get ' + PERK[k].n, PERK[k].cost, 2.4);
-  if (P.guns.some(w => !w.up)) return via(prop('forge'), 'Forge your other weapon', 4000, 2.6); return via(prop('gacha'), 'Try the mystery box', 950, 2.6);
+  if (P.guns.some(w => !w.up)) return via(prop('forge'), 'Forge your other weapon', 4000, 2.6); return via(prop('gacha'), 'Try the tombola', 950, 2.6);
 }
