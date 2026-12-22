@@ -11,13 +11,13 @@ const GUN = {
   coil: { n: 'Live Wire', up: 'Dead Circuit', dmg: 230, rate: 2.7, mag: 16, res: 112, sp: .004, rec: .035, zoom: 1.3, sy: .115, rel: 1.8, cost: 0, chain: 5 }
 };
 const PERK = {
-  phoenix: { n: 'Phoenix Brew', d: 'Get back up once when you fall', cost: 500, c: C('#ff6a2a') },
-  oolong: { n: 'Iron Oolong', d: 'Double health', cost: 2000, c: C('#c8202e') },
-  matcha: { n: 'Bitter Matcha', d: 'Reload twice as fast', cost: 1500, c: C('#2fbf71') },
-  chai: { n: 'Rush Chai', d: 'Move faster, dash more often', cost: 1500, c: C('#ffd22e') },
-  double: { n: 'Black Brew', d: 'Fire a third faster', cost: 2500, c: C('#8a5aff') }
+  phoenix: { n: 'Second Life', d: 'Get back up once when you fall', cost: 500, c: C('#ff6a2a') },
+  oolong: { n: 'Double Health', d: 'Take twice the hits', cost: 2000, c: C('#c8202e') },
+  matcha: { n: 'Fast Reload', d: 'Reload in half the time', cost: 1500, c: C('#2fbf71') },
+  chai: { n: 'Fast Feet', d: 'Move faster, dodge more often', cost: 1500, c: C('#ffd22e') },
+  double: { n: 'Rapid Fire', d: 'Shoot a third faster', cost: 2500, c: C('#8a5aff') }
 };
-const DROP = { pAmmo: 'Max ammo', pX2: 'Double points', pStar: 'One hit breaks', pBoom: 'Shockwave', pFix: 'Windows sealed' };
+const DROP = { pAmmo: 'Max ammo', pX2: 'Double points', pStar: 'Instant kill', pBoom: 'Wipe-out', pFix: 'Windows sealed' };
 const DIFF = [{ n: 'Easy', d: .5, hp: .85 }, { n: 'Standard', d: 1, hp: 1 }, { n: 'Merciless', d: 1.45, hp: 1.2 }];
 const BOSSES = ['brack', 'static', 'nox'];
 const BNAME = { brack: 'General Brack', static: 'Madame Static', nox: 'Emperor Nox' };
@@ -49,30 +49,31 @@ function drawParts(dt) {
 }
 
 /* ---------- run set-up ---------- */
-const blankGun = (id, up = false) => { const g = GUN[id], k = up ? 1.5 : 1; return { id, up, mag: g.mag * k | 0, res: g.res * k | 0 }; };
-const gstat = w => { const g = GUN[w.id], k = w.up ? 1.5 : 1; return { ...g, dmg: g.dmg * (w.up ? 2.4 : 1), mag: g.mag * k | 0, res: g.res * k | 0 }; };
+const gstat = w => { const g = GUN[w.id], k = (w.up ? 1.5 : 1) * (1 + .25 * U('mag')); return { ...g, dmg: g.dmg * (w.up ? 2.4 : 1) * (1 + .15 * U('dmg')), rate: g.rate * (1 + .12 * U('rate')), rel: g.rel / (1 + .25 * U('rel')), mag: g.mag * k | 0, res: g.res * k | 0 }; };
+const blankGun = (id, up = false) => { const g = gstat({ id, up }); return { id, up, mag: g.mag, res: g.res }; };
 function newRun(lvi, story, cp) {
   if (!G.lv || G.lvi !== lvi || G.lvUsed) { G.lv = new Level(lvi); G.lvi = lvi; } G.lvUsed = true;
   const L = G.lv, [x, z] = L.world(...L.def.start);
-  Object.assign(G, { story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0 });
-  Object.assign(P, { x, z, y: 0, yaw: L.def.yaw, pitch: 0, vx: 0, vz: 0, hp: 100, max: 100, pts: [500, 1500, 2500][story ? lvi : 0], score: 0, guns: [blankGun('pop')], gi: 0, cool: 0, relT: 0, relD: 1, aim: 0, dashT: 0, dashCd: 0, inv: 0, aura: story ? 0 : 0, fp: 0, fpT: 0, perks: {}, rec: 0, recY: 0, bob: 0, hurtT: 9, swap: 0, kick: 0, beam: null, dead: false, swayX: 0, swayY: 0, down: 0, run: 0, lr: 0, back: 0, perf: 0, drink: 0, autoRel: 0, flash: 0 }); G.cam.fov = 1; G.ts = 1;
-  if (story && lvi > 0) P.guns.push(blankGun('buzz'));
-  if (cp) { Object.assign(P, { pts: cp.pts, score: cp.score, guns: cp.guns.map(g => ({ ...blankGun(g.id, g.up), res: Math.max(g.res, gstat(g).res * .5 | 0) })), perks: { ...cp.perks }, aura: cp.aura, gi: 0 }); if (P.perks.oolong) P.max = P.hp = 200; for (const d of cp.doors) { L.doors[d].opening = true; L.doors[d].open = 1; } L.power = cp.power; G.round = cp.round - 1; G.kills = cp.kills || 0; }
+  Object.assign(G, { story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, later: [], stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0 });
+  Object.assign(P, { x, z, y: 0, yaw: L.def.yaw, pitch: 0, vx: 0, vz: 0, hp: 100, max: 100, pts: [500, 1500, 2500][story ? lvi : 0], score: 0, guns: [blankGun('pop')], gi: 0, cool: 0, relT: 0, relD: 1, aim: 0, dashT: 0, dashCd: 0, inv: 0, up: {}, slots: 2, shotN: 0, zm: 0, adsT: 0, idleT: 0, melT: 0, dirT: 0, perks: {}, rec: 0, recY: 0, bob: 0, hurtT: 9, swap: 0, kick: 0, dead: false, swayX: 0, swayY: 0, down: 0, run: 0, lr: 0, back: 0, perf: 0, drink: 0, autoRel: 0, flash: 0 }); G.cam.fov = 1; G.ts = 1;
+  { const s = SAVE.d.start; if (s !== 'pop' && unlocked('g', s)) { P.guns.push(blankGun(s)); P.gi = 1; } else if (story && lvi > 0) { P.guns.push(blankGun('buzz')); P.gi = 1; } P.pts += perk('pts'); P.max = P.hp = 100 + perk('hp'); if (perk('life')) P.perks.phoenix = 1; }
+  Object.assign(G, { xp: 0, ups: [], conDone: [], goal: null, goalT: 0, pickDue: false, hitR: 0, left: 0, xp0: SAVE.d.xp, best0: SAVE.d.best[lvi] });
+  if (cp) { Object.assign(P, { pts: cp.pts, score: cp.score, guns: cp.guns.map(g => ({ ...blankGun(g.id, g.up), res: Math.max(g.res, gstat(g).res * .5 | 0) })), perks: { ...cp.perks }, up: { ...cp.up }, slots: cp.slots || 2, gi: 0 }); P.max = P.hp = (100 + perk('hp') + 25 * U('hp')) * (P.perks.oolong ? 2 : 1); for (const d of cp.doors) { L.doors[d].opening = true; L.doors[d].open = 1; } L.power = cp.power; G.round = cp.round - 1; G.kills = cp.kills || 0; }
   L.reachDirty = true; L.flow(P.x, P.z); G.fx = { speed: 0, impact: 0, hurt: 0, slow: 0, fade: 1 }; A.music('battle' + lvi); UI.hudReset();
 }
-function checkpoint() { return { lvi: G.lvi, story: G.story, round: G.round, pts: P.pts, score: P.score, guns: P.guns.map(g => ({ id: g.id, up: g.up, res: g.res })), perks: { ...P.perks }, aura: P.aura, doors: G.lv.doors.filter(d => d.opening).map(d => d.id), power: G.lv.power, kills: G.kills }; }
+function checkpoint() { return { lvi: G.lvi, story: G.story, round: G.round, pts: P.pts, score: P.score, guns: P.guns.map(g => ({ id: g.id, up: g.up, res: g.res })), perks: { ...P.perks }, up: { ...P.up }, slots: P.slots, doors: G.lv.doors.filter(d => d.opening).map(d => d.id), power: G.lv.power, kills: G.kills }; }
 
 /* ---------- rounds ---------- */
 const isBossRound = () => G.story ? G.round === STORY_ROUNDS : G.round % 8 === 0;
 const isFoxRound = () => G.story ? G.round === 4 : G.round % 5 === 0 && !isBossRound();
 function startRound() {
-  G.round++; const r = G.round, e = r + (G.story ? G.lvi * 3 : 0); G.eff = e; G.state = 'fight'; G.spT = 1.2; G.roundDrops = 0; G.seals = 0; G.toSpawn = Math.min(64, Math.round(G.story ? 6 + r * 3 + G.lvi * 3 : 6 + r * 3)); G.fox = isFoxRound();
+  G.round++; const r = G.round, e = r + (G.story ? G.lvi * 3 : 0); G.eff = e; G.state = 'fight'; G.spT = 1.2; G.roundDrops = 0; G.seals = 0; G.toSpawn = Math.min(90, Math.round(7 + r * 4 + (G.story ? G.lvi * 4 : 0))); G.fox = isFoxRound();
   if (G.fox) G.toSpawn = Math.round(8 + r * 1.6 + G.lvi * 2);
-  SAVE.cp(checkpoint());
+  G.hitR = 0; G.total = G.toSpawn; if (!G.story) tally('round', r); SAVE.cp(checkpoint());
   if (isBossRound()) { G.toSpawn = 0; const b = BOSSES[G.lvi]; for (const w of P.guns) Object.assign(w, blankGun(w.id, w.up)); if (G.story && !G.bossSaid) { G.bossSaid = 1; UI.cut('boss' + G.lvi, () => { spawnBoss(b); A.music('boss'); G.mode = 'play'; }); return; } spawnBoss(b); A.music('boss'); UI.banner('Round ' + r, BNAME[b]); A.play('gong'); return; }
   UI.banner('Round ' + r, G.fox ? 'Shade foxes!' : r === 1 ? LEVELS[G.lvi].name : ''); A.play('gong');
 }
-const hpFor = e => 95 * (e < 9 ? 1 + .42 * (e - 1) : (1 + .42 * 8) * Math.pow(1.11, e - 9)) * DIFF[SET.diff].hp;
+const hpFor = e => 70 * (e < 9 ? 1 + .42 * (e - 1) : (1 + .42 * 8) * Math.pow(1.12, e - 9)) * DIFF[SET.diff].hp;
 const TYPE = {
   husk: { hp: 1, s: 1, r: .4, reach: 1.7, dmg: 30, wind: .5 }, runner: { hp: .7, s: .97, r: .38, reach: 1.7, dmg: 26, wind: .38 }, brute: { hp: 4, s: 1.36, r: .62, reach: 2.4, dmg: 48, wind: .75 }, hexer: { hp: 1.2, s: 1.04, r: .4, reach: 0, dmg: 28, wind: .8 }, fox: { hp: .5, s: 1, r: .36, reach: 1.9, dmg: 20, wind: .32 }
 };
@@ -86,38 +87,38 @@ function pickWin() { const a = G.lv.wins.filter(w => w.active && Math.hypot(w.x 
 function rollType() { if (G.fox) return 'fox'; const e = G.eff, r = Math.random(), br = e >= 4 ? Math.min(.12, .03 + (e - 4) * .012) : 0, hx = e >= 5 ? Math.min(.14, .05 + (e - 5) * .012) : 0, ru = e >= 2 ? Math.min(.45, (e - 1) * .07) : 0; const n = t => G.en.filter(x => x.type === t && !x.dead).length; if (r < br && n('brute') < 3) return 'brute'; if (r < br + hx && n('hexer') < 3) return 'hexer'; if (r < br + hx + ru) return 'runner'; return 'husk'; }
 
 /* ---------- damage ---------- */
-function award(n) { n *= G.x2 > 0 ? 2 : 1; P.pts += n; P.score += n; UI.pts(n); }
+function award(n, at) { n = Math.round(n * (G.x2 > 0 ? 2 : 1) * (1 + .15 * U('pts')) / 5) * 5; if (at) UI.pop(n, at[0], at[1], at[2], at[3]); P.pts += n; P.score += n; UI.pts(n); }
 function hurtEnemy(e, d, crit, how) {
   if (e.dead || e.rise > .55) return false;
   if (e.boss) { if (e.shield > 0) { d *= .25; if (Math.random() < .3) A.play('empty'); } if (e.stun > 0) d *= 1.6; if (G.clash) return false; }
   else if (G.insta > 0) d = 1e9; else if (e.type === 'brute' && !crit && how !== 'beam' && how !== 'boom') d *= .65;
-  e.hp -= d; e.fl = .05; e.stag = Math.min(.25, e.stag + (e.boss ? 0 : .09)); if (e.boss && G.story && e.k === 'nox' && !e.clashed && e.hp < e.mhp * .1) { e.hp = e.mhp * .1; startClash(e); return false; }
+  e.hp -= d; e.fl = .05; e.stag = Math.min(U('slow') ? .9 : .25, e.stag + (e.boss ? 0 : U('slow') ? .3 : .09)); if (e.boss && G.story && e.k === 'nox' && !e.clashed && e.hp < e.mhp * .1) { e.hp = e.mhp * .1; startClash(e); return false; }
   if (e.hp > 0) return false; killEnemy(e, crit, how); return true;
 }
 function killEnemy(e, crit, how) {
   e.dead = .0001; e.wind = 0; const h = e.boss ? 2 : e.type === 'fox' ? .6 : 1.15 * e.T.s; G.kills++; streak(how); const c = pick([C('#ff2f45'), C('#f4f0ff'), C('#5ff5ff')]);
   slash(e.x, h, e.z, e.boss ? 5 : crit ? 2.6 : 1.7, crit || e.boss);
-  burst(e.x, h, e.z, crit ? C('#ffffff') : C('#ff5a5a'), e.boss ? 5 : 1.5, .16, 9); ring(e.x, h, e.z, c, .3, e.boss ? 7 : 2.1, .35); sparks(e.x, h, e.z, c, 9, 7, .15); puff(e.x, h * .6, e.z, C('#1c1026'), 6, .7);
+  burst(e.x, h, e.z, crit ? C('#ffffff') : C('#ff5a5a'), e.boss ? 5 : 1.5, .16, 9); ring(e.x, h, e.z, c, .2, e.boss ? 7 : 1.1, .24); sparks(e.x, h, e.z, c, 9, 7, .15); puff(e.x, h * .6, e.z, C('#1c1026'), 6, .7);
   /* the freed aura rises */
   part({ x: e.x, y: h, z: e.z, vy: 3, s0: .34, s1: .5, l: .9, ty: 10, a: rnd(), rot: 0, c });
   if (e.boss) { bossDown(e); return; }
-  if (crit) { G.crits++; word('crit', e.x, h + .9, e.z, .75); } else if (Math.random() < .3) word(pick(['don', 'baki', 'zudo']), e.x, h + .8, e.z, .8);
-  A.play('kill'); award(how === 'boom2' ? 0 : how === 'beam' ? 50 : crit ? 100 : 60); aura((crit ? 8 : 5) * (how === 'beam' ? 0 : 1)); if (crit) G.hitstop = Math.max(G.hitstop, .035);
-  if (G.dropGap <= 0 && G.roundDrops < 2 && !G.boss && Math.random() < .045 + (G.roundDrops ? 0 : Math.max(0, .12 - G.toSpawn * .004)) || G.boss && Math.random() < .22) dropAt(e.x, e.z, G.boss ? pick(['pAmmo', 'pAmmo', 'pX2']) : null);
+  if (crit) G.crits++; else if (Math.random() < .12) word(pick(['don', 'baki', 'zudo']), e.x, h + .8, e.z, .7);
+  A.play('kill', Math.min(12, G.stk || 1)); award(how === 'boom2' ? 0 : how === 'mel' ? 130 : crit ? 100 : 60, [e.x, h + .55, e.z, crit || how === 'mel']); addXp(crit ? 12 : 8); tally('kill'); if (crit) tally('head'); const wid = P.guns[P.gi].id; if (how !== 'boom2') tally(wid);
+  if (U('leech')) P.hp = Math.min(P.max, P.hp + 4 * U('leech')); if (crit && U('ammo')) { const w = P.guns[P.gi]; w.mag = Math.min(gstat(w).mag, w.mag + 2 * U('ammo')); } if (U('boom') && how !== 'boom' && how !== 'boom2' && Math.random() < .12 * U('boom')) G.later.push({ t: .08, x: e.x, z: e.z }); if (crit && U('zap') && how !== 'zap') chain(e, [e.x, h, e.z], { dmg: hpFor(G.eff) * .55 * U('zap') / .7, chain: 2 }); if (crit) G.hitstop = Math.max(G.hitstop, .035);
+  if (G.dropGap <= 0 && G.roundDrops < 3 && !G.boss && Math.random() < (.05 + (G.roundDrops ? 0 : Math.max(0, .14 - G.toSpawn * .004))) * (1 + .6 * U('luck')) || G.boss && Math.random() < .22) dropAt(e.x, e.z, G.boss ? pick(['pAmmo', 'pAmmo', 'pX2']) : null);
   if (G.fox && G.toSpawn <= 0 && !G.en.some(q => !q.dead)) dropAt(e.x, e.z, 'pAmmo');
 }
 /* a cut across the frame at the moment a Husk breaks */
 function slash(x, y, z, l, big) { const B = R.basis(G.cam), a = rnd(-.9, .9) + (Math.random() < .5 ? PI : 0), c = Math.cos(a) * l * .5, s = Math.sin(a) * l * .5, q = (k, w, col, t) => part({ seg: 1, x: x - B.r[0] * c - B.u[0] * s - B.f[0] * .3, y: y - B.r[1] * c - B.u[1] * s, z: z - B.r[2] * c - B.u[2] * s - B.f[2] * .3, x2: x + B.r[0] * c + B.u[0] * s - B.f[0] * .3, y2: y + B.r[1] * c + B.u[1] * s, z2: z + B.r[2] * c + B.u[2] * s - B.f[2] * .3, s0: w, l: t, ty: 5, k, c: col }); q('soft', l * .1, C('#0c0612'), .26); q('glow', l * .045, big ? C('#ff2f45') : C('#ffffff'), .2); }
 const RANK = [[4, 'Vicious', 50], [7, 'Savage', 100], [11, 'Merciless', 200], [16, 'Unstoppable', 400]];
-function streak(how) { if (how === 'boom2') return; G.stk = G.time - (G.stkT || -9) < 2.6 ? (G.stk || 0) + 1 : 1; G.stkT = G.time; const r = RANK.find(q => q[0] === G.stk); if (r) { UI.call(r[1] + '!'); award(r[2]); A.play('perfect'); if (r[2] > 100) shock(.05, [1, .12, .2]); } }
+function streak(how) { if (how === 'boom2') return; G.stk = G.time - (G.stkT || -9) < 2.8 ? (G.stk || 0) + 1 : 1; G.stkT = G.time; const r = RANK.find(q => q[0] === G.stk); if (r) { if (G.stk === 7) tally('streak'); UI.call(r[1] + '!'); award(r[2]); A.play('perfect'); if (r[2] > 100) shock(.05, [1, .12, .2]); } }
 function dropAt(x, z, ty) { if (!G.lv.walk(x, z)) { const w = G.lv.wins.reduce((a, b) => Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b); x = w.x - w.dx * 1.8; z = w.z - w.dz * 1.8; } G.roundDrops++; G.dropGap = 12; G.drops.push({ x, z, ty: ty || pick(['pAmmo', 'pX2', 'pStar', 'pBoom', 'pFix']), t: 20 }); }
-function aura(n) { if (P.beam) return; const o = P.aura; P.aura = Math.min(100, P.aura + n * (1 + (P.fp | 0) * .15)); if (o < 100 && P.aura >= 100) { UI.toast('Aura full. Nova Beam ready'); A.play('prize'); } }
 function hurtPlayer(d, x, z, kind) {
-  if (P.dead || G.mode !== 'play' || P.beam || G.clash) return; if (P.dashT > 0 || P.perf > 0) { if (!(P.perf > 0)) perfect(); return; } if (P.inv > 0) return;
-  P.hp -= d * DIFF[SET.diff].d; P.hurtT = 0; P.inv = .28; P.fp = 0; G.shake = Math.max(G.shake, .5); A.play('hurt'); UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
-  if (P.hp <= 0) { if (P.perks.phoenix) { delete P.perks.phoenix; P.hp = P.max; P.inv = 3; UI.banner('Phoenix Brew', 'Back on your feet'); A.play('blast'); shock(.08, [1, .7, .3]); blast(P.x, 1, P.z, 7, 1e6, 'boom'); return; } P.hp = 0; P.dead = true; G.endT = 0; A.play('down'); A.music('calm'); G.slow = 2; }
+  if (P.dead || G.mode !== 'play' || G.clash) return; if (P.dashT > 0 || P.perf > 0) { if (!(P.perf > 0)) perfect(); return; } if (P.inv > 0) return;
+  P.hp -= d * DIFF[SET.diff].d; P.hurtT = 0; P.inv = .28; G.hitR = 1; G.shake = Math.max(G.shake, .5); A.play('hurt'); UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
+  if (P.hp <= 0) { if (P.perks.phoenix) { delete P.perks.phoenix; P.hp = P.max; P.inv = 3; UI.banner('Second Life', 'Back on your feet'); A.play('blast'); shock(.08, [1, .7, .3]); blast(P.x, 1, P.z, 7, 1e6, 'boom'); return; } P.hp = 0; P.dead = true; G.endT = 0; A.play('down'); A.music('calm'); G.slow = 2; }
 }
-function perfect() { P.perf = .4; G.slow = 1.25; G.perfects++; A.play('perfect'); aura(18); award(50); P.fp = Math.min(5, P.fp + 1); UI.call('Perfect dodge'); const f = R.basis(G.cam).f; word('dodge', P.x + f[0] * 3, 2, P.z + f[2] * 3, .7, .5); }
+function perfect() { P.perf = .4; G.slow = 1.25; G.perfects++; A.play('perfect'); award(50); const f = R.basis(G.cam).f; word('dodge', P.x + f[0] * 3, 2, P.z + f[2] * 3, .7, .5); }
 function blast(x, y, z, r, d, how) {
   burst(x, y, z, C('#ffb03a'), r * .55, .18, 11); burst(x, y, z, C('#ff5a2a'), r * .75, .12, 13); ring(x, y, z, C('#fff2c0'), .4, r * 1.2, .35); puff(x, y, z, C('#ffd0a0'), 9, r * .32, r * .9); sparks(x, y, z, C('#ffd23a'), 12, 10, .2); G.flash = [x, y + .5, z, 9, [1, .6, .2], .2]; G.shake = Math.max(G.shake, clamp(1.2 - Math.hypot(x - P.x, z - P.z) / 16, 0, .8)); A.play('boom'); word('don', x, y + 1.3, z, r * .22);
   let n = 0; for (const e of G.en) { if (e.dead) continue; const q = Math.hypot(e.x - x, e.z - z, (e.boss ? 1.6 : 1) - y); if (q < r + (e.boss ? 1 : 0)) { const f = 1 - .55 * clamp(q / r, 0, 1); hurtEnemy(e, e.boss ? Math.min(d * f, 900) : d * f, false, how); push(e, e.x - x, e.z - z, 5); n++; } } return n;
@@ -133,17 +134,17 @@ function rayEnemy(e, o, d, fat) {
 }
 function headOf(e) { const s = e.T.s, f = e.type === 'fox' ? .6 : e.type === 'runner' ? .5 : e.type === 'husk' ? .24 : e.type === 'brute' ? .26 : .05, y = e.type === 'fox' ? .72 : (e.type === 'runner' ? 1.5 : e.type === 'husk' ? 1.66 : 1.72) * s; return [e.x + Math.sin(e.yaw) * f * s, y + e.y, e.z - Math.cos(e.yaw) * f * s, (e.type === 'fox' ? .22 : .235) * s]; }
 function fire() {
-  const w = P.guns[P.gi], g = gstat(w); if (P.cool > 0 || P.relT > 0 || P.swap > 0 || P.beam) return; if (w.mag <= 0) { if (w.res > 0) reload(); else { A.play('empty'); P.cool = .3; UI.toast('Out of ammo'); } return; }
-  w.mag--; P.cool = 1 / (g.rate * (P.perks.double ? 1.34 : 1)); P.kick = 1; P.rec += g.rec * lerp(1, .6, P.aim); P.recY += rnd(-.35, .35) * g.rec; G.shotsF++; A.play(w.id === 'pop' ? 'pop' : w.id); G.shake = Math.max(G.shake, g.rec * 2.2); P.flash = .05;
-  const B = R.basis(G.cam), o = [G.cam.x, G.cam.y, G.cam.z], foc = P.fp | 0, mz = [o[0] + B.r[0] * .16 * (1 - P.aim) + B.f[0] * .7 - B.u[0] * .1, o[1] - .1 + B.f[1] * .7, o[2] + B.r[2] * .16 * (1 - P.aim) + B.f[2] * .7]; G.flash = [mz[0], mz[1], mz[2], 5, [1, .7, .3], .06];
-  if (g.lob) { G.shots.push({ k: 'star', x: mz[0], y: mz[1], z: mz[2], vx: B.f[0] * 24, vy: B.f[1] * 24 + 2.4, vz: B.f[2] * 24, g: 13, t: 3, r: .2, d: g.dmg * (1 + foc * .06), own: 1, up: w.up }); return; }
-  const sp = lerp(g.sp * (1 + Math.hypot(P.vx, P.vz) * .06), g.asp !== undefined ? g.asp : g.sp * .45, P.aim), fat = IN.touch || IN.pad ? 1 + .16 * AS() : 1.02; let any = false, crits = 0;
+  const w = P.guns[P.gi], g = gstat(w); if (P.cool > 0 || P.relT > 0 || P.swap > 0 ) return; if (w.mag <= 0) { if (w.res > 0) reload(); else { A.play('empty'); P.cool = .3; UI.toast('Out of ammo'); } return; }
+  w.mag--; P.cool = 1 / (g.rate * (P.perks.double ? 1.34 : 1)); P.kick = 1; P.rec += g.rec * lerp(1, .6, P.aim) * (IN.touch ? .5 : 1); P.recY += rnd(-.35, .35) * g.rec; G.shotsF++; const trip = U('triple') && ++P.shotN % Math.max(2, 6 - U('triple')) === 0; A.play(w.id === 'pop' ? 'pop' : w.id); G.shake = Math.max(G.shake, g.rec * 2.2); P.flash = .05;
+  const B = R.basis(G.cam), o = [G.cam.x, G.cam.y, G.cam.z], mz = [o[0] + B.r[0] * .16 * (1 - P.aim) + B.f[0] * .7 - B.u[0] * .1, o[1] - .1 + B.f[1] * .7, o[2] + B.r[2] * .16 * (1 - P.aim) + B.f[2] * .7]; G.flash = [mz[0], mz[1], mz[2], 5, [1, .7, .3], .06];
+  if (g.lob) { G.shots.push({ k: 'star', x: mz[0], y: mz[1], z: mz[2], vx: B.f[0] * 24, vy: B.f[1] * 24 + 2.4, vz: B.f[2] * 24, g: 13, t: 3, r: .2, d: g.dmg, own: 1, up: w.up }); return; }
+  const sp = lerp(g.sp * (1 + Math.hypot(P.vx, P.vz) * .06), g.asp !== undefined ? g.asp : g.sp * .45, Math.max(P.aim, P.zm * .85)), fat = IN.touch || IN.pad ? 1 + .16 * AS() : 1.02; let any = false, crits = 0;
   for (let i = 0; i < (g.pel || 1); i++) {
     const a = rnd(TAU), q = Math.sqrt(rnd()) * sp, ux = Math.cos(a) * q, uy = Math.sin(a) * q; let d = [0, 1, 2].map(k => B.f[k] + B.r[k] * ux + B.u[k] * uy); const l = Math.hypot(...d); d = d.map(v => v / l);
     const wh = G.lv.ray(o, d), mt = wh ? wh.t : 90, hits = []; for (const e of G.en) { const h = rayEnemy(e, o, d, fat); if (h && h.t < mt) hits.push({ e, ...h }); } for (const s of G.shots) if (!s.own && s.r) { const x = o[0] - s.x, y = o[1] - s.y, z = o[2] - s.z, b = x * d[0] + y * d[1] + z * d[2], c = b * b - (x * x + y * y + z * z - .45 * .45); if (c > 0 && -b > 0 && -b < mt) hits.push({ s, t: -b - .3 }); } hits.sort((p, q) => p.t - q.t);
     let n = 0, end = mt; for (const h of hits) {
       const p = [o[0] + d[0] * h.t, o[1] + d[1] * h.t, o[2] + d[2] * h.t]; if (h.s) { h.s.t = 0; any = true; burst(p[0], p[1], p[2], C('#7dfff0'), .8); A.play('crit'); end = h.t; break; }
-      let dm = g.dmg * (1 + foc * .06) * (P.hp < P.max * .35 ? 1.35 : 1) * (h.crit ? (g.crit || 2) * (P.fp >= 5 ? 1.35 : 1) : 1); if (g.fall) dm *= clamp(1.25 - h.t / 16, .2, 1.1); any = true; if (h.crit) crits++;
+      let dm = g.dmg * (trip ? 3 : 1) * (h.crit ? (g.crit || 2) * (1 + .35 * U('head')) : 1); if (g.fall) dm *= clamp(1.25 - h.t / 16, .2, 1.1); any = true; if (h.crit) crits++;
       burst(p[0], p[1], p[2], h.crit ? C('#ffe14a') : C('#fff6e0'), h.crit ? .5 : .3, .1, h.crit ? 9 : 6); if (Math.random() < .6) sparks(p[0], p[1], p[2], C('#ffd9a0'), 2, 4, .08);
       if (!h.e.dead) { if (!h.e.ptT || G.time - h.e.ptT > .05) { h.e.ptT = G.time; award(10); } const k = hurtEnemy(h.e, dm, h.crit); A.play(h.crit ? 'crit' : 'hit'); UI.mark(k ? 2 : h.crit ? 1 : 0); if (g.push) push(h.e, d[0], d[2], g.push * (1 - h.t / 20) * .4); if (g.chain) chain(h.e, p, g, h.crit); }
       end = h.t; if (++n >= (g.pierce || 1)) break; end = mt;
@@ -151,75 +152,86 @@ function fire() {
     if (end === mt && wh) { const p = [o[0] + d[0] * mt + wh.n[0] * .05, o[1] + d[1] * mt + wh.n[1] * .05, o[2] + d[2] * mt + wh.n[2] * .05]; burst(p[0], p[1], p[2], C('#ffe9b0'), .22, .08, 5); if (i < 3) puff(p[0], p[1], p[2], C('#e8dcd0'), 1, .22, .4); }
     const c = w.up ? C('#ff5ad8') : w.id === 'long' || w.id === 'coil' ? C('#5ff5ff') : C('#ffd23a'); if (i < 4) { const s0 = Math.min(1.2, end * .5), e2 = Math.min(end, 60); part({ seg: 1, x: mz[0] + d[0] * s0, y: mz[1] + d[1] * s0, z: mz[2] + d[2] * s0, x2: o[0] + d[0] * e2, y2: o[1] + d[1] * e2, z2: o[2] + d[2] * e2, s0: w.id === 'long' ? .09 : .028, l: w.id === 'long' ? .22 : .07, ty: w.id === 'coil' ? 8 : 5, c }); }
   }
-  if (any) { G.shotsH++; P.fp = Math.min(5, P.fp + (crits ? .8 : .28)); P.fpT = 0; } else P.fp = Math.max(0, P.fp - .7);
+  if (any) G.shotsH++;
   if (w.mag <= 0 && w.res > 0) P.autoRel = .22;
 }
-/* touch: the gun fires itself while the crosshair is on something worth shooting, so the right thumb only aims */
+/* Aim help for thumbs and sticks. It slows the view near a target, follows the target as you both move, pulls gently
+   sideways, and handles most of the up-and-down for you. Lifting the aim to the head is still yours to do. */
+function aimAssist(dt, lx, ly) {
+  G.tgt = null; if (!((IN.touch || IN.pad) && SET.assist)) { G.trk = null; return [lx, ly]; }
+  const a = AS(), o = [G.cam.x, G.cam.y, G.cam.z]; let best = .24; P.lyT = Math.abs(ly) > .0015 ? 0 : (P.lyT || 0) + dt;
+  for (const e of G.en) { if (e.dead || e.rise > .4) continue; const h = headOf(e), dx = e.x - o[0], dz = e.z - o[2], l = Math.hypot(dx, dz); if (l > 34 || l < .3) continue; const br = Math.atan2(dx, -dz), dy = angDiff(P.yaw, br); if (Math.abs(dy) > .5) continue; const y = h[1] - .42 * e.T.s, pd = Math.atan2(y - o[1], l) - P.pitch, an = Math.max(0, Math.hypot(dy, pd * .4) - .28 * e.T.s / l) + l * .0006; if (an < best && L_sees(o, [e.x, h[1] - .2, e.z])) { best = an; G.tgt = { e, l, an, dy, pd, br, hi: Math.atan2(h[1] + h[3] * .5 - o[1], l), lo: Math.atan2(h[1] - 1.05 * e.T.s - o[1], l) }; } }
+  const t = G.tgt; if (!t) { G.trk = null; if (IN.touch && P.lyT > .5 && Math.hypot(P.vx, P.vz) > 1) P.pitch *= Math.exp(-dt * 1.3); return [lx, ly]; }
+  const q = clamp(1 - t.an / .15, 0, 1); lx *= 1 - .36 * q * Math.min(1.5, a); ly *= 1 - .4 * q * Math.min(1.5, a);
+  if (G.trk === t.e) P.yaw += clamp(angDiff(G.trkB, t.br), -.07, .07) * Math.min(.92, .6 * a) * clamp(1.35 - t.an / .15, 0, 1); G.trk = t.e; G.trkB = t.br;
+  if (P.firing || Math.abs(lx) + Math.abs(ly) > 0 || t.an < .06) P.yaw += t.dy * (1 - Math.exp(-dt * 2.9 * a)) * clamp(1.4 - t.an / .16, 0, 1);
+  if (P.pitch > t.hi || P.pitch < t.lo) { if (P.lyT > .12) P.pitch += t.pd * (1 - Math.exp(-dt * 6 * a)) * clamp(1.4 - Math.abs(t.dy) / .2, 0, 1); }
+  return [lx, ly];
+}
+const L_sees = (a, b) => G.lv.sees(a, b);
+/* the gun fires itself while the crosshair is on something worth shooting, so the right thumb only aims */
 function autoAim(w, g, dt) {
-  if (SET.fm !== 0 || !IN.touch || P.relT || P.beam || w.mag <= 0) return false; const B = R.basis(G.cam), o = [G.cam.x, G.cam.y, G.cam.z], h = G.lv.ray(o, B.f), mt = h ? h.t : 60, far = g.fall ? 10 : g.scope && P.aim < .6 ? 14 : 48, near = g.lob ? 5 : 0; let on = false;
-  for (const e of G.en) { const q = rayEnemy(e, o, B.f, g.lob ? 1.5 : 1.16); if (q && q.t < mt && q.t < far && q.t > near) { on = true; break; } }
+  P.adsT = Math.max(0, (P.adsT || 0) - dt); if (!IN.touch) return false; const B = R.basis(G.cam), o = [G.cam.x, G.cam.y, G.cam.z], h = G.lv.ray(o, B.f), mt = h ? h.t : 60, far = g.fall ? 11 : 48, near = g.lob ? 5 : 0; let on = false;
+  for (const e of G.en) { const q = rayEnemy(e, o, B.f, g.lob ? 1.5 : 1.2); if (q && q.t < mt && q.t < far && q.t > near) { on = true; if (q.t > 8) P.adsT = .5; break; } }
   if (!on) for (const s of G.shots) if (!s.own) { const x = s.x - o[0], y = s.y - o[1], z = s.z - o[2], t = x * B.f[0] + y * B.f[1] + z * B.f[2]; if (t > 1 && t < 25 && Math.hypot(x - B.f[0] * t, y - B.f[1] * t, z - B.f[2] * t) < .5) { on = true; break; } }
-  P.autoT = on ? .09 : Math.max(0, (P.autoT || 0) - dt); return on || P.autoT > 0 && g.rate > 7;
+  if (SET.fm !== 0 || P.relT || w.mag <= 0) return false; P.autoT = on ? .09 : Math.max(0, (P.autoT || 0) - dt); return on || P.autoT > 0 && g.rate > 7;
+}
+/* a shove with the blade when a Husk is on top of you and the gun is empty */
+function melee(dt, w) {
+  P.melT -= dt; if (P.melT > 0 || !(P.relT > 0 || w.mag <= 0)) return; const f = R.basis(G.cam).f; let b = null, bd = 2.3; for (const e of G.en) { if (e.dead || e.boss || e.rise > .3) continue; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d < bd && (dx * f[0] + dz * f[2]) / (d || 1) > .45) { bd = d; b = e; } }
+  if (!b) return; P.melT = .95; P.kick = 1.6; const h = headOf(b); slash(b.x, h[1] - .3, b.z, 2.6, true); A.play('crit'); push(b, b.x - P.x, b.z - P.z, 6); b.wind = 0; b.cool = .8; if (!hurtEnemy(b, 90 + 34 * G.eff, false, 'mel')) award(10);
 }
 function chain(e0, p, g, crit) { let f = p, last = e0; const seen = new Set([e0]); for (let i = 0; i < g.chain; i++) { let b = null, bd = 6.5; for (const e of G.en) { if (e.dead || seen.has(e)) continue; const d = Math.hypot(e.x - last.x, e.z - last.z); if (d < bd) { bd = d; b = e; } } if (!b) break; seen.add(b); const q = [b.x, 1.1 * b.T.s + b.y, b.z]; part({ seg: 1, x: f[0], y: f[1], z: f[2], x2: q[0], y2: q[1], z2: q[2], s0: .3, l: .22, ty: 8, c: C('#7dfff0') }); burst(q[0], q[1], q[2], C('#7dfff0'), .5); hurtEnemy(b, g.dmg * .7, false); f = q; last = b; } }
-function reload() { const w = P.guns[P.gi], g = gstat(w); if (P.relT > 0 || w.mag >= g.mag || w.res <= 0 || P.beam || P.swap > 0) return; P.relD = g.rel * (P.perks.matcha ? .5 : 1); P.relT = P.relD; P.relS = 0; A.play('rel1'); }
-function swapGun(i) { if (P.guns.length < 2 || P.beam) return; P.gi = i === undefined ? (P.gi + 1) % P.guns.length : i; P.swap = .32; P.relT = 0; P.cool = 0; P.autoRel = 0; A.play('swap'); UI.gunName(); }
+function reload() { const w = P.guns[P.gi], g = gstat(w); if (P.relT > 0 || w.mag >= g.mag || w.res <= 0 || P.swap > 0) return; P.relD = g.rel * (P.perks.matcha ? .5 : 1); P.relT = P.relD; P.relS = 0; A.play('rel1'); }
+function swapGun(i) { if (P.guns.length < 2) return; P.gi = i === undefined ? (P.gi + 1) % P.guns.length : i; P.swap = .32; P.relT = 0; P.cool = 0; P.autoRel = 0; A.play('swap'); UI.gunName(); }
 function giveGun(id, up) { const i = P.guns.findIndex(g => g.id === id); if (i >= 0) { P.guns[i] = blankGun(id, up || P.guns[i].up); P.gi = i; } else if (P.guns.length < (P.slots || 2)) { P.guns.push(blankGun(id, up)); P.gi = P.guns.length - 1; } else P.guns[P.gi] = blankGun(id, up); P.swap = .32; P.relT = 0; UI.gunName(); }
-function dash() { if (P.dashCd > 0 || P.dashT > 0 || P.beam || P.dead || G.clash) return; let mx = IN.mx, my = IN.my; if (Math.hypot(mx, my) < .2) { mx = 0; my = 1; } const l = Math.hypot(mx, my), c = Math.cos(P.yaw), s = Math.sin(P.yaw); mx /= l; my /= l; P.dx = c * mx + s * my; P.dz = s * mx - c * my; P.dashT = .24; P.dashCd = P.perks.chai ? .75 : 1.15; A.play('dash'); P.dashRoll = -mx * .06; }
-function startBeam() { if (P.aura < 100 || P.beam || P.dead || G.clash) return; P.beam = { t: 0, ph: 0 }; P.relT = 0; A.play('charge'); UI.call('Nova…'); }
+function dash() { if (P.dashCd > 0 || P.dashT > 0 || P.dead || G.clash) return; let mx = IN.mx, my = IN.my; if (Math.hypot(mx, my) < .2) { if (G.time - P.dirT < .7) { mx = P.dirX; my = P.dirY; } else { mx = 0; my = -1; } } const l = Math.hypot(mx, my), c = Math.cos(P.yaw), s = Math.sin(P.yaw); mx /= l; my /= l; P.dx = c * mx + s * my; P.dz = s * mx - c * my; P.dashT = .24; P.dashCd = P.perks.chai ? .7 : 1.05; A.play('dash'); P.dashRoll = -mx * .06; if (U('dodge')) for (const e of G.en) if (!e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 3.2) { push(e, e.x - P.x, e.z - P.z, 13); e.wind = 0; hurtEnemy(e, 60 * G.eff * U('dodge') * .5, false, 'dash'); } }
 
 /* ---------- points sinks ---------- */
 function useTarget() {
   const L = G.lv, F = R.basis(G.cam).f; let b = null, bs = -9; const C2 = (x, z, r, o) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > r) return; const s = (dx * F[0] + dz * F[2]) / (d || 1) - d * .12; if (s > bs && s > -.1) { bs = s; b = o; } };
-  for (const d of L.doors) if (!d.opening) C2(d.x, d.z, 3.2, { t: 'Open ' + d.name, cost: d.cost, go() { d.opening = true; L.reachDirty = true; A.play('door'); G.shake = .3; for (const c of d.cells) { const w = L.world(...c); puff(w[0], .4, w[1], C('#e8d8c0'), 6, .7); } } });
-  for (const g of L.guns) { const o = P.guns.find(q => q.id === g.w), G2 = GUN[g.w]; C2(g.x, g.z, 2.4, o ? { t: G2.n + ' ammo', cost: o.up ? 2500 : G2.cost / 2, no: o.mag + o.res >= gstat(o).mag + gstat(o).res ? 'Ammo is full' : 0, go() { Object.assign(o, blankGun(o.id, o.up)); } } : { t: 'Buy ' + G2.n, cost: G2.cost, go() { giveGun(g.w); } }); }
-  for (const w of L.wins) if (!w.rift && w.seal < 5) C2(w.x - w.dx * 1.2, w.z - w.dz * 1.2, 2, { t: 'Repairing window', cost: 0, hold: 1, go() { w.seal++; w.shake = 1; A.play('plank'); if (G.seals++ < 12) award(10); } });
+  for (const d of L.doors) if (!d.opening) C2(d.x, d.z, 3.2, { t: 'Open ' + d.name, cost: d.cost, go() { d.opening = true; L.reachDirty = true; A.play('door'); tally('door'); G.shake = .3; for (const c of d.cells) { const w = L.world(...c); puff(w[0], .4, w[1], C('#e8d8c0'), 6, .7); } } });
+  for (const g of L.guns) { const o = P.guns.find(q => q.id === g.w), G2 = GUN[g.w]; C2(g.x, g.z, 2.9, o ? { t: G2.n + ' ammo', cost: o.up ? 2500 : G2.cost / 2, no: o.mag + o.res >= gstat(o).mag + gstat(o).res ? 'Ammo is full' : 0, go() { Object.assign(o, blankGun(o.id, o.up)); } } : { t: 'Buy ' + G2.n, cost: G2.cost, go() { giveGun(g.w); } }); }
+  for (const w of L.wins) if (!w.rift && w.seal < 5) C2(w.x - w.dx * 1.2, w.z - w.dz * 1.2, 2, { t: 'Repairing window', cost: 0, hold: 1, go() { w.seal++; w.shake = 1; A.play('plank'); tally('repair'); if (G.seals++ < 12) award(10); } });
   for (const p of L.props) {
     const K2 = PERK[p.type];
-    if (K2) C2(p.x, p.z, 2.7, { t: K2.n, d: K2.d, cost: K2.cost, no: P.perks[p.type] ? 'Already brewed' : !L.power && p.type !== 'phoenix' ? 'Needs the generator' : 0, go() { P.perks[p.type] = 1; A.play('prize'); if (p.type === 'oolong') P.max = P.hp = 200; UI.call(K2.n); UI.perks(); P.drink = .7; } });
-    else if (p.type === 'gen') { if (!L.power) C2(p.x, p.z, 2.8, { t: 'Start the generator', cost: 0, go() { L.power = true; A.play('power'); shock(.05, [.6, 1, .95]); UI.banner('Power on', 'Tea carts and Star Forge are live'); G.shake = .5; } }); }
-    else if (p.type === 'forge') { const w = P.guns[P.gi]; C2(p.x, p.z, 3, { t: w.up ? GUN[w.id].up : 'Forge ' + GUN[w.id].n, d: 'Much more damage, bigger magazine', cost: 4000, no: !L.power ? 'Needs the generator' : w.up ? 'Already forged' : 0, go() { giveGun(w.id, true); A.play('blast'); shock(.08, [1, .9, .4]); UI.banner(GUN[w.id].up, 'Forged'); burst(p.x, 1.8, p.z, C('#ffd23a'), 3, .3, 9); } }); }
-    else if (p.type === 'gacha') { if (p.got && !p.spin) C2(p.x, p.z, 2.8, { t: 'Take ' + GUN[p.got].n, cost: 0, go() { giveGun(p.got); p.got = null; A.play('buy'); } }); else if (!p.spin) C2(p.x, p.z, 2.8, { t: 'Lucky gacha', d: 'A random weapon', cost: 950, go() { p.spin = 2.6; p.got = null; const own = P.guns.map(q => q.id), pool = ['buzz', 'drum', 'comet', 'comet', 'long', 'star', 'star', 'coil', 'coil'].filter(k => !own.includes(k)); p.nx = pick(pool); p.got = p.nx; p.sn = 0; } }); }
+    if (K2) C2(p.x, p.z, 2.7, { t: K2.n, d: K2.d, cost: K2.cost, no: P.perks[p.type] ? 'You have this' : !L.power && p.type !== 'phoenix' ? 'Needs the power on' : 0, go() { P.perks[p.type] = 1; A.play('prize'); if (p.type === 'oolong') P.max = P.hp = P.max * 2; tally('perk'); UI.call(K2.n); UI.perks(); P.drink = .7; } });
+    else if (p.type === 'gen') { if (!L.power) C2(p.x, p.z, 2.8, { t: 'Turn on the power', cost: 0, go() { L.power = true; A.play('power'); shock(.05, [.6, 1, .95]); UI.banner('Power on', 'Perks and the weapon forge are live'); G.shake = .5; } }); }
+    else if (p.type === 'forge') { const w = P.guns[P.gi]; C2(p.x, p.z, 3, { t: w.up ? GUN[w.id].up : 'Forge ' + GUN[w.id].n, d: 'Much more damage, bigger magazine', cost: 4000, no: !L.power ? 'Needs the power on' : w.up ? 'Already forged' : 0, go() { giveGun(w.id, true); tally('forge'); A.play('blast'); shock(.08, [1, .9, .4]); UI.banner(GUN[w.id].up, 'Forged'); burst(p.x, 1.8, p.z, C('#ffd23a'), 3, .3, 9); } }); }
+    else if (p.type === 'gacha') { if (p.got && !p.spin) C2(p.x, p.z, 2.8, { t: 'Take ' + GUN[p.got].n, cost: 0, go() { giveGun(p.got); p.got = null; A.play('buy'); } }); else if (!p.spin) C2(p.x, p.z, 2.8, { t: 'Mystery box', d: 'A random weapon', cost: 950, go() { p.spin = 2.6; p.got = null; tally('box'); const own = P.guns.map(q => q.id), pool = ['buzz', 'drum', 'comet', 'comet', 'long', 'star', 'star', 'coil', 'coil'].filter(k => !own.includes(k)); p.nx = pick(pool); p.got = p.nx; p.sn = 0; } }); }
   }
   return b;
 }
-function useNow(u) { if (!u) return; if (u.no) { A.play('deny'); UI.toast(u.no); return; } if (P.pts < u.cost) { A.play('deny'); UI.toast('Need ' + (u.cost - P.pts) + ' more points'); return; } P.pts -= u.cost; if (u.cost) A.play('buy'); u.go(); }
+function useNow(u) { if (!u) return; if (u.no) { A.play('deny'); UI.toast(u.no); return; } if (P.pts < u.cost) { A.play('deny'); UI.toast('Need ' + (u.cost - P.pts) + ' more points'); return; } P.pts -= u.cost; if (u.cost) { A.play('buy'); tally('spend', u.cost); } u.go(); G.goalT = 0; }
 
 /* ---------- player ---------- */
 function stepPlayer(dt) {
-  const L = G.lv, w = P.guns[P.gi], g = gstat(w); P.hurtT += dt; P.inv -= dt; P.perf = Math.max(0, (P.perf || 0) - dt); P.cool = Math.max(0, P.cool - dt); P.swap = Math.max(0, P.swap - dt); P.dashCd = Math.max(0, P.dashCd - dt); P.kick = damp(P.kick, 0, 16, dt); P.flash = Math.max(0, (P.flash || 0) - dt); P.drink = Math.max(0, (P.drink || 0) - dt); P.fpT += dt; if (P.fpT > 4) P.fp = Math.max(0, P.fp - dt * .7);
+  const L = G.lv, w = P.guns[P.gi], g = gstat(w); P.hurtT += dt; P.inv -= dt; P.perf = Math.max(0, (P.perf || 0) - dt); P.cool = Math.max(0, P.cool - dt); P.swap = Math.max(0, P.swap - dt); P.dashCd = Math.max(0, P.dashCd - dt); P.kick = damp(P.kick, 0, 16, dt); P.flash = Math.max(0, (P.flash || 0) - dt); P.drink = Math.max(0, (P.drink || 0) - dt);
   if (P.dead) { P.down = Math.min(1, P.down + dt * 1.6); return; }
   if (P.hurtT > 4.2 && P.hp < P.max) P.hp = Math.min(P.max, P.hp + dt * 42);
   /* look */
-  const z = lerp(1, 1 / g.zoom, P.aim * .8); let lx = IN.lx * SET.sens * z, ly = IN.ly * SET.sens * z * (SET.invert ? -1 : 1); IN.lx = IN.ly = 0;
-  G.tgt = null; if (!((IN.touch || IN.pad) && SET.assist)) G.trk = null; if ((IN.touch || IN.pad) && SET.assist) { const B = R.basis(G.cam), o = [G.cam.x, G.cam.y, G.cam.z]; let best = .16; for (const e of G.en) { if (e.dead || e.rise > .4) continue; const h = headOf(e), a = [e.x - o[0], h[1] - .3 * e.T.s - o[1], e.z - o[2]], l = Math.hypot(...a); if (l > 34) continue; const c = (a[0] * B.f[0] + a[1] * B.f[1] + a[2] * B.f[2]) / l, an = Math.acos(clamp(c, -1, 1)) - .35 / l; if (an < best && L.sees(o, [e.x, h[1] - .2, e.z])) { best = an; G.tgt = { e, l, an, y: h[1] - .16 * e.T.s }; } } if (G.tgt) { const q = clamp(1 - G.tgt.an / .11, 0, 1); lx *= 1 - .42 * q * AS(); ly *= 1 - .42 * q * AS(); { const e = G.tgt.e, br = Math.atan2(e.x - o[0], -(e.z - o[2])); if (G.trk === e) P.yaw += clamp(angDiff(G.trkB, br), -.06, .06) * Math.min(.85, .58 * AS()) * clamp(1.35 - G.tgt.an / .11, 0, 1); G.trk = e; G.trkB = br; } if (P.firing || P.aim > .5) { const e = G.tgt.e, ya = Math.atan2(e.x - o[0], -(e.z - o[2])), pa = Math.atan2(G.tgt.y - o[1], Math.hypot(e.x - o[0], e.z - o[2])), k = (1 - Math.exp(-dt * 3.6 * AS() * (P.aim > .5 ? 1.35 : 1))) * clamp(1.4 - G.tgt.an / .12, 0, 1); P.yaw += angDiff(P.yaw, ya) * k; P.pitch += (pa - P.pitch) * k * .7; } } }
+  const z = lerp(1, 1 / g.zoom, P.aim * .8) * lerp(1, .85, P.zm); let lx = IN.lx * SET.sens * z, ly = IN.ly * SET.sens * z * (SET.invert ? -1 : 1); IN.lx = IN.ly = 0;
+  [lx, ly] = aimAssist(dt, lx, ly);
   P.yaw += lx; P.pitch = clamp(P.pitch + ly, -1.35, 1.35); P.swayX = damp(P.swayX, clamp(-lx * 1.6, -.09, .09), 12, dt); P.swayY = damp(P.swayY, clamp(-ly * 1.6, -.07, .07), 12, dt);
   const rk = P.rec * (1 - Math.exp(-dt * 26)); P.pitch += rk; P.rec -= rk; P.back = (P.back || 0) + rk; const rb = P.back * (1 - Math.exp(-dt * 5)); P.pitch -= rb * .75; P.back -= rb; P.yaw += P.recY * dt * 14; P.recY = damp(P.recY, 0, 14, dt);
+  if (Math.hypot(IN.mx, IN.my) > .3) { P.dirX = IN.mx; P.dirY = IN.my; P.dirT = G.time; }
+  /* top up quietly when nothing is close */
+  if (IN.touch) { P.idleT = G.en.some(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 13) ? 0 : P.idleT + dt; if (P.idleT > .9 && w.mag < g.mag * .6) reload(); }
+  if ((G.goalT -= dt) <= 0) { G.goalT = .6; G.goal = findGoal(); }
+  for (let i = G.later.length - 1; i >= 0; i--) if ((G.later[i].t -= dt) <= 0) { const q = G.later.splice(i, 1)[0]; blast(q.x, 1, q.z, 3.4, hpFor(G.eff) * 1.3, 'boom'); }
   /* move */
-  const aiming = IN.aim && !P.relT && !P.beam; P.aim = damp(P.aim, aiming ? 1 : 0, 15, dt); const m = Math.hypot(IN.mx, IN.my), mm = Math.min(1, m), run = IN.my > .72 && !IN.fire && !aiming ? 1.38 : 1; let sp = 4.9 * run * (P.perks.chai ? 1.16 : 1) * lerp(1, .62, P.aim) * (P.beam ? .35 : 1); const c = Math.cos(P.yaw), s = Math.sin(P.yaw), ix = m ? IN.mx / m * mm : 0, iy = m ? IN.my / m * mm : 0; let tx = (c * ix + s * iy) * sp, tz = (s * ix - c * iy) * sp; P.vx = damp(P.vx, tx, 13, dt); P.vz = damp(P.vz, tz, 13, dt); P.run = damp(P.run || 0, run > 1 && mm > .5 ? 1 : 0, 8, dt);
+  const aiming = IN.aim && !P.relT; P.aim = damp(P.aim, aiming ? 1 : 0, 15, dt); const m = Math.hypot(IN.mx, IN.my), mm = Math.min(1, m), run = IN.my > .72 && !IN.fire && !aiming ? 1.38 : 1; let sp = 4.9 * run * (P.perks.chai ? 1.16 : 1) * (1 + .08 * U('spd')) * lerp(1, .62, P.aim); const c = Math.cos(P.yaw), s = Math.sin(P.yaw), ix = m ? IN.mx / m * mm : 0, iy = m ? IN.my / m * mm : 0; let tx = (c * ix + s * iy) * sp, tz = (s * ix - c * iy) * sp; P.vx = damp(P.vx, tx, 13, dt); P.vz = damp(P.vz, tz, 13, dt); P.run = damp(P.run || 0, run > 1 && mm > .5 ? 1 : 0, 8, dt);
   if (P.dashT > 0) { P.dashT -= dt; P.vx = P.dx * 17; P.vz = P.dz * 17; if (P.dashT <= 0) { P.vx *= .35; P.vz *= .35; } }
   const steps = P.dashT > 0 ? 3 : 1; for (let i = 0; i < steps; i++) { P.x += P.vx * dt / steps; P.z += P.vz * dt / steps; L.slide(P, .42, 0); }
   P.bob += Math.hypot(P.vx, P.vz) * dt * 1.75;
   /* weapon */
   if (P.autoRel > 0) { P.autoRel -= dt; if (P.autoRel <= 0) reload(); }
   if (P.relT > 0) { const o = P.relT; P.relT -= dt; if (o > P.relD * .35 && P.relT <= P.relD * .35) A.play('rel2'); if (P.relT <= 0) { P.relT = 0; const n = Math.min(g.mag - w.mag, w.res); w.mag += n; w.res -= n; } }
-  let f = IN.fire; if (!f && autoAim(w, g, dt)) f = true; if (f) fire(); P.firing = f;
-  if (IN.tap.reload) reload(); if (IN.tap.swap) swapGun(); if (IN.tap.dash) dash(); if (IN.tap.aura) startBeam();
+  P.zm = damp(P.zm, P.adsT > 0 && !P.relT ? 1 : 0, P.adsT > 0 ? 7 : 3, dt); melee(dt, w); let f = IN.fire; if (autoAim(w, g, dt)) f = true; if (f) fire(); P.firing = f;
+  if (IN.tap.reload) reload(); if (IN.tap.swap) swapGun(); if (IN.tap.dash) dash();
   G.use = useTarget(); if (G.use) { if (G.use.hold) { P.repT = (P.repT || 0) - dt; if (P.repT <= 0) { P.repT = .5; useNow(G.use); } } else if (IN.tap.use) useNow(G.use); }
-  if (P.beam) stepBeam(dt);
-  for (let i = G.drops.length - 1; i >= 0; i--) { const d = G.drops[i]; d.t -= dt; if (d.t <= 0) { G.drops.splice(i, 1); continue; } if (Math.hypot(d.x - P.x, d.z - P.z) < 1.5) { G.drops.splice(i, 1); A.play('item'); UI.banner(DROP[d.ty], ''); if (d.ty === 'pAmmo') for (const q of P.guns) Object.assign(q, blankGun(q.id, q.up)); if (d.ty === 'pX2') G.x2 = 25; if (d.ty === 'pStar') G.insta = 20; if (d.ty === 'pFix') for (const q of L.wins) if (!q.rift) q.seal = 5; if (d.ty === 'pBoom') { shock(.07); blast(P.x, 1, P.z, 60, 1e6, 'boom2'); award(400); } } }
+  for (let i = G.drops.length - 1; i >= 0; i--) { const d = G.drops[i]; d.t -= dt; if (d.t <= 0) { G.drops.splice(i, 1); continue; } const dd = Math.hypot(d.x - P.x, d.z - P.z); if (dd < 4.5 && dd > .1) { d.x += (P.x - d.x) / dd * 5 * dt; d.z += (P.z - d.z) / dd * 5 * dt; } if (dd < 1.5) { G.drops.splice(i, 1); A.play('item'); tally('drop'); UI.banner(DROP[d.ty], ''); if (d.ty === 'pAmmo') for (const q of P.guns) Object.assign(q, blankGun(q.id, q.up)); if (d.ty === 'pX2') G.x2 = 25 * (U('long') ? 2 : 1); if (d.ty === 'pStar') G.insta = 20 * (U('long') ? 2 : 1); if (d.ty === 'pFix') for (const q of L.wins) if (!q.rift) q.seal = 5; if (d.ty === 'pBoom') { shock(.07); blast(P.x, 1, P.z, 60, 1e6, 'boom2'); award(400); } } }
   for (const p of L.props) if (p.spin) { p.spin -= dt; const n = p.spin * (4 + p.spin * 5) | 0; if (n !== p.sn) { p.sn = n; A.play('spin', 1 - p.spin / 2.6); } if (p.spin <= 0) { p.spin = 0; A.play('prize'); burst(p.x, 1.8, p.z, C('#ffe27a'), 1.6, .3, 9); } }
-}
-function stepBeam(dt) {
-  const b = P.beam; b.t += dt; G.fx.speed = 1; G.fx.line = [.55, .72, 1];
-  if (b.t < .6) { G.shake = Math.max(G.shake, .14 + b.t * .3); return; }
-  if (!b.ph) { b.ph = 1; A.play('blast'); shock(.09, [.55, .72, 1]); UI.call('NOVA BEAM!'); G.shake = 1; }
-  G.shake = Math.max(G.shake, .34); if ((b.snd = (b.snd || 0) - dt) <= 0) { b.snd = .1; A.play('beam'); }
-  const B = R.basis(G.cam), o = [G.cam.x, G.cam.y - .35, G.cam.z], h = G.lv.ray([G.cam.x, G.cam.y, G.cam.z], B.f), len = h ? h.t : 70; b.end = [o[0] + B.f[0] * len, G.cam.y + B.f[1] * len, o[2] + B.f[2] * len]; b.len = len;
-  for (const e of G.en) { if (e.dead) continue; const cy = (e.type === 'fox' ? .5 : 1) * e.T.s + e.y, x = e.x - G.cam.x, y = cy - G.cam.y, z = e.z - G.cam.z, t = clamp(x * B.f[0] + y * B.f[1] + z * B.f[2], 0, len + 1.2), q = Math.hypot(x - B.f[0] * t, (y - B.f[1] * t) * .6, z - B.f[2] * t); if (q < 1.35 + (e.boss ? .6 : 0) && t > .3) { hurtEnemy(e, (e.boss ? e.mhp * .055 : Math.max(900, e.mhp * 2.2)) * dt, false, 'beam'); push(e, B.f[0], B.f[2], 12 * dt); if (Math.random() < .25) burst(e.x, cy, e.z, C('#ffe27a'), .9, .1, 7); } }
-  for (const s of G.shots) if (!s.own) { const x = s.x - G.cam.x, z = s.z - G.cam.z, t = x * B.f[0] + z * B.f[2]; if (t > 0 && Math.hypot(x - B.f[0] * t, z - B.f[2] * t) < 1.4) s.t = 0; }
-  if (Math.random() < .7) sparks(b.end[0], b.end[1], b.end[2], C('#7da2ff'), 3, 9, .22); if (Math.random() < .35) puff(b.end[0], b.end[1], b.end[2], C('#c8d6ff'), 2, 1, 3);
-  if (b.t > 3) { P.beam = null; P.aura = 0; G.fx.speed = 0; }
 }
 
 /* ---------- husks ---------- */
@@ -250,7 +262,7 @@ function orb(e, dx, dz, a = 0, sp = 9, o = {}) { const y = (e.boss ? 1.5 : 1.35)
 function stepShots(dt) {
   for (let i = G.shots.length - 1; i >= 0; i--) {
     const s = G.shots[i]; s.t -= dt; s.vy -= s.g * dt; const l = Math.hypot(s.vx, s.vy, s.vz) * dt, d = [s.vx * dt / l, s.vy * dt / l, s.vz * dt / l], h = l > 0 ? G.lv.ray([s.x, s.y, s.z], d, l) : null; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; let end = s.t <= 0;
-    if (s.own) { if (h) end = true; for (const e of G.en) if (!e.dead && Math.hypot(e.x - s.x, e.z - s.z) < e.T.r + .35 && s.y < 2 * e.T.s) end = true; if (Math.random() < .5) part({ x: s.x, y: s.y, z: s.z, s0: .16, l: .3, ty: 1, spin: 5, c: C('#ffe27a') }); if (end) { const n = blast(s.x, Math.max(.4, s.y), s.z, s.up ? 6 : 4.6, s.d, 'boom'); if (n) { G.shotsH++; P.fp = Math.min(5, P.fp + .5); P.fpT = 0; } else P.fp = Math.max(0, P.fp - .7); const pd = Math.hypot(P.x - s.x, P.z - s.z); if (pd < 2.2) hurtPlayer(15, s.x, s.z); } }
+    if (s.own) { if (h) end = true; for (const e of G.en) if (!e.dead && Math.hypot(e.x - s.x, e.z - s.z) < e.T.r + .35 && s.y < 2 * e.T.s) end = true; if (Math.random() < .5) part({ x: s.x, y: s.y, z: s.z, s0: .16, l: .3, ty: 1, spin: 5, c: C('#ffe27a') }); if (end) { const n = blast(s.x, Math.max(.4, s.y), s.z, s.up ? 6 : 4.6, s.d, 'boom'); if (n) G.shotsH++; const pd = Math.hypot(P.x - s.x, P.z - s.z); if (pd < 2.2) hurtPlayer(15, s.x, s.z); } }
     else { if (h && s.k === 'orb') end = true; if (Math.hypot(P.x - s.x, P.z - s.z) < .62 && s.y > .3 && s.y < 2.1) { hurtPlayer(s.d, s.x - s.vx, s.z - s.vz); end = true; } if (end) burst(s.x, s.y, s.z, s.c, .6); }
     if (end) G.shots.splice(i, 1);
   }
@@ -264,7 +276,7 @@ function spawnBoss(k) {
   const L = G.lv, T = BT[k], [sx, sz] = L.def.stage; let x = sx, z = sz - 6; if (Math.hypot(x - P.x, z - P.z) < 6 || !L.walk(x, z)) { let b = 0; for (let i = 0; i < 60; i++) { const a = rnd(TAU), r = rnd(7, 13), q = P.x + Math.cos(a) * r, w = P.z + Math.sin(a) * r; if (L.walk(q, w) && L.clearWalk(q, w, P.x, P.z, .9) && r > b) { b = r; x = q; z = w; } } }
   const n = G.story ? 1 : 1 + (G.round / 8 - 1) * .9, hp = T.hp * n * DIFF[SET.diff].hp; G.boss = { boss: true, k, T, type: 'boss', x, z, y: 0, yaw: PI, hp, mhp: hp, rise: 0, ph: 0, mv: 0, fl: 0, stag: 0, cool: 0, kx: 0, kz: 0, st: 'intro', t: 1.1, act: 'power', stun: 0, shield: 0, n: 0, add: 7, wind: 0, id: 1 }; G.en.push(G.boss); A.play('roar'); G.shake = .9; ring(x, .1, z, C('#ff5a7a'), .5, 9, .6, 7); puff(x, .4, z, C('#e8d0c0'), 12, 1.2, 5);
 }
-function bossDown(e) { G.boss = null; G.slow = 2.2; shock(.16, [1, .95, .8]); G.shake = 1.4; A.play('blast'); e.act = 'kneel'; for (const o of G.en) if (!o.dead && !o.boss) killEnemy(o, false, 'boom2'); G.shots = []; G.strikes = []; G.waves = []; award(2000); aura(60); for (let i = 0; i < 3; i++) word(['don', 'zudo', 'don'][i], e.x + rnd(-2, 2), 2 + rnd(2), e.z + rnd(-1, 1), 1.3, 1); if (!G.story) { dropAt(e.x, e.z, 'pAmmo'); A.music('battle' + G.lvi); } }
+function bossDown(e) { G.boss = null; G.slow = 2.2; shock(.16, [1, .95, .8]); G.shake = 1.4; A.play('blast'); e.act = 'kneel'; for (const o of G.en) if (!o.dead && !o.boss) killEnemy(o, false, 'boom2'); G.shots = []; G.strikes = []; G.waves = []; award(2000); addXp(500); tally('boss'); if (G.story && e.k === 'nox') SAVE.put(); for (let i = 0; i < 3; i++) word(['don', 'zudo', 'don'][i], e.x + rnd(-2, 2), 2 + rnd(2), e.z + rnd(-1, 1), 1.3, 1); if (!G.story) { dropAt(e.x, e.z, 'pAmmo'); A.music('battle' + G.lvi); } }
 function tele(e, r0 = 7, r1 = 12) { const L = G.lv; puff(e.x, 1.2, e.z, C('#5a3aa8'), 9, .9, 3); ring(e.x, 1.4, e.z, C('#ff9ad2'), 2, .2, .25); for (let i = 0; i < 50; i++) { const a = rnd(TAU), r = rnd(r0, r1), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r; if (L.walk(x, z) && L.clearWalk(x, z, P.x, P.z, .7)) { e.x = x; e.z = z; break; } } puff(e.x, 1.2, e.z, C('#5a3aa8'), 6, .8, 2); ring(e.x, 1.4, e.z, C('#ff9ad2'), .2, 2.4, .3); A.play('dash'); e.yaw = Math.atan2(P.x - e.x, -(P.z - e.z)); }
 const slam = (e, n = 1) => { G.waves.push({ x: e.x, z: e.z, r: .8, sp: 11.5, max: 24, d: 32 }); if (n > 1) G.waves.push({ x: e.x, z: e.z, r: -5.5, sp: 11.5, max: 24, d: 32 }); A.play('boom'); G.shake = 1; puff(e.x, .3, e.z, C('#ffe0c0'), 10, 1.1, 5); word('don', e.x, 3, e.z, 1.4); };
 function stepBoss(e, dt) {
@@ -300,11 +312,11 @@ function stepBoss(e, dt) {
   }
 }
 /* the last stand: tap to push the beam back */
-function startClash(e) { e.clashed = 1; G.clash = { e, v: .5, t: 0, taps: 0 }; G.shots = []; G.waves = []; G.strikes = []; e.shield = 0; P.beam = null; P.relT = 0; for (const o of G.en) if (!o.boss && !o.dead) killEnemy(o, false, 'boom2'); if (!G.lv.clearWalk(e.x, e.z, P.x, P.z, .6) || Math.hypot(e.x - P.x, e.z - P.z) < 6) tele(e, 8, 12); A.play('blast'); shock(.12, [1, .9, .5]); UI.clash(true); }
+function startClash(e) { e.clashed = 1; G.clash = { e, v: .5, t: 0, taps: 0 }; G.shots = []; G.waves = []; G.strikes = []; e.shield = 0; P.relT = 0; for (const o of G.en) if (!o.boss && !o.dead) killEnemy(o, false, 'boom2'); if (!G.lv.clearWalk(e.x, e.z, P.x, P.z, .6) || Math.hypot(e.x - P.x, e.z - P.z) < 6) tele(e, 8, 12); A.play('blast'); shock(.12, [1, .9, .5]); UI.clash(true); }
 function stepClash(dt) {
   const c = G.clash, e = c.e; c.t += dt; const ya = Math.atan2(e.x - P.x, -(e.z - P.z)); P.yaw += angDiff(P.yaw, ya) * Math.min(1, dt * 6); P.pitch = damp(P.pitch, .03, 6, dt); P.aim = damp(P.aim, 0, 9, dt); G.shake = Math.max(G.shake, .35); G.fx.speed = 1; G.fx.line = [1, 1, 1]; IN.lx = IN.ly = 0;
   if (c.t > .8) { c.v -= dt * ([.12, .17, .22][SET.diff]) * (1 - (c.soft || 0)); if (IN.tap.fire) { c.v += .055; c.taps++; A.play('clash', c.v); } } if ((c.sn = (c.sn || 0) - dt) <= 0) { c.sn = .12; A.play('beam'); }
-  UI.clashV(c.v); if (c.v >= 1) { G.clash = null; UI.clash(false); G.fx.speed = 0; e.hp = 0; killEnemy(e, true, 'beam'); P.aura = 100; } else if (c.v <= 0) { c.v = .5; c.t = 0; c.soft = Math.min(.6, (c.soft || 0) + .2); UI.call('Again! Tap faster'); A.play('hurt'); G.shake = 1; }
+  UI.clashV(c.v); if (c.v >= 1) { G.clash = null; UI.clash(false); G.fx.speed = 0; e.hp = 0; killEnemy(e, true, 'beam'); } else if (c.v <= 0) { c.v = .5; c.t = 0; c.soft = Math.min(.6, (c.soft || 0) + .2); UI.call('Again! Tap faster'); A.play('hurt'); G.shake = 1; }
 }
 
 /* ---------- main step ---------- */
@@ -314,19 +326,19 @@ function step(dt) {
   G.x2 = Math.max(0, G.x2 - w); G.insta = Math.max(0, G.insta - w); G.dropGap -= w; if (G.fx.impact > 0) { G.impactT -= dt; if (G.impactT <= 0) G.fx.impact = 0; } if (G.flash && (G.flash[5] -= dt) <= 0) G.flash = null;
   if (G.clash) stepClash(dt); else { stepPlayer(dt * lerp(.62, 1, G.ts)); }
   stepEnemies(w); stepShots(w);
-  G.fx.hurt = damp(G.fx.hurt || 0, P.dead ? 1 : clamp(1 - P.hp / (P.max * .62), 0, 1), 8, dt); if (!P.beam && !G.clash) G.fx.speed = damp(G.fx.speed || 0, P.dashT > 0 ? .8 : 0, P.dashT > 0 ? 30 : 9, dt); if (P.dashT > 0) G.fx.line = [1, 1, 1];
-  if (G.state === 'inter') { G.stT -= dt; if (G.stT <= 0) startRound(); }
+  G.fx.hurt = damp(G.fx.hurt || 0, P.dead ? 1 : clamp(1 - P.hp / (P.max * .62), 0, 1), 8, dt); if (!G.clash) G.fx.speed = damp(G.fx.speed || 0, P.dashT > 0 ? .8 : 0, P.dashT > 0 ? 30 : 9, dt); if (P.dashT > 0) G.fx.line = [1, 1, 1];
+  if (G.state === 'inter') { G.stT -= dt; if (G.pickDue && G.stT < 5.6 && !P.dead) { G.pickDue = false; UI.pick3(); return; } if (G.stT <= 0) startRound(); }
   else if (G.state === 'fight') {
-    const alive = G.en.reduce((n, e) => n + (e.dead ? 0 : 1), 0), cap = Math.min(20, 7 + G.round * 1.4 + G.lvi * 2);
-    if (G.toSpawn > 0) { G.spT -= w; if (G.spT <= 0 && alive < cap) { spawn(rollType()); G.toSpawn--; G.spT = Math.max(.35, 1.9 - G.eff * .12) * rnd(.6, 1.3); } }
-    else if (!alive && !G.boss && !G.en.length && !P.dead) { A.play('end'); if (G.story && G.round >= STORY_ROUNDS) { G.state = 'won'; G.stT = .6; } else { G.state = 'inter'; G.stT = 5.5; UI.banner('Round clear', 'Spend your points'); } }
+    const alive = G.en.reduce((n, e) => n + (e.dead ? 0 : 1), 0); G.left = alive + G.toSpawn; const cap = Math.min(24, 8 + G.round * 1.7 + G.lvi * 2);
+    if (G.toSpawn > 0) { G.spT -= w; if (G.spT <= 0 && alive < cap) { spawn(rollType()); G.toSpawn--; G.spT = Math.max(.28, 1.45 - G.eff * .11) * rnd(.6, 1.3); } }
+    else if (!alive && !G.boss && !G.en.length && !P.dead) { A.play('end'); if (G.story && G.round >= STORY_ROUNDS) { G.state = 'won'; G.stT = .6; } else { G.state = 'inter'; G.stT = 7; G.pickDue = true; if (!G.hitR) tally('clean'); addXp(60 + 20 * G.round); UI.banner('Round ' + G.round + ' clear', G.hitR ? '' : 'Untouched. +250'); if (!G.hitR) award(250); } }
   } else if (G.state === 'won') { G.stT -= dt; G.fx.fade = clamp(G.stT / .5, 0, 1); if (G.stT <= 0) { G.state = 'done'; UI.chapterDone(); } }
   if (P.dead) { G.endT += dt; if (G.endT > 1.9 && G.mode === 'play') { G.mode = 'over'; UI.over(); } }
   IN.tap = {}; cameraFollow(dt);
 }
 function cameraFollow(dt) {
   const c = G.cam, w = P.guns[P.gi], g = GUN[w.id], bobA = Math.min(1, Math.hypot(P.vx, P.vz) / 5) * (1 - P.aim * .8) * (P.dashT > 0 ? 0 : 1); G.shake = Math.max(0, damp(G.shake, 0, 6, dt)); const s = G.shake * .032 * (SET.flash ? 1 : .4), t = G.time * 38;
-  c.x = P.x; c.z = P.z; c.y = 1.62 + Math.sin(P.bob * 2) * .035 * bobA - P.down * 1.25 - (P.dashT > 0 ? .12 : 0); c.yaw = P.yaw + Math.sin(t * 1.1) * s; c.pitch = P.pitch + Math.sin(t * 1.37 + 2) * s; c.roll = Math.sin(t * .9 + 4) * s + damp(c.roll0 || 0, 0, 1, 0) + P.down * .5; P.lr = damp(P.lr || 0, IN.mx * -.014 + (P.dashT > 0 ? P.dashRoll || 0 : 0), 9, dt); c.roll += P.lr; const base = 1.0 + P.run * .05 + (P.dashT > 0 ? .16 : 0) + (P.beam ? .12 : 0); c.fov = damp(c.fov, 2 * Math.atan(Math.tan(base / 2) / lerp(1, g.zoom, P.aim)), 16, dt); c.vfov = .95;
+  c.x = P.x; c.z = P.z; c.y = 1.62 + Math.sin(P.bob * 2) * .035 * bobA - P.down * 1.25 - (P.dashT > 0 ? .12 : 0); c.yaw = P.yaw + Math.sin(t * 1.1) * s; c.pitch = P.pitch + Math.sin(t * 1.37 + 2) * s; c.roll = Math.sin(t * .9 + 4) * s + damp(c.roll0 || 0, 0, 1, 0) + P.down * .5; P.lr = damp(P.lr || 0, IN.mx * -.014 + (P.dashT > 0 ? P.dashRoll || 0 : 0), 9, dt); c.roll += P.lr; const base = 1.0 + P.run * .05 + (P.dashT > 0 ? .16 : 0); c.fov = damp(c.fov, 2 * Math.atan(Math.tan(base / 2) / lerp(1, g.zoom, P.aim) / lerp(1, 1.22, P.zm * (1 - P.aim))), 16, dt); c.vfov = .95;
 }
 
 /* ---------- drawing the play scene ---------- */
@@ -348,12 +360,12 @@ function drawEnemy(e) {
 }
 function drawView() {
   R.view = 1; const c = G.cam, B = R.basis(c), M = newM(); M.set([B.r[0], B.u[0], -B.f[0], c.x, B.r[1], B.u[1], -B.f[1], c.y, B.r[2], B.u[2], -B.f[2], c.z]); const w = P.guns[P.gi], g = GUN[w.id], sc = g.scope && P.aim > .75;
-  if (P.beam || G.clash) { const t = P.beam ? P.beam.t : 1, u = t < .6 ? ease(t / .6) : 1, j = Math.sin(G.time * 60) * .006; for (const s of [-1, 1]) { const m = X(M, s * lerp(.3, .075, u) + j, lerp(-.34, -.15, u) + j, lerp(-.34, -.5, u), .15, -s * lerp(.2, .55, u), s * lerp(.5, 1.25, u), 1.15); R.draw('glove', m, [1, 1, 1], -1); R.draw('sleeve', X(m, 0, -.005, .05, -.12, 0, 0), [1, 1, 1], -1); } const p = mpos(M, 0, -.12, -.66); R.fx.view.push(p[0], p[1], p[2], (.05 + u * .14) * (1 + Math.sin(G.time * 50) * .1), G.time * 6, 4.5, 1, 4, .4, .6, 1, 1); R.view = 0; return; }
+  if (G.clash) { const u = 1, j = Math.sin(G.time * 60) * .006; for (const s of [-1, 1]) { const m = X(M, s * lerp(.3, .075, u) + j, lerp(-.34, -.15, u) + j, lerp(-.34, -.5, u), .15, -s * lerp(.2, .55, u), s * lerp(.5, 1.25, u), 1.15); R.draw('glove', m, [1, 1, 1], -1); R.draw('sleeve', X(m, 0, -.005, .05, -.12, 0, 0), [1, 1, 1], -1); } const p = mpos(M, 0, -.12, -.66); R.fx.view.push(p[0], p[1], p[2], (.05 + u * .14) * (1 + Math.sin(G.time * 50) * .1), G.time * 6, 4.5, 1, 4, .4, .6, 1, 1); R.view = 0; return; }
   if (P.dead || sc) { R.view = 0; return; }
   const a = ease(P.aim), sp = P.swap > 0 ? P.swap / .32 : 0, rl = P.relT > 0 ? 1 - P.relT / P.relD : 0, rk = P.relT > 0 ? Math.sin(Math.min(1, rl * 1.0) * PI) : 0, bA = Math.min(1, Math.hypot(P.vx, P.vz) / 5) * (1 - a * .85), run = (P.run || 0) * (1 - a), dr = P.drink > 0 ? Math.sin(P.drink / .7 * PI) : 0;
   const bx = Math.cos(P.bob) * .012 * bA, by = Math.abs(Math.sin(P.bob)) * -.014 * bA + Math.sin(G.time * 1.6) * .0025; const sd = SET.lefty ? -1 : 1;
   const m = X(M, sd * lerp(.215, 0, a) + bx + P.swayX * .5 - sd * run * .05, lerp(-.225, -g.sy - .012, a) + by + P.swayY * .4 - sp * .3 - rk * .1 - run * .035 - dr * .25, lerp(-.52, -.34, a) + P.kick * .055 * (1 + g.rec * 9), P.kick * .1 * (1 + g.rec * 8) * (1 - a * .6) + P.swayY + rk * .45 - run * .32 - sp * .7, P.swayX * 1.5 + sd * (-run * .5 + rk * .25), sd * (rk * -.55 + P.swayX * 1.2 - run * .1), 1.12);
-  const tint = w.up ? [1.0, .86, .55] : [1, 1, 1]; R.draw('g_' + w.id, m, tint, -1, 0, w.up ? .12 + .08 * Math.sin(G.time * 5) : 0);
+  const tint = w.up ? [1.0, .86, .55] : [1, 1, 1]; R.draw('g_' + w.id, m, SAVE.d.fin ? [1, 1, 1] : tint, -1, 0, w.up ? .12 + .08 * Math.sin(G.time * 5) : 0, SAVE.d.fin);
   R.draw('glove', X(m, 0, -.05, .015, 0, 0, 0), [1, 1, 1], -1); R.draw('sleeve', X(m, 0, -.075, .045, .62, sd * -.18, 0), [1, 1, 1], -1); if (w.id !== 'pop') { const f = { buzz: [0, -.03, -.25], drum: [0, -.03, -.31], comet: [0, -.012, -.3], long: [0, -.01, -.28], star: [0, -.03, -.24], coil: [0, -.045, -.2] }[w.id], q = Math.sin(clamp(rl * 1.15, 0, 1) * TAU) * (P.relT > 0 ? 1 : 0), h = X(m, f[0] - sd * .01, f[1] - Math.abs(q) * .16, f[2] + Math.abs(q) * .09, .1, sd * .5, sd * -1.0); R.draw('glove', h, [1, 1, 1], -1); R.draw('sleeve', X(m, f[0] - sd * .035, f[1] - .04 - Math.abs(q) * .16, f[2] + .035 + Math.abs(q) * .09, .95, sd * .5, 0), [1, 1, 1], -1); } else if (a > .3 || P.relT > 0) { const q = P.relT > 0 ? Math.abs(Math.sin(rl * TAU)) : 0, h = X(m, -sd * .03, -.075 - q * .12, .0, .1, sd * .4, sd * -.7); R.draw('glove', h, [1, 1, 1], -1); R.draw('sleeve', X(m, -sd * .05, -.1 - q * .12, .03, .8, sd * .5, 0), [1, 1, 1], -1); }
   if (P.flash > 0) { const L = { pop: -.29, buzz: -.43, drum: -.54, comet: -.55, long: -.76, star: -.48, coil: -.53 }[w.id], p = mpos(m, 0, .055, L), k = w.id === 'drum' || w.id === 'long' ? .15 : .085, c2 = w.up ? [1, .4, .85] : w.id === 'coil' || w.id === 'long' ? [.4, .95, 1] : [1, .72, .2]; R.fx.view.push(p[0], p[1], p[2], k * rnd(.8, 1.2) * lerp(1, .7, a), rnd(TAU), rnd(2, 3.4), 0, 4, ...c2, 1); }
   R.view = 0;
@@ -363,10 +375,8 @@ function drawPlay() {
   for (const s of G.shots) { if (s.k === 'star') R.draw('starM', X(IDENT, s.x, s.y, s.z, G.time * 9, G.time * 7, 0, .8), C('#ffd23a'), 8, 0, .8); else { R.P('glow', s.x, s.y, s.z, s.r * 1.5, G.time * 5, 3.5, s.x, 4, s.c); R.P('glow', s.x, s.y, s.z, s.r * .75, 0, 0, 0, 0, s.c); } }
   for (const w of G.waves) if (w.r > .3) { R.P('glow', w.x, .08, w.z, w.r, 0, Math.min(.5, 1 / w.r), 0, 7, C('#ffb03a')); const n = 18; for (let i = 0; i < n; i++) { const a = i / n * TAU + w.x; R.P('glow', w.x + Math.cos(a) * w.r, .45, w.z + Math.sin(a) * w.r, .62, 0, i * .31, 0, 10, C('#ff8a2a')); } }
   for (const s of G.strikes) { R.P('glow', s.x, .07, s.z, s.r, 0, 0, 0, 11, C('#ff4a5a'), .8); R.P('glow', s.x, .08, s.z, s.r * (1 - s.t / s.t0), 0, .12, 0, 7, C('#fff04a')); }
-  for (const d of G.drops) { if (d.t < 5 && Math.sin(d.t * 14) > .2) continue; const y = 1.15 + Math.sin(G.time * 3) * .1; R.P('soft', d.x, y, d.z, 1, G.time, 6, 0, 4, C('#ffc93a')); R.P('soft', d.x, y, d.z, .6, 0, CELL[d.ty], 0, 6, [1, 1, 1]); R.P('glow', d.x, .06, d.z, .9, 0, .15, 0, 7, C('#ffe27a')); }
-  if (P.beam && P.beam.ph && P.beam.end) { const B = R.basis(c), o = [c.x + B.f[0] * .9 - B.u[0] * .16, c.y + B.f[1] * .9 - .16, c.z + B.f[2] * .9 - B.u[2] * .16], w = Math.min(1, (3 - P.beam.t) * 4) * Math.min(1, (P.beam.t - .6) * 9); R.P('glow', o[0], o[1], o[2], .95 * w, ...P.beam.end, 9, C('#2f62ff')); R.P('glow', ...P.beam.end, 2.2 * w * (1 + Math.sin(G.time * 40) * .1), G.time * 9, 6, 1, 4, C('#4a7cff')); R.light(...P.beam.end, 14, [.3, .5, 1]); R.light(o[0], o[1] + .4, o[2], 8, [.3, .5, 1]); }
+  for (const d of G.drops) { if (d.t < 5 && Math.sin(d.t * 14) > .2) continue; const y = 1.15 + Math.sin(G.time * 3) * .1; R.P('soft', d.x, y, d.z, .95, G.time, 11, 0, 4, C('#3fbf2a')); R.P('soft', d.x, y, d.z, .6, 0, CELL[d.ty], 0, 6, [1, 1, 1]); R.P('glow', d.x, .06, d.z, .9, 0, .15, 0, 7, C('#7dff5a')); R.P('glow', d.x, 0, d.z, .16, d.x, 9, d.z, 9, C('#7dff5a'), .75); }
   if (G.clash) { const e = G.clash.e, B = R.basis(c), a = [c.x + B.f[0] * .9 - B.u[0] * .16, c.y - .16 + B.f[1] * .9, c.z + B.f[2] * .9], b = [e.x + Math.sin(e.yaw) * .9, 1.5 + e.y, e.z - Math.cos(e.yaw) * .9], u = .15 + G.clash.v * .75, m = [0, 1, 2].map(i => lerp(a[i], b[i], u)); R.P('glow', ...a, .7, ...m, 9, C('#2f62ff')); R.P('glow', ...b, .8, ...m, 9, C('#ff3a6a')); R.P('glow', ...m, 1.7 + Math.sin(G.time * 45) * .25, G.time * 11, 6, 1, 4, C('#ffffff')); R.P('glow', ...m, 2.4 + rnd(.4), -G.time * 7, 4.5, 2, 4, C('#ffb03a'), .5); R.light(...m, 16, [1, .7, .5]); if (Math.random() < .6) sparks(...m, C('#ffe27a'), 3, 10, .2); }
-  if (P.beam && P.beam.t < .6 || P.beam) for (let i = 0; i < 2; i++) { const a = G.time * 3 + i * PI; R.P('glow', c.x + Math.cos(P.yaw) * (i ? 1.5 : -1.5) + Math.sin(P.yaw) * 1.6, 1.3, c.z + Math.sin(P.yaw) * (i ? 1.5 : -1.5) - Math.cos(P.yaw) * 1.6, 1.5, 0, i + a * 0, 0, 10, C('#3a6cff'), .6); }
   if (G.flash) R.light(...G.flash.slice(0, 5)); lamps(c); R.render(c, L.th, G.time, G.fx);
 }
 function rain(c) { const t = G.time; for (let i = 0; i < 70; i++) { const a = i * 2.399, r = 1.6 + (i * 7 % 23) * .55, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, y = 7 - ((t * 15 + i * 1.7) % 7.4); R.P('soft', x, y, z, .009, x + .1, y + .75, z, 5, C('#9ab0e8'), .5); if (i < 16 && ((t * 5 + i * .7) % 1) < .4) R.P('soft', c.x + Math.cos(a * 3) * r * .8, .05, c.z + Math.sin(a * 3) * r * .8, .13, 0, .25, 0, 7, C('#aebcf0'), .5); } }

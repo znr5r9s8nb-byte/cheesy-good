@@ -15,27 +15,26 @@ Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browser
 | | Touch | Keyboard and mouse | Controller |
 |---|---|---|---|
 | Move | Left thumb | WASD | Left stick |
-| Look | Right thumb | Mouse | Right stick |
+| Aim | Right thumb, anywhere on the right | Mouse, right click to zoom | Right stick, LT |
 | Fire | Automatic when you are on target | Left click | RT |
-| Aim | Crosshair button | Right click | LT |
-| Dash | Big arrow button | Space | A |
-| Reload | Circular arrow | R | X |
+| Reload | Automatic, or tap the ammo card with one weapon | R | X |
 | Swap weapon | Tap the ammo card | Q or wheel | Y |
+| Dodge | Dodge button on the left | Space | A |
 | Buy, open | Yellow prompt | E | X |
-| Nova Beam | Flame button | F | RB |
 
-Windows repair themselves while you stand next to them.
+There are no buttons under the right thumb. If you would rather pull the trigger yourself, **Settings > Firing > Fire button** adds one. Windows repair themselves while you stand next to them, and the blade swings by itself if a Husk reaches you while you reload.
 
-**Settings > Firing** has three modes on touch: *Automatic* (your right thumb only aims), *Both sides* (adds a fire button for your left index finger) and *Right* (one manual button). Any right-hand button can be dragged to keep aiming.
+## The loop
 
-## What's in it
+1. **Kill** Husks for points. Headshots pay the most.
+2. **Spend** points on doors, wall weapons, perks, the mystery box and the weapon forge. The goal under your health bar, and its marker, always show the best next buy.
+3. **Choose** one upgrade from three after every round. They stack for the whole run.
+4. **Rank up.** Every kill and round earns XP towards starting weapons, weapon finishes and bonuses. Three contracts run at a time and stay until you finish them.
+
+Nothing expires, resets daily or costs money.
 
 - **Story:** three chapters, each five rounds and a boss. Every scene can be skipped with one tap, or all of them turned off in Settings.
 - **Endless:** the same three arenas with no final round. A boss arrives every eighth round.
-- **Focus:** hits build it, misses drain it. At five pips headshots hit harder.
-- **Low health:** the colour drains to black, white and red, and you hit about a third harder.
-- **Kill streaks:** Vicious, Savage, Merciless, Unstoppable. Each pays bonus points.
-- **Perfect dodge:** dash through an attack to slow time.
 - Progress and the current run save on the phone at the start of each round.
 
 ## Code
@@ -49,6 +48,7 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/levels.js` | Floor plans, scenery, path-finding, bullet tests |
 | `js/audio.js` | Synthesised sound effects and music |
 | `js/game.js` | Player, weapons, enemies, bosses, rounds. Balance numbers are at the top |
+| `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
 | `js/story.js` | Dialogue and camera shots |
 | `js/ui.js`, `js/main.js` | Menus, saving, touch input, frame loop |
 

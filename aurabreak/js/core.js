@@ -197,6 +197,12 @@ void main(){
  else if(m==9){vec2 g=q/4.;vec2 f=abs(fract(g)-.5);float l=ln(g.x,.012)+ln(g.y,.012);float d=ln((f.x+f.y)*2.,.018);float pu=.55+.45*sin(uTime*1.6-length(vW.xz)*.22);float a=clamp(max(l*.6,d),0.,1.)*far;b*=.9+.14*h21(floor(g*2.));b=mix(b,vec3(.35,1.,.82),a*pu*.8);glow=max(glow,a*pu*.5);}
  else if(m==13){float w=vn(q*.5+uTime*.3)+vn(q*1.3-uTime*.4);b=mix(b,b*1.5+.12,smoothstep(1.16,1.2,w));}
  else if(m==14){float w=vn(q*.35);float pd=smoothstep(.55,.58,w);vec2 r=vec2(q.x*1.5,q.y*.12);float st=vn(r*vec2(3.,1.)+vec2(0.,uTime*.05));vec3 nc=mix(vec3(1.,.25,.62),vec3(.15,.85,1.),step(.5,vn(q*.12+3.)));b=mix(b,mix(b*.75,nc,.34*smoothstep(.45,.75,st)),pd*far);b*=1.-.3*ln(q.x/4.,.008)*far;}
+ if(m==15&&vP.z>.5){float lu=clamp(dot(b,vec3(.42)),0.,1.);vec3 p=vL*24.;float n=vn(p.xy+p.zz*.8),n2=vn(p.yz*1.5+p.xx+3.);int k=int(vP.z+.5);
+  if(k==1)b=mix(vec3(.1,.015,.03),vec3(.82,.03,.1),step(.5,n))*(.55+lu*.7);
+  else if(k==2)b=mix(vec3(.92,.87,.77),vec3(.2,.15,.15),step(abs(n2-.5),.045))*(.5+lu*.65);
+  else if(k==3){float v=step(abs(n2-.5),.07);b=mix(vec3(.05,.07,.05)+lu*.12,vec3(.45,1.,.12),v);glow=max(glow,v*.75);}
+  else if(k==4){b=mix(vec3(.5,.26,.04),vec3(1.,.84,.28),smoothstep(.1,.7,lu+n*.45));spec=1.;}
+  else{float ne=smoothstep(.45,.7,vn(p.xy*.45+vec2(uTime*.35,p.z*.5)));vec2 q2=p.yz*2.2;float st=step(.9,h21(floor(q2)))*step(length(fract(q2)-.5),.22);b=vec3(.05,.02,.1)+lu*.06+vec3(.5,.08,.85)*ne+st;glow=max(glow,max(ne*.5,st));}}
  float nl=dot(N,uSun);
  vec3 sc=vS.xyz/vS.w*.5+.5;float sh=1.;if(sc.x>0.&&sc.x<1.&&sc.y>0.&&sc.y<1.&&sc.z<1.)sh=smoothstep(.3,.7,texture(uShT,vec3(sc.xy,sc.z-.0018)));
  bool ch=m==11||m==15;float lit=smoothstep(.02,ch?.05:.12,nl-(ch?.1:.02))*sh;float hi=smoothstep(.62,.66,nl)*sh;

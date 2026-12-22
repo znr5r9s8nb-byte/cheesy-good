@@ -18,7 +18,7 @@ const LEVELS = [
       L.door(750, [[10, 17], [10, 18]], 'Training hall'); L.door(750, [[23, 17], [23, 18]], 'Garden'); L.door(1000, [[7, 11], [8, 11]], 'Shrine'); L.door(1000, [[25, 11], [26, 11]], 'Shrine'); L.door(1250, [[16, 11], [17, 11]], 'Shrine gate');
       for (const w of [[13, 25], [17, 25], [21, 25], [2, 15], [2, 21], [31, 15], [31, 21], [12, 2], [21, 2], [6, 6], [27, 6]]) L.win(...w);
       for (const c of [[13, 13], [21, 13], [12, 22], [22, 22], [5, 16], [7, 21], [14, 7], [19, 7]]) L.low(...c); for (const c of [[9, 5], [9, 8], [24, 5], [24, 8], [6, 14], [6, 22]]) L.tall(...c); for (const c of [[26, 17], [27, 17], [26, 18], [27, 18], [28, 18]]) L.pond(...c);
-      L.put('phoenix', 11, 14, 1); L.put('chai', 3, 23, 1); L.put('matcha', 30, 13, 3); L.put('oolong', 11, 3, 2); L.put('double', 22, 3, 2); L.put('gen', 16, 3, 2); L.put('forge', 17, 6, 0); L.put('gacha', 29, 23, 0);
+      L.put('phoenix', 11, 21, 1); L.put('chai', 3, 23, 1); L.put('matcha', 30, 13, 3); L.put('oolong', 11, 3, 2); L.put('double', 22, 3, 2); L.put('gen', 16, 3, 2); L.put('forge', 17, 6, 0); L.put('gacha', 29, 23, 0);
       L.gun('buzz', 10, 14, 1); L.gun('drum', 23, 14, 3); L.gun('comet', 2, 18, 1); L.gun('long', 18, 2, 2);
       L.deco('sDojo', 14, 11, 2, 2.6);
     }

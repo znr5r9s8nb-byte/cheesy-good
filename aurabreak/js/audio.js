@@ -29,7 +29,7 @@ const A = {
       case 'coil': for (let i = 0; i < 4; i++) O('sawtooth', 1500 + Math.random() * 1400, 200, .1, .1, i * .035); N('highpass', 4200, 1800, .2, .18); break;
       case 'hit': O('triangle', 950, 420, .05, .2); break;
       case 'crit': N('highpass', 5200, 2400, .11, .3); O('sine', 120, 45, .12, .36); O('square', 1250, 1900, .05, .08); O('triangle', 1900, 2500, .1, .16, .03); break;
-      case 'kill': N('bandpass', 6200, 1100, .16, .42, 0, 1.6); O('sine', 135, 38, .2, .46); O('triangle', 640, 1180, .16, .08, .05); break;
+      case 'kill': N('bandpass', 6200, 1100, .16, .42, 0, 1.6); O('sine', 135, 38, .2, .46); { const f = 330 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27][Math.min(11, a - 1)] / 12); O('triangle', f, f, .16, .15, .03); O('square', f * 2, f * 2, .07, .035, .03); } break;
       case 'boom': O('sine', 130, 30, .55, .75); N('lowpass', 2600, 90, .6, .7); break;
       case 'empty': O('square', 260, 200, .04, .1); break;
       case 'rel1': N('bandpass', 1700, 900, .05, .32, 0, 3); O('square', 320, 180, .04, .07); break;
@@ -56,6 +56,10 @@ const A = {
       case 'wind': O('sine', 1300, 2100, .13, .09); break;
       case 'orb': O('sine', 380, 860, .2, .13); break;
       case 'item': [784, 988, 1175, 1568].forEach((f, i) => O('triangle', f, f * 1.01, .22, .14, i * .055)); break;
+      case 'cash': O('square', 1319, 1319, .05, .05); O('square', 1760, 1760, .09, .05, .05); break;
+      case 'card': N('bandpass', 1400, 3200, .08, .22, 0, 2); O('triangle', 440, 660, .1, .08); break;
+      case 'epic': [392, 523, 659, 784, 1047, 1319].forEach((f, i) => { O('sawtooth', f, f, .3, .06, i * .07); O('triangle', f, f, .3, .1, i * .07); }); O('sine', 80, 40, .6, .5); break;
+      case 'tick': O('square', 700 + a * 700, 700 + a * 700, .025, .035); break;
       case 'ui': O('square', 660, 880, .05, .06); break;
       case 'down': O('sawtooth', 300, 38, 1.2, .3); N('lowpass', 1200, 90, 1, .3); break;
       case 'clash': O('sawtooth', 160 + a * 220, 190 + a * 260, .09, .16); N('bandpass', 1200 + a * 1600, 900, .08, .26); break;
