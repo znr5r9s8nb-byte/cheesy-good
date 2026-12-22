@@ -1,24 +1,40 @@
 /* Aurabreak – every sound and note is synthesised; there are no audio files. */
 'use strict';
 const A = {
+  /* how much to raise the naturally quiet effects */
+  lift: { pop: 1.7, buzz: 2.3, comet: 2.3, coil: 2.2, star: 1.4, drum: 1.2, long: 1.2, hit: 2.6, kill: 1.3, hurt: 2.4, dash: 4, cash: 3, ui: 3.4, wind: 3, moan: 1.8, rel1: 2.4, rel2: 2.4, swap: 2.6, prize: 1.7, plank: 2, crack: 1.6, orb: 2, tick: 2.4, card: 2.2, buy: 1.8, deny: 1.8, empty: 2.4, spin: 2.2, door: .45, boom: .8 },
   on: false, vol: { sfx: .8, music: .5 }, last: {},
   init() {
-    if (this.cx) { this.cx.resume && this.cx.resume(); return; }
+    this.session();
+    if (this.cx && this.stuck) { try { this.cx.close(); } catch (e) { } this.cx = null; this.on = false; this.last = {}; this.next = 0; this.stuck = false; }
+    if (this.cx) { if (this.cx.state !== 'running') { const p = this.cx.resume(); p && p.catch && p.catch(() => { }); } return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
       const c = this.cx = new AC({ latencyHint: 'interactive' }); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.comp.connect(c.destination);
-      this.sg = c.createGain(); this.mg = c.createGain(); this.sg.connect(this.comp); this.mg.connect(this.comp);
+      this.sg = c.createGain(); this.mg = c.createGain(); /* effects run through a soft clipper: it adds the upper harmonics a phone speaker can actually play */
+      const sc = c.createWaveShaper(), sq = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; sq[i] = Math.tanh(x * 2.4) / Math.tanh(2.4); } sc.curve = sq; this.sg.connect(sc); sc.connect(this.comp); this.mg.connect(this.comp);
       const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
       const sh = this.shape = c.createWaveShaper(), q = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; q[i] = Math.tanh(x * 7); } sh.curve = q; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100; sh.connect(lp); this.gt = c.createGain(); this.gt.gain.value = .5; lp.connect(this.gt); this.gt.connect(this.mg);
       this.setVol(); this.on = true; c.resume && c.resume();
     } catch (e) { this.cx = null; }
   },
-  setVol() { if (!this.cx) return; this.sg.gain.value = this.vol.sfx; this.mg.gain.value = this.vol.music * .55; },
+  /* iPhones treat Web Audio like a ringtone: the silent switch mutes it. Asking for a "playback" session, and keeping a
+     silent clip looping in a real audio element, makes the game behave like a video or music app instead. */
+  session() {
+    const want = this.vol.sfx + this.vol.music > 0; try { if (navigator.audioSession) navigator.audioSession.type = want ? 'playback' : 'ambient'; } catch (e) { }
+    if (!(/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1)) return;
+    if (!this.hush) { const n = 8000, b = new Uint8Array(44 + n), d = new DataView(b.buffer), t = (o, q) => [...q].forEach((c, i) => b[o + i] = c.charCodeAt(0)); t(0, 'RIFF'); d.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); t(36, 'data'); d.setUint32(40, n, true); b.fill(128, 44); let q = ''; b.forEach(c => q += String.fromCharCode(c)); const e = this.hush = document.createElement('audio'); e.loop = true; e.preload = 'auto'; e.setAttribute('playsinline', ''); e.setAttribute('x-webkit-airplay', 'deny'); e.disableRemotePlayback = true; e.src = 'data:audio/wav;base64,' + btoa(q); }
+    if (want && this.hush.paused) { const p = this.hush.play(); p && p.catch && p.catch(() => { }); } else if (!want) this.hush.pause();
+  },
+  /* runs on every completed touch, click or key: the only moments iOS lets a page start sound */
+  wake() { this.init(); if (this.cx && this.cx.state === 'running') { const t = this.cx.currentTime, n = performance.now(); if (this.wt && n - this.wn > 1500) { if (t - this.wt < .05 && this.wc === this.cx) { this.stuck = true; this.init(); } this.wt = 0; } if (!this.wt) { this.wt = Math.max(t, 1e-6); this.wn = n; this.wc = this.cx; } } },
+  sleep() { this.wt = 0; if (this.hush) this.hush.pause(); if (this.cx) { const p = this.cx.suspend(); p && p.catch && p.catch(() => { }); } },
+  setVol() { if (!this.cx) return; this.sg.gain.value = this.vol.sfx * 2.3; this.mg.gain.value = this.vol.music * .42; },
   osc(type, f0, f1, dur, g, when = 0, dest) { const c = this.cx, t = c.currentTime + when, o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(v); v.connect(dest || this.sg); o.start(t); o.stop(t + dur + .02); },
   nz(type, f0, f1, dur, g, when = 0, q = 1, dest) { const c = this.cx, t = c.currentTime + when, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(v); v.connect(dest || this.sg); s.start(t, Math.random() * .8); s.stop(t + dur + .02); },
   play(n, a = 1) {
     if (!this.on || !this.cx || this.cx.state !== 'running') return; const now = this.cx.currentTime; if (this.last[n] && now - this.last[n] < .028) return; this.last[n] = now;
-    const O = this.osc.bind(this), N = this.nz.bind(this);
+    const k = this.lift[n] || 1, O = (t, f, h, d, g, ...q) => this.osc(t, f, h, d, g * k, ...q), N = (t, f, h, d, g, ...q) => this.nz(t, f, h, d, g * k, ...q);
     switch (n) {
       case 'pop': O('sine', 170, 45, .13, .42); O('square', 620, 110, .1, .17); N('highpass', 2400, 900, .07, .24); break;
       case 'buzz': O('sine', 150, 55, .07, .3); O('sawtooth', 520, 110, .06, .13); N('bandpass', 2600, 1100, .05, .26); break;
