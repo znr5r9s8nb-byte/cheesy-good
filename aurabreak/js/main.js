@@ -1,6 +1,6 @@
 /* Aurabreak – input, screen handling, frame loop. */
 'use strict';
-const THUMB = ['', '', ''];
+const THUMB = ['', '', '', ''];
 const VIEW = { w: 0, h: 0, rot: false, q: .8, avg: 16, n: 0, up: 0, cap: 1 };
 
 /* The game is always landscape. If the phone is held or locked upright, the whole stage is turned 90 degrees
@@ -65,13 +65,13 @@ function drawTitle() {
 const TITLE = {};
 /* the chosen weapon and finish, turning slowly in front of the courtyard */
 function drawLoadout(L, sx, sz, t) { const cam = { x: sx, y: 1.5, z: sz + 4, yaw: 0, pitch: .02, roll: 0, fov: .8 }; R.draw('g_' + TITLE.gun, X(IDENT, sx + .5, 1.42 + Math.sin(t * 1.4) * .012, sz + 2.75, .1, -1.35 + Math.sin(t * .5) * .5, .06, 1.15), [1, 1, 1], -1, 0, .1, SAVE.d.fin); R.light(sx + .3, 2, sz + 3.6, 5, [1.1, 1, 1]);  lamps(cam); R.render(cam, L.th, t, G.fx); }
-function thumbs() { const cams = [[17, 24, 0, .1], [16.5, 25, .12, .14], [17.5, 21.5, .25, .16]]; R.resize(420, 300, 1); for (let i = 0; i < 3; i++) { const L = new Level(i), c = cams[i], w = L.world(c[0], c[1]); G.lv = L; G.lvi = i; R.reset(); L.draw(3); const cam = { x: w[0], y: 1.9, z: w[1], yaw: c[2], pitch: c[3], roll: 0, fov: 1.15 }; drawActor(['brack', 'static', 'nox'][i], w[0] + Math.sin(c[2]) * 5.4 + .8, 0, w[1] - Math.cos(c[2]) * 5.4, PI + c[2], ['power', 'cheer', 'cross'][i], 2, false); lamps(cam); R.render(cam, L.th, 3, { fade: 1 }); THUMB[i] = el('c').toDataURL('image/jpeg', .8); } G.lv = null; }
+function thumbs() { const cams = [[17, 24, 0, .1], [16.5, 25, .12, .14], [17.5, 21.5, .25, .16], [16.4, 25, .02, .24]]; R.resize(420, 300, 1); for (let i = 0; i < 4; i++) { const L = new Level(i), c = cams[i], w = L.world(c[0], c[1]); G.lv = L; G.lvi = i; R.reset(); L.draw(3); if (i === 3) ['knight', 'husk', 'lamp', 'warden'].forEach((k, j) => drawHuman({ x: w[0] - 2.6 + j * 1.9, y: 0, z: w[1] - 5 - (j % 2) * 2.4, yaw: PI, s: 1, face: j % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(j * 1.7, .5, 'z'), huskLook(k, 3))); const cam = { x: w[0], y: 1.9, z: w[1], yaw: c[2], pitch: c[3], roll: 0, fov: 1.15 }; if (i < 3) drawActor(['brack', 'static', 'nox'][i], w[0] + Math.sin(c[2]) * 5.4 + .8, 0, w[1] - Math.cos(c[2]) * 5.4, PI + c[2], ['power', 'cheer', 'cross'][i], 2, false); lamps(cam); R.render(cam, L.th, 3, { fade: 1 }); THUMB[i] = el('c').toDataURL('image/jpeg', .8); } G.lv = null; }
 
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (R.lost) return; const raw = Math.min(100, now - last); last = now; tick(Math.min(.05, raw / 1000)); 
   /* Auto graphics: if frames run late, give up a little sharpness, then reflections, then contact shadows; win sharpness back when there is room */
-  if (G.mode === 'play' && raw < 100) { VIEW.avg = VIEW.avg * .96 + raw * .04; VIEW.seen = 1; if (++VIEW.n > 50 && SET.gfx === 3) { /* Ultra keeps every effect and only trades sharpness to hold 60 */ if (VIEW.avg > 19 && VIEW.q > .66) { VIEW.q = Math.max(.65, VIEW.q * .92); VIEW.cap = Math.max(.65, VIEW.q); VIEW.n = -30; VIEW.avg = 16.7; size(); } } else if (VIEW.n > 50 && SET.gfx === 0) { if (VIEW.avg > 18.6 && (VIEW.q > .5 || R.tier)) { VIEW.cap = Math.max(.5, VIEW.q - .04); if (VIEW.q > (R.tier === 2 ? .72 : R.tier ? .62 : .5)) VIEW.q = Math.max(.5, VIEW.q * .9); else if (R.tier) R.tier--; VIEW.n = -20; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 300) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
+  if (G.mode === 'play' && raw < 100) { VIEW.avg = VIEW.avg * .96 + raw * .04; VIEW.seen = 1; if (++VIEW.n > 50 && SET.gfx === 3) { /* Ultra keeps every effect and only trades sharpness to hold 60 */ if (VIEW.avg > 19 && VIEW.q > .66) { VIEW.cap = Math.max(.65, VIEW.q - .04); VIEW.q = Math.max(.65, VIEW.q * .92); VIEW.n = -30; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.3 && VIEW.q < 1) { /* win it back slowly, and now and then try for a little more */ VIEW.up++; if (VIEW.up > 2400) VIEW.cap = Math.min(1, VIEW.cap + .05); if (VIEW.up > 300 && VIEW.q < VIEW.cap) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .04); VIEW.up = 0; VIEW.n = 0; size(); } } } else if (VIEW.n > 50 && SET.gfx === 0) { if (VIEW.avg > 18.6 && (VIEW.q > .5 || R.tier)) { VIEW.cap = Math.max(.5, VIEW.q - .04); if (VIEW.q > (R.tier === 2 ? .72 : R.tier ? .62 : .5)) VIEW.q = Math.max(.5, VIEW.q * .9); else if (R.tier) R.tier--; VIEW.n = -20; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 300) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
 }
 function tick(dt) {
   INPUT.pad(dt); A.tick(G.state === 'inter' && G.mode === 'play' && !G.boss);

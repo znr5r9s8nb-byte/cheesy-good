@@ -40,7 +40,7 @@ function doorTo(tx, tz) { /* first closed door on the shortest route */
   for (let h = 0; h < q.length; h++) { const i = q[h]; if (near(i)) { let d = null, j = i; while (j !== s) { if (L.k[j] === K.DOOR && !L.doors[L.did[j]].opening) d = L.doors[L.did[j]]; j = from[j]; } return d; } for (const o of [1, -1, W, -W]) { const j = i + o; if (from[j] < 0 && (L.k[j] === K.FLOOR || L.k[j] === K.DOOR)) { from[j] = i; q.push(j); } } } return null;
 }
 function findGoal() {
-  const L = G.lv, prop = t => L.props.find(p => p.type === t), via = (o, t, cost, y = 1.9) => { const d = doorTo(o.x, o.z); return d ? { t: 'Open the ' + d.name, cost: d.cost, x: d.x, z: d.z, y: 2.2 } : { t, cost, x: o.x, z: o.z, y }; };
+  const L = G.lv, prop = t => L.props.find(p => p.type === t), via = (o, t, cost, y = 1.9) => { const d = doorTo(o.x, o.z); return d ? { t: 'Open ' + (G.lv.def.real ? '' : 'the ') + d.name, cost: d.cost, x: d.x, z: d.z, y: 2.2 } : { t, cost, x: o.x, z: o.z, y }; };
   if (P.guns.every(w => w.id === 'pop')) { const g = L.guns.filter(q => !doorTo(q.x, q.z) && GUN[q.w].cost <= 1600).sort((a, b) => GUN[a.w].cost - GUN[b.w].cost)[0]; if (g) return { t: 'Buy the ' + GUN[g.w].n, cost: GUN[g.w].cost, x: g.x, z: g.z, y: 1.9 }; }
   if (!L.power) return via(prop('gen'), 'Turn on the power', 0, 2.4);
   if (!P.perks.oolong) return via(prop('oolong'), 'Get ' + PERK.oolong.n, PERK.oolong.cost, 2.4);

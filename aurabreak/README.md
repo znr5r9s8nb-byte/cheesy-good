@@ -56,3 +56,7 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/ui.js`, `js/main.js` | Menus, saving, touch input, frame loop |
 
 To run it locally, serve this folder with any web server, for example `python3 -m http.server`.
+
+## Sleaford
+
+`js/town.js` holds the Sleaford arena (Endless) and the zombies from different eras. Landmarks are modelled from public photographs and listed-building descriptions; streets are shortened to play well and shop names are invented. No real people appear.

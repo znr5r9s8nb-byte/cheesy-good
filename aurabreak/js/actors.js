@@ -67,6 +67,7 @@ function buildAtlas() {
   word('don', 'ドン!', '#ffe14a', '#ff7a1a', 104); word('baki', 'バキッ', '#fff27a', '#ff4a2a', 92); word('zudo', 'ズドォ', '#ff8a5a', '#d81e4a', 92); word('zap', 'ZAP', '#aef8ff', '#1fb4ff', 104); word('crit', 'CRIT!', '#fff27a', '#ff9a1a', 92); word('dodge', 'シュッ', '#d6fbff', '#38c8ff', 92);
   /* signs */
   const sign = (n, t, bg, fg, v) => cell(n, () => { g.fillStyle = bg; g.beginPath(); g.roundRect(v ? 62 : 8, v ? 4 : 62, v ? 132 : 240, v ? 248 : 132, 18); g.fill(); g.strokeStyle = fg; g.lineWidth = 7; g.stroke(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; if (v) { g.font = `900 ${Math.min(96, 220 / t.length)}px ${JP}`; const st = 232 / t.length;[...t].forEach((c, i) => g.fillText(c, 128, 12 + st * (i + .5))); } else { let z = 96; g.font = `900 ${z}px ${JP}`; const w = g.measureText(t).width; if (w > 210) g.font = `900 ${z * 210 / w}px ${JP}`; g.fillText(t, 128, 132); } });
+  if (typeof TOWN !== 'undefined') TOWN.signs(sign);
   sign('sRamen', 'ラーメン', '#3a0a18', '#ff5a4a', 1); sign('sGame', 'ゲーム', '#0a1440', '#38e8ff', 1); sign('sKara', 'カラオケ', '#2a0a40', '#ff5ae0', 1); sign('sCafe', '喫茶店', '#102a18', '#9dff5a', 1); sign('sPort', 'NEON HARBOUR', '#0a1440', '#ffd23a', 0); sign('sOpen', '営業中', '#3a1000', '#ffb03a', 0); sign('sDojo', '雷峰道場', '#5a2a14', '#ffe2a0', 0);
   /* power-up badges */
   const badge = (n, bg, fn) => cell(n, () => { const P = []; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, r = i % 2 ? 120 : 98; P.push([128 + Math.cos(a) * r, 128 + Math.sin(a) * r]); } poly(P, '#fff', INK, 7); g.beginPath(); g.arc(128, 128, 84, 0, TAU); g.fillStyle = bg; g.fill(); g.strokeStyle = INK; g.lineWidth = 7; g.stroke(); fn(); });
@@ -137,6 +138,7 @@ function buildMeshes() {
   M('hNox', g => { cap(g, .62); for (let i = 0; i < 13; i++) { const a = PI * .55 + PI * .9 * i / 12; lock(g, a, .25 + (i % 2) * .3, 0, -.25, 3.2 + (i % 3) * .5, .5, [0, -.75, .25], .5); } for (const s of [-1, 1]) { lock(g, s * .5, .85, s * .2, -.9, 1.5, .22, [s * .3, -.5, 0], .4); lock(g, s * 1.2, .5, 0, -.8, 2.2, .3, [0, -.4, 0], .5); } });
   M('hNoxP', g => { cap(g, .62); for (let i = 0; i < 20; i++) { const a = -PI + TAU * i / 20, e = .35 + (i % 3) * .3; if (Math.abs(a) < .4 && e < .5) continue; lock(g, a, e, 0, .6, 2 + (i % 4) * .5, .46, [0, 1.1, .3], .55); } });
   M('crown', g => { for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.at(Math.sin(a) * 1.35, 1.35 + (i ? 0 : .3), -Math.cos(a) * 1.35, 0, 0, 0, () => { g.cyl(0, .16, .3, 5, -.3); g.cyl(.16, 0, i ? .55 : .9, 5); }); } });
+  if (typeof TOWN !== 'undefined') TOWN.meshes(M);
   M('hat', g => { g.lathe([[.55, 1.9], [.62, 1.95], [.8, 1.3], [1.35, .62], [2, .16], [2.05, .001]], 16); }); M('robe', g => g.lathe([[-.86, .42], [-.8, .4], [-.4, .27], [0, .19], [.1, .175]], 14, .85, (y, t) => 1 + .07 * Math.sin(t * 7) * clamp(-y, 0, 1)));
   M('pad', g => { g.lathe([[-.05, .19], [0, .2], [.08, .17], [.14, .1], [.16, .001]], 12); g.spike([0, .1, 0], [0, 1, 0], [0, 0, 0], .2, .06); }); M('padS', g => g.lathe([[-.05, .16], [0, .17], [.07, .14], [.12, .08], [.13, .001]], 12)); M('plate', g => g.box(0, .3, -.03, .5, .42, .4, .1));
   M('scarf', g => { g.lathe([[-.06, .1], [-.05, .15], [0, .165], [.05, .14], [.06, .09]], 12, .95); }); M('tail', g => { g.poly([[-.06, 0, 0], [.06, 0, 0], [.1, -.02, .5], [-.03, .02, .55]], 0, -9, 0); g.poly([[-.03, .02, .55], [.1, -.02, .5], [.13, .02, .95], [.02, .0, .85]], 0, -9, 0); });
@@ -249,7 +251,7 @@ function drawHuman(o, p, L) {
   const hs = (L.head || 1) * .172, neck = X(tor, 0, .6, 0, 0, 0, 0), hd = X(neck, 0, .17 * (L.head || 1), -.015, p.lean + p.hd[0], p.hd[1] - p.tw * .6, p.hd[2], hs);
   sk('cyl', X(tor, 0, .5, 0, 0, 0, 0, .066 * w, .18, .066 * w), L.skin); sk(L.gaunt ? 'headH' : 'head', hd, L.skin); sk('ear', hd, L.skin);
   if (o.face != null) R.draw(L.gaunt ? 'faceH' : 'face', hd, F > .5 ? [1, 1, 1] : [1, 1, 1], 10, F, CELL[o.face], L.eyeGlow ? .35 : 0, D);
-  if (L.hair) dr(L.hair, hd, L.hairC, L.hairG ? 11 : 11, L.hairG || 0); if (L.fr) dr(L.fr, hd, L.frC); if (L.hat) dr('hat', hd, L.hat); if (L.crown) dr('crown', X(hd, 0, Math.sin(G.time * 2) * .08, 0, 0, G.time * .5, 0), L.crown, 8, .6);
+  if (L.hair) dr(L.hair, hd, L.hairC, L.hairG ? 11 : 11, L.hairG || 0); if (L.fr) dr(L.fr, hd, L.frC); if (L.hat) dr('hat', hd, L.hat); if (L.hatM && !o.noHat) dr(L.hatM, hd, L.hatC, L.hatMat || 17); if (L.beak) dr('beak', hd, L.beak); if (L.crown) dr('crown', X(hd, 0, Math.sin(G.time * 2) * .08, 0, 0, G.time * .5, 0), L.crown, 8, .6);
   if (L.band) dr('cyl', X(hd, 0, .38, 0, .08, 0, 0, .93, .2, 1.06), L.band);
   if (L.scarf) { cl('scarf', X(tor, 0, .57, 0, 0, 0, 0, w * 1.02), L.scarf); const a = Math.sin(G.time * 5 + o.x * 3), v = o.mv || 0; cl('tail', X(tor, .05, .56, .13, .75 - v * .55 + a * .12, .15 + a * .1, 0, 1), L.scarf); cl('tail', X(tor, -.04, .55, .13, .95 - v * .6 - a * .14, -.2 + a * .08, 0, .85), L.scarf); }
   const J = { head: hd, root, tor };
@@ -259,9 +261,10 @@ function drawHuman(o, p, L) {
     if (L.wrist) dr('cyl', X(el, 0, -.27, 0, 0, 0, 0, r * .8, .09, r * .8), L.wrist); const fi = X(el, 0, -.27, 0, 0, 0, 0, L.arm || 1); dr(L.claw ? 'claw' : 'fist', fi, L.glove || L.skin); J[s < 0 ? 'hL' : 'hR'] = fi;
     if (L.pad) dr(L.padS ? 'padS' : 'pad', X(sh, s * .02, .04, 0, 0, 0, s * .45, L.arm || 1), L.pad, 15);
     if (L.robe && !L.legs) continue;
-    const G2 = s < 0 ? p.lL : p.lR, th = X(hip, s * .1 * w, -.04, 0, G2[0], 0, s * G2[1]), q = .108 * (L.leg || 1); cl('thigh', X(th, 0, 0, 0, 0, 0, 0, q * 1.02, .42, q * 1.02), L.pants); const kn = X(th, 0, -.41, 0, -G2[2], 0, 0); cl('shin', X(kn, 0, 0, 0, 0, 0, 0, q * .94, .36, q * .94), L.shin || L.pants);
+    const G2 = s < 0 ? p.lL : p.lR, th = X(hip, s * .1 * w, -.04, 0, G2[0], 0, s * G2[1]), q = .108 * (L.leg || 1); cl('thigh', X(th, 0, 0, 0, 0, 0, 0, q * 1.02, .42, q * 1.02), L.pants); const kn = X(th, 0, -.41, 0, -G2[2], 0, 0); cl('shin', X(kn, 0, 0, 0, 0, 0, 0, q * .94, .36, q * .94), L.shin || L.pants); if (L.flare) cl('flare', kn, L.pants);
     dr('boot', X(kn, 0, -.33, 0, G2[3] !== undefined ? G2[2] - G2[0] + G2[3] : G2[2] * .6 - G2[0] * .5, 0, 0, L.leg || 1), L.boot);
   }
+  if (L.held && !D) R.draw(L.held, X(J.hR, 0, -.07, -.03, L.held === 'sword' ? .5 : p.aR[0] * -.9, 0, 0), [1, 1, 1], -1, F, 0, 0, D);
   /* wounds stay where the bullets went in */
   if (o.wounds) for (const q of o.wounds) { if (q.h) { const v = headP(q.a, q.e, 1.02); R.draw('wound' + q.k, X(hd, v[0], v[1], v[2], q.e, q.a, q.t, q.r * 5), [1, 1, 1], -1, F, 0, 0, D); } else { const y = q.y, rr = (y < .2 ? .172 + y * .16 : y < .4 ? .205 + (y - .2) * .31 : .262 - Math.max(0, y - .46) * .9) * w * 1.01; R.draw('wound' + q.k, X(tor, Math.sin(q.a) * (rr + .01), y, -Math.cos(q.a) * (rr * .66 + .01), 0, q.a * .8, q.t, q.r), [1, 1, 1], -1, F, 0, 0, D); } }
   return J;
@@ -286,6 +289,7 @@ const HUSK = [
   { tops: ['#a8a090', '#a87a3a', '#9a3444'], pants: ['#4a1c2c', '#3a2654', '#5c2820'], boot: '#2a1a2a', belt: '#c8202e' }
 ];
 function huskLook(type, lv) {
+  if (lv === 3) return ERA.look(type);
   const H = HUSK[lv], sk = pick(SK), top = C(pick(H.tops)), pn = C(pick(H.pants)), base = { skin: sk, pants: pn, boot: C(H.boot), belt: C(H.belt), eyeGlow: 1, wrist: C(H.belt), claw: 1, glove: C('#3a2c4a'), gaunt: 1, rag: Math.random() < .7 };
   if (type === 'husk') return { ...base, top, vee: null, sleeve: Math.random() < .5 ? top : sk, hair: 'hHusk', hairC: C(pick(['#15101f', '#2a1626', '#3a3646'])), arm: rnd(.95, 1.2) };
   if (type === 'runner') return { ...base, w: .88, arm: .85, leg: .9, top: C('#1c1828'), sleeve: C('#1c1828'), shin: C('#5a1420'), hair: 'hRun', hairC: C('#c41c2e'), scarf: C('#c41c2e'), band: C('#c41c2e') };
