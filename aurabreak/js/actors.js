@@ -36,17 +36,21 @@ function buildAtlas() {
     if (M === 'stitch') { line([[92, my], [164, my]], INK, 5); for (let i = 0; i < 6; i++) line([[98 + i * 12, my - 8], [98 + i * 12, my + 8]], INK, 4); }
     if (o.extra) o.extra();
   };
-  cell('husk1', () => face({ glow: '#ffd23a', sl: 13, mouth: 'stitch', brow: '#2a2140' }));
-  cell('husk2', () => face({ glow: '#ffd23a', sl: 9, mouth: 'open', brow: '#2a2140', extra: () => line([[70, 150], [96, 168], [80, 178]], '#6a5a90', 5) }));
-  cell('runner', () => face({ glow: '#ff8a2a', sl: 17, mouth: 'teeth', brow: '#2a2140' }));
-  cell('brute', () => face({ glow: '#ff4a3a', sl: 18, bw: 18, mouth: 'teeth', brow: '#2a1830', gap: 46 }));
-  cell('hexer', () => face({ glow: '#7dffea', sl: 4, brow: null, nose: 0, mouth: 'line', big: 1.25 }));
-  cell('kai', () => face({ iris: '#f2a51a', sl: 11, brow: '#0d4a4a', mouth: 'smirk' }));
-  cell('kaiT', () => face({ iris: '#f2a51a', sl: 11, brow: '#0d4a4a', mouth: 'open' }));
-  cell('kaiS', () => face({ iris: '#f2a51a', sl: 16, brow: '#0d4a4a', mouth: 'shout', open: 1.15 }));
-  const specs = () => { g.lineWidth = 7; g.strokeStyle = '#7a2f1a'; for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 50, 112, 37, 0, TAU); g.fillStyle = 'rgba(190,240,255,1)'; g.fill(); g.stroke(); line([[128 + s * 50 - 16, 122], [128 + s * 50, 108], [128 + s * 50 + 16, 122]], INK, 7); line([[128 + s * 50 + 10, 88], [128 + s * 50 + 22, 98]], '#fff', 6); } line([[113, 110], [143, 110]], '#7a2f1a', 7); line([[68, 170], [84, 176]], '#b06a50', 4); line([[188, 170], [172, 176]], '#b06a50', 4); };
-  cell('nana', () => { face({ sl: 2, brow: '#d8d0e4', bw: 13, browUp: 24, mouth: 'smirk' }); specs(); });
-  cell('nanaT', () => { face({ sl: 2, brow: '#d8d0e4', bw: 13, browUp: 24, mouth: 'open' }); specs(); });
+  const crack = (...L) => { for (const l of L) { line(l, '#1a0f26', 9); line(l, '#ff3a4a', 4.5); } };
+  const grin = () => { const y = 196; poly([[62, y - 26], [92, y - 2], [128, y + 4], [164, y - 2], [194, y - 26], [168, y + 24], [128, y + 34], [88, y + 24]], '#14060e', INK, 6); for (let i = 0; i < 9; i++) { const x = 78 + i * 11.4, u = Math.abs(i - 4) / 4; poly([[x, y - 2 - u * 11], [x + 11, y - 2 - u * 11], [x + 5.5, y + 13 - u * 8]], '#efe6da'); poly([[x + 2, y + 27 - u * 10], [x + 12, y + 27 - u * 10], [x + 7, y + 13 - u * 6]], '#cfc3b8'); } };
+  cell('husk1', () => face({ glow: '#ff2f3f', sl: 15, mouth: 'none', brow: '#120a1e', nose: 0, extra: () => { crack([[78, 132], [70, 158], [80, 176]], [[182, 128], [190, 150]], [[128, 34], [120, 58], [130, 78]]); grin(); } }));
+  cell('husk2', () => face({ glow: '#ff2f3f', sl: 11, mouth: 'shout', brow: '#120a1e', nose: 0, extra: () => crack([[70, 134], [92, 156], [76, 182], [88, 204]], [[176, 130], [170, 160]], [[150, 30], [160, 62]]) }));
+  cell('runner', () => face({ glow: '#ff5a1f', sl: 19, mouth: 'none', brow: '#120a1e', nose: 0, extra: () => { crack([[78, 130], [66, 152]], [[178, 130], [190, 152]]); grin(); } }));
+  cell('brute', () => face({ glow: '#ff2f3f', sl: 20, bw: 20, mouth: 'none', brow: '#120a1e', nose: 0, gap: 46, extra: () => { crack([[60, 40], [84, 70], [72, 92]], [[190, 140], [176, 168]]); grin(); } }));
+  cell('hexer', () => face({ glow: '#ff2f3f', sl: 4, brow: null, nose: 0, mouth: 'line', big: 1.25 }));
+  const scar = () => { line([[164, 74], [178, 108], [174, 158]], '#a8323a', 8); line([[166, 116], [186, 108]], '#a8323a', 5); line([[164, 144], [184, 138]], '#a8323a', 5); };
+  cell('kai', () => face({ iris: '#e8202f', sl: 14, open: .82, brow: '#0c1036', bw: 13, mouth: 'line', extra: scar }));
+  cell('kaiT', () => face({ iris: '#e8202f', sl: 14, open: .86, brow: '#0c1036', bw: 13, mouth: 'open', extra: scar }));
+  cell('kaiS', () => face({ iris: '#ff2f3f', sl: 20, brow: '#0c1036', bw: 14, mouth: 'shout', open: 1.05, extra: scar }));
+  cell('ren', () => face({ iris: '#6aa8d8', sl: 5, open: .9, brow: '#8a8496', bw: 9, mouth: 'smirk' })); cell('renT', () => face({ iris: '#6aa8d8', sl: 5, open: .9, brow: '#8a8496', bw: 9, mouth: 'open' }));
+  const specs = () => { g.lineWidth = 7; g.strokeStyle = '#1a0f26'; for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 50, 112, 37, 0, TAU); g.fillStyle = '#b81a2c'; g.fill(); g.stroke(); line([[128 + s * 50 - 17, 112 - s * -s * 4], [128 + s * 50 + 17, 112]], '#ffd0c8', 6); line([[128 + s * 50 + 10, 88], [128 + s * 50 + 22, 98]], '#fff', 6); } line([[113, 110], [143, 110]], '#1a0f26', 7); line([[68, 170], [84, 176]], '#b06a50', 4); line([[188, 170], [172, 176]], '#b06a50', 4); };
+  cell('nana', () => { face({ sl: 8, brow: '#d8d0e4', bw: 13, browUp: 22, mouth: 'frown' }); specs(); });
+  cell('nanaT', () => { face({ sl: 8, brow: '#d8d0e4', bw: 13, browUp: 22, mouth: 'open' }); specs(); });
   const tusk = () => { for (const s of [-1, 1]) poly([[128 + s * 40, 196], [128 + s * 26, 198], [128 + s * 37, 168]], '#fff6dc', INK, 4); };
   cell('brack', () => face({ iris: '#ffe14a', sl: 19, bw: 20, brow: '#2b0d12', mouth: 'frown', extra: tusk }));
   cell('brackT', () => face({ iris: '#ffe14a', sl: 19, bw: 20, brow: '#2b0d12', mouth: 'shout', extra: tusk }));
@@ -96,7 +100,7 @@ function buildMeshes() {
   M('chest', g => { for (const s of [-1, 1]) g.at(s * .085, .365, -.112, .12, 0, 0, () => g.ball(0, 0, 0, .1, 12, .72, .72)); g.at(0, .47, -.09, 0, 0, 0, () => g.ball(0, 0, 0, .085, 10, 1, .7)); });
   M('vee', g => { const Z = (x, y) => -Math.sqrt(Math.max(0, 1 - (x / .27) ** 2)) * (.178 - Math.max(0, y - .44) * .75) - .008; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const y0 = .24 + i * .05, y1 = y0 + .05, a = s * i * .019, b = s * (i + 1) * .019; g.poly([[0, y0, Z(0, y0)], [a, y0, Z(a, y0)], [b, y1, Z(b, y1)], [0, y1, Z(0, y1)]], 0, .35, 0); } });
   M('pelvis', g => g.lathe([[-.14, .001], [-.12, .13], [0, .175], [.06, .165], [.07, .001]], 14, .72)); M('belt', g => { g.lathe([[-.035, .001], [-.03, .185], [.03, .185], [.035, .001]], 14, .74); g.at(.05, -.03, -.13, .1, 0, .15, () => g.b2(-.03, -.2, -.012, .03, 0, .012)); g.at(-.04, -.03, -.13, .1, 0, -.2, () => g.b2(-.03, -.16, -.012, .03, 0, .012)); });
-  M('fist', g => { g.box(0, -.06, 0, .11, .12, .12, .03); g.box(-.0, -.06, -.06, .115, .07, .04, .015); }); M('boot', g => { g.lathe([[.02, .001], [.02, .088], [.0, .092], [-.05, .085], [-.14, .07], [-.14, .001]], 10); g.box(0, -.11, -.06, .13, .1, .27, .035); });
+  M('fist', g => { g.box(0, -.06, 0, .11, .12, .12, .03); g.box(-.0, -.06, -.06, .115, .07, .04, .015); }); M('claw', g => { g.box(0, -.05, 0, .1, .1, .11, .025); for (let i = 0; i < 4; i++) g.spike([-.045 + i * .03, -.09, -.045], [(i - 1.5) * .12, -.8, -.6], [0, -.1, .45], .17, .019, 1, 5); }); M('boot', g => { g.lathe([[.02, .001], [.02, .088], [.0, .092], [-.05, .085], [-.14, .07], [-.14, .001]], 10); g.box(0, -.11, -.06, .13, .1, .27, .035); });
   M('head', g => headSurf(g, -PI, PI, -PI / 2, PI / 2, 24, 18, 1)); M('face', g => headSurf(g, -1.2, 1.2, -1.45, .62, 16, 16, 1.012, 1));
   M('ear', g => { for (const s of [-1, 1]) g.at(s * .84, -.1, .08, 0, 0, s * -.25, () => g.ball(0, 0, 0, .19, 8, 1.4, .8)); });
   /* hair */
@@ -118,26 +122,26 @@ function buildMeshes() {
   M('collar', g => { const N = 10; for (let i = 0; i < N; i++) { const f = (k, b) => { const a = PI * .32 + PI * 1.36 * k / N; return [Math.sin(a) * (b ? .24 : .14), b ? .8 : .5, -Math.cos(a) * (b ? .22 : .12)]; }; g.poly([f(i, 0), f(i + 1, 0), f(i + 1, 1), f(i, 1)], 0, .6, 0); } });
   M('fox', g => { g.at(0, 0, 0, PI / 2, 0, 0, () => g.lathe([[-.52, .001], [-.48, .12], [-.2, .15], [.15, .19], [.4, .17], [.5, .08], [.52, .001]], 12)); g.at(0, .16, -.5, 0, 0, 0, () => { g.ball(0, 0, 0, .17, 12, .92, 1); g.at(0, -.05, -.12, -PI / 2, 0, 0, () => g.cyl(.1, .03, .24, 8)); for (const s of [-1, 1]) g.spike([s * .09, .1, .02], [s * .3, .95, .1], [0, 0, 0], .3, .08, .6); }); g.spike([0, .06, .45], [0, .45, .85], [0, .6, 0], .85, .15); });
   M('foxeye', g => { for (const s of [-1, 1]) g.at(s * .075, .2, -.655, 0, 0, s * .5, () => g.box(0, 0, 0, .075, .032, .03)); });
-  M('pip', g => { g.set([.94, .96, 1]); g.ball(0, 0, 0, .2, 18, .9); g.set([1, .42, .2]); g.at(0, 0, 0, 0, 0, 0, () => g.lathe([[-.03, .19], [-.02, .215], [.02, .215], [.03, .19]], 18)); g.at(0, .17, 0, 0, 0, 0, () => g.cyl(.012, .012, .1, 6)); for (const s of [-1, 1]) g.at(s * .22, 0, 0, 0, 0, s * PI / 2 * -1, () => g.cyl(.07, .05, .06, 10)); g.set([1, .85, .2]); g.ball(0, .3, 0, .035, 8); });
+  M('pip', g => { g.set([.2, .19, .26]); g.ball(0, 0, 0, .2, 18, .9); g.set([.83, .07, .18]); g.at(0, 0, 0, 0, 0, 0, () => g.lathe([[-.03, .19], [-.02, .215], [.02, .215], [.03, .19]], 18)); g.at(0, .17, 0, 0, 0, 0, () => g.cyl(.012, .012, .1, 6)); for (const s of [-1, 1]) g.at(s * .22, 0, 0, 0, 0, s * PI / 2 * -1, () => g.cyl(.07, .05, .06, 10)); g.set([1, .85, .2]); g.ball(0, .3, 0, .035, 8); });
   M('pipface', g => { const n = 10; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / n, v = (j + b) / n, x = (u - .5) * .3, y = (.5 - v) * .24, z = -Math.sqrt(Math.max(0, .042 - x * x - y * y * 1.2)); g.v(x, y, z, x * 4, y * 4, -1, 1 - u, v); } });
   buildGuns(M); buildProps(M);
 }
 
 /* ---------- weapons: chunky toy-like shapes with baked colours; barrel -z, grip at the origin ---------- */
 function buildGuns(M) {
-  const W = '#f4f0e6', K = '#2a2438', D = '#4a4460';
+  const W = '#aaa6b8', K = '#1a1622', D = '#4a4460';
   const cy = (g, x, y, z0, z1, r, r2 = r, s = 12) => g.at(x, y, z0, PI / 2 * -1, 0, 0, () => g.cyl(r, r2, z0 - z1, s));
   const c = (g, h) => g.set(C(h), 15);
   const grip = g => { c(g, K); g.at(0, -.055, .015, -.28, 0, 0, () => g.box(0, 0, 0, .04, .13, .055, .01)); g.at(0, -.025, -.045, 0, 0, 0, () => g.box(0, -.022, 0, .012, .008, .07)); };
-  M('g_pop', g => { grip(g); c(g, '#ff6a2a'); g.box(0, .035, -.07, .055, .06, .23, .014); c(g, W); g.box(0, .07, -.07, .046, .03, .22, .01); c(g, '#3ad8e8'); cy(g, 0, .055, -.18, -.27, .027, .02); c(g, K); cy(g, 0, .055, -.262, -.274, .013); g.box(0, .09, .03, .03, .014, .014); g.box(0, .09, -.17, .008, .016, .012); });
-  M('g_buzz', g => { grip(g); c(g, '#ffd22e'); g.box(0, .04, -.1, .065, .085, .34, .018); c(g, K); for (let i = 0; i < 3; i++) g.box(0, .04, -.02 - i * .075, .069, .088, .022); cy(g, 0, .045, -.27, -.42, .02); c(g, '#ff4a6a'); cy(g, 0, .045, -.36, -.4, .03); c(g, W); g.at(0, -.07, -.16, .1, 0, 0, () => g.box(0, 0, 0, .036, .17, .05, .008)); c(g, K); g.box(0, .095, -.08, .02, .03, .1, .005); g.box(0, .03, .12, .03, .04, .12, .008); });
-  M('g_drum', g => { grip(g); c(g, '#b8322e'); g.box(0, .035, -.04, .07, .09, .24, .02); c(g, W); cy(g, -.024, .06, -.14, -.52, .024); cy(g, .024, .06, -.14, -.52, .024); c(g, '#ffc23a'); cy(g, 0, .058, -.47, -.5, .058, .058, 14); cy(g, 0, .058, -.18, -.2, .058, .058, 14); c(g, '#7a3f22'); g.box(0, .01, -.3, .06, .05, .16, .016); g.at(0, -.0, .16, .2, 0, 0, () => g.box(0, 0, 0, .05, .085, .22, .016)); c(g, '#3ad8e8'); g.at(0, -.02, -.1, 0, 0, PI / 2, () => { g.at(0, -.045, 0, 0, 0, 0, () => g.cyl(.055, .055, .09, 14)); }); });
-  M('g_comet', g => { grip(g); c(g, W); g.box(0, .045, -.13, .062, .085, .42, .02); c(g, '#2f6bff'); g.box(0, .045, -.2, .068, .05, .2, .014); c(g, K); cy(g, 0, .055, -.34, -.52, .017); c(g, '#ff5a2a'); cy(g, 0, .055, -.45, -.53, .027, .022); g.box(0, .1, -.12, .024, .03, .2, .008); c(g, '#3af0c8'); g.at(0, -.06, -.14, .22, 0, 0, () => g.box(0, 0, 0, .04, .17, .065, .012)); c(g, '#2f6bff'); g.box(0, .025, .16, .045, .08, .2, .016); c(g, K); g.box(0, .025, .265, .05, .095, .02, .005); });
-  M('g_long', g => { grip(g); c(g, '#6a4ad8'); g.box(0, .04, -.1, .055, .075, .4, .018); c(g, W); g.box(-.03, .055, -.5, .014, .04, .5, .005); g.box(.03, .055, -.5, .014, .04, .5, .005); c(g, '#5ff5ff'); for (let i = 0; i < 6; i++) g.box(0, .055, -.32 - i * .08, .045, .012, .012); c(g, K); cy(g, 0, .125, .04, -.2, .028); c(g, '#ff4a8a'); cy(g, 0, .125, .05, .03, .034); cy(g, 0, .125, -.19, -.22, .036); c(g, '#6a4ad8'); g.box(0, .02, .18, .042, .1, .2, .018); });
-  M('g_star', g => { grip(g); c(g, '#2fbf71'); cy(g, 0, .07, .16, -.4, .07, .07, 16); c(g, '#ffd22e'); cy(g, 0, .07, -.37, -.46, .084, .092, 16); cy(g, 0, .07, .2, .14, .08, .08, 16); c(g, K); cy(g, 0, .07, -.455, -.465, .066, .066, 16); g.box(-.085, .1, -.08, .04, .06, .1, .01); c(g, W); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; g.at(.072, .07 + Math.cos(a) * .035, -.12 + Math.sin(a) * .035, 0, 0, 0, () => g.box(0, 0, 0, .008, .024, .024)); } });
+  M('g_pop', g => { grip(g); c(g, '#8e1226'); g.box(0, .035, -.07, .055, .06, .23, .014); c(g, W); g.box(0, .07, -.07, .046, .03, .22, .01); c(g, '#3ad8e8'); cy(g, 0, .055, -.18, -.27, .027, .02); c(g, K); cy(g, 0, .055, -.262, -.274, .013); g.box(0, .09, .03, .03, .014, .014); g.box(0, .09, -.17, .008, .016, .012); });
+  M('g_buzz', g => { grip(g); c(g, '#d89a10'); g.box(0, .04, -.1, .065, .085, .34, .018); c(g, K); for (let i = 0; i < 3; i++) g.box(0, .04, -.02 - i * .075, .069, .088, .022); cy(g, 0, .045, -.27, -.42, .02); c(g, '#c41c2e'); cy(g, 0, .045, -.36, -.4, .03); c(g, W); g.at(0, -.07, -.16, .1, 0, 0, () => g.box(0, 0, 0, .036, .17, .05, .008)); c(g, K); g.box(0, .095, -.08, .02, .03, .1, .005); g.box(0, .03, .12, .03, .04, .12, .008); });
+  M('g_drum', g => { grip(g); c(g, '#4a0e16'); g.box(0, .035, -.04, .07, .09, .24, .02); c(g, W); cy(g, -.024, .06, -.14, -.52, .024); cy(g, .024, .06, -.14, -.52, .024); c(g, '#ffc23a'); cy(g, 0, .058, -.47, -.5, .058, .058, 14); cy(g, 0, .058, -.18, -.2, .058, .058, 14); c(g, '#7a3f22'); g.box(0, .01, -.3, .06, .05, .16, .016); g.at(0, -.0, .16, .2, 0, 0, () => g.box(0, 0, 0, .05, .085, .22, .016)); c(g, '#3ad8e8'); g.at(0, -.02, -.1, 0, 0, PI / 2, () => { g.at(0, -.045, 0, 0, 0, 0, () => g.cyl(.055, .055, .09, 14)); }); });
+  M('g_comet', g => { grip(g); c(g, '#3a3846'); g.box(0, .045, -.13, .062, .085, .42, .02); c(g, '#c4102a'); g.box(0, .045, -.2, .068, .05, .2, .014); c(g, K); cy(g, 0, .055, -.34, -.52, .017); c(g, '#ff5a2a'); cy(g, 0, .055, -.45, -.53, .027, .022); c(g, '#d8d4e4'); g.box(0, -.0, -.5, .008, .034, .22, .003); g.box(0, .1, -.12, .024, .03, .2, .008); c(g, '#3af0c8'); g.at(0, -.06, -.14, .22, 0, 0, () => g.box(0, 0, 0, .04, .17, .065, .012)); c(g, '#3a3846'); g.box(0, .025, .16, .045, .08, .2, .016); c(g, K); g.box(0, .025, .265, .05, .095, .02, .005); });
+  M('g_long', g => { grip(g); c(g, '#2c2440'); g.box(0, .04, -.1, .055, .075, .4, .018); c(g, W); g.box(-.03, .055, -.5, .014, .04, .5, .005); g.box(.03, .055, -.5, .014, .04, .5, .005); g.set(C('#ff2f45'), 12); for (let i = 0; i < 6; i++) g.box(0, .055, -.32 - i * .08, .045, .012, .012); c(g, K); cy(g, 0, .125, .04, -.2, .028); c(g, '#ff4a8a'); cy(g, 0, .125, .05, .03, .034); cy(g, 0, .125, -.19, -.22, .036); c(g, '#2c2440'); g.box(0, .02, .18, .042, .1, .2, .018); });
+  M('g_star', g => { grip(g); c(g, '#4a5232'); cy(g, 0, .07, .16, -.4, .07, .07, 16); c(g, '#a8142a'); cy(g, 0, .07, -.37, -.46, .084, .092, 16); cy(g, 0, .07, .2, .14, .08, .08, 16); c(g, '#efe6da'); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; g.spike([Math.cos(a) * .084, .07 + Math.sin(a) * .084, -.45], [-Math.cos(a) * .25, -Math.sin(a) * .25, -1], [0, 0, 0], .09, .022, 1, 5); } c(g, K); cy(g, 0, .07, -.455, -.465, .066, .066, 16); g.box(-.085, .1, -.08, .04, .06, .1, .01); c(g, W); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; g.at(.072, .07 + Math.cos(a) * .035, -.12 + Math.sin(a) * .035, 0, 0, 0, () => g.box(0, 0, 0, .008, .024, .024)); } });
   M('g_coil', g => { grip(g); c(g, '#3a2a6a'); g.box(0, .04, -.05, .075, .09, .26, .022); c(g, '#ffc23a'); for (let i = 0; i < 4; i++) cy(g, 0, .05, -.2 - i * .065, -.225 - i * .065, .062 - i * .009, .062 - i * .009, 14); c(g, W); cy(g, 0, .05, -.18, -.46, .02); g.set(C('#7dfff0'), 12); g.ball(0, .05, -.48, .038, 12); g.box(0, .095, -.05, .03, .012, .16); });
-  M('glove', g => { g.set(C('#f2ead8'), 11); g.box(0, 0, 0, .062, .085, .075, .018); g.box(-.006, .012, -.045, .07, .06, .04, .014); g.set(C('#ffcf9e'), 11); for (let i = 0; i < 4; i++) g.box(-.02, .032 - i * .02, -.062, .055, .018, .032, .007); g.set(C('#c8202e'), 11); g.at(0, -.0, .04, PI / 2, 0, 0, () => g.cyl(.042, .046, .05, 10)); });
-  M('sleeve', g => { g.set(C('#c8202e'), 11); g.at(0, 0, 0, PI / 2, 0, 0, () => g.cyl(.045, .075, .42, 12)); g.set(C('#ffd22e'), 11); g.at(0, 0, .015, PI / 2, 0, 0, () => g.cyl(.052, .054, .035, 12)); });
+  M('glove', g => { g.set(C('#241e30'), 11); g.box(0, 0, 0, .062, .085, .075, .018); g.box(-.006, .012, -.045, .07, .06, .04, .014); g.set(C('#ffcf9e'), 11); for (let i = 0; i < 4; i++) g.box(-.02, .032 - i * .02, -.062, .055, .018, .032, .007); g.set(C('#e4dace'), 11); g.at(0, -.0, .04, PI / 2, 0, 0, () => g.cyl(.042, .046, .05, 10)); });
+  M('sleeve', g => { g.set(C('#2a2338'), 11); g.at(0, 0, 0, PI / 2, 0, 0, () => g.cyl(.045, .075, .42, 12)); g.set(C('#d3122e'), 11); g.at(0, 0, .015, PI / 2, 0, 0, () => g.cyl(.052, .054, .035, 12)); });
 }
 
 /* ---------- props ---------- */
@@ -178,6 +182,7 @@ function walkPose(ph, mv, st) {
   else { p.lean = .24; p.tw = s * .16 * mv; p.roll = Math.sin(ph * .5) * .09; p.hd = [.08, 0, Math.sin(ph * .5 + 1) * .22]; p.aL = [1.05 + s * .14, .1, .55]; p.aR = [.8 - s * .16, .16, .85]; }
   return p;
 }
+POSE.husk = t => walkPose(t * 3, .55, 'z');
 const lerpPose = (a, b, t) => { const o = { y: lerp(a.y, b.y, t), lean: lerp(a.lean, b.lean, t), tw: lerp(a.tw, b.tw, t), roll: lerp(a.roll, b.roll, t) }; for (const k of ['hd', 'aL', 'aR', 'lL', 'lR']) o[k] = a[k].map((v, i) => lerp(v, b[k][i], t)); return o; };
 
 /* o: x y z yaw s, look (palette + parts), face, flash, dis. Returns useful joints. */
@@ -202,7 +207,7 @@ function drawHuman(o, p, L) {
   for (const s of [-1, 1]) {
     const A = s < 0 ? p.aL : p.aR, sh = X(tor, s * .275 * w, .465, 0, A[0] + p.lean, 0, s * A[1]), r = .082 * (L.arm || 1);
     dr('limb', X(sh, 0, 0, 0, 0, 0, 0, r, .3, r), L.sleeve || L.skin); const el = X(sh, 0, -.29, 0, A[2], 0, 0); dr('fore', X(el, 0, 0, 0, 0, 0, 0, r * .86, .27, r * .86), L.fore || L.skin);
-    if (L.wrist) dr('cyl', X(el, 0, -.27, 0, 0, 0, 0, r * .8, .09, r * .8), L.wrist); const fi = X(el, 0, -.27, 0, 0, 0, 0, L.arm || 1); dr('fist', fi, L.glove || L.skin); J[s < 0 ? 'hL' : 'hR'] = fi;
+    if (L.wrist) dr('cyl', X(el, 0, -.27, 0, 0, 0, 0, r * .8, .09, r * .8), L.wrist); const fi = X(el, 0, -.27, 0, 0, 0, 0, L.arm || 1); dr(L.claw ? 'claw' : 'fist', fi, L.glove || L.skin); J[s < 0 ? 'hL' : 'hR'] = fi;
     if (L.pad) dr(L.padS ? 'padS' : 'pad', X(sh, s * .02, .04, 0, 0, 0, s * .45, L.arm || 1), L.pad, 15);
     if (L.robe && !L.legs) continue;
     const G2 = s < 0 ? p.lL : p.lR, th = X(hip, s * .1 * w, -.04, 0, G2[0], 0, s * G2[1]), q = .108 * (L.leg || 1); dr('limb', X(th, 0, 0, 0, 0, 0, 0, q, .42, q), L.pants); const kn = X(th, 0, -.41, 0, -G2[2], 0, 0); dr('fore', X(kn, 0, 0, 0, 0, 0, 0, q * .82, .36, q * .82), L.shin || L.pants);
@@ -213,34 +218,36 @@ function drawHuman(o, p, L) {
 
 /* ---------- the cast ---------- */
 const LOOK = {
-  kai: { skin: C('#ffcf9e'), top: C('#c8202e'), vee: C('#fff6e4'), sleeve: C('#c8202e'), pants: C('#2c3a78'), boot: C('#f2ead8'), belt: C('#ffd22e'), glove: C('#f2ead8'), wrist: C('#2c2438'), hair: 'hKai', hairC: C('#16a6d0'), fr: 'hKaiF', frC: C('#f4fbff'), scarf: C('#ffd22e') },
-  nana: { head: 1.28, w: .95, skin: C('#f0b98e'), top: C('#7a4ac8'), sleeve: C('#7a4ac8'), chest: null, pants: C('#4a3a6a'), boot: C('#5a3424'), robe: C('#f6e8cf'), hair: 'hNana', hairC: C('#d8d2ea'), scarf: C('#ff7a3a'), glove: C('#f0b98e'), legs: 1 },
+  kai: { skin: C('#ffcf9e'), top: C('#221c2e'), vee: C('#c8142a'), sleeve: C('#221c2e'), pants: C('#2e2a3c'), boot: C('#15111d'), belt: C('#b8b0c4'), glove: C('#1c1826'), wrist: C('#e4dace'), hair: 'hKai', hairC: C('#2440e0'), fr: 'hKaiF', frC: C('#f4fbff'), scarf: C('#d3122e'), cape: C('#1a1524') },
+  ren: { skin: C('#f0c4a0'), top: C('#5a6274'), vee: C('#e4dace'), sleeve: C('#5a6274'), pants: C('#2e3040'), boot: C('#1a1a24'), belt: C('#22222e'), wrist: C('#e4dace'), hair: 'hKai', hairC: C('#c8ccd8'), fr: 'hKaiF', frC: C('#ffffff') },
+  renH: { skin: C('#7c7aa4'), top: C('#5a6274'), vee: C('#7c7aa4'), sleeve: C('#5a6274'), pants: C('#2e3040'), boot: C('#1a1a24'), belt: C('#22222e'), claw: 1, glove: C('#2a2038'), eyeGlow: 1, hair: 'hKai', hairC: C('#c8ccd8'), fr: 'hKaiF', frC: C('#ffffff') },
+  nana: { head: 1.28, w: .95, skin: C('#f0b98e'), top: C('#2a1e38'), sleeve: C('#2a1e38'), chest: null, pants: C('#1e1628'), boot: C('#2a1a1c'), robe: C('#6a1226'), hair: 'hNana', hairC: C('#d8d2ea'), scarf: C('#d3122e'), glove: C('#f0b98e'), legs: 1 },
   brack: { w: 1.42, arm: 1.5, leg: 1.25, head: 1.02, skin: C('#e8503a'), top: C('#e8503a'), chest: C('#f26a4c'), pants: C('#3a2438'), boot: C('#2a1a2c'), belt: C('#ffd22e'), wrist: C('#5a5468'), hair: 'hBrack', hairC: C('#f8ecd2'), pad: C('#5a5468') },
   static: { w: .92, skin: C('#8ad8f0'), top: C('#2a1450'), sleeve: C('#ffd22e'), fore: C('#ffd22e'), pants: C('#2a1450'), boot: C('#ff3da5'), belt: C('#ff3da5'), glove: C('#ff3da5'), hair: 'hStatic', hairC: C('#fff04a'), hairG: .25, pad: C('#ff3da5'), padS: 1, collar: C('#ff3da5') },
   nox: { w: 1.12, arm: 1.12, skin: C('#d8c8f0'), top: C('#241a3e'), plate: C('#3a2a62'), sleeve: C('#241a3e'), fore: C('#4a357c'), pants: C('#241a3e'), boot: C('#4a357c'), belt: C('#ff2f5f'), glove: C('#d8c8f0'), hair: 'hNox', hairC: C('#f6f2ff'), crown: C('#ff5a7a'), pad: C('#4a357c'), cape: C('#8a1238'), collar: C('#8a1238') },
   nox2: { w: 1.2, arm: 1.25, skin: C('#e4d4fa'), top: C('#e4d4fa'), chest: C('#e4d4fa'), sleeve: C('#e4d4fa'), fore: C('#4a357c'), pants: C('#241a3e'), boot: C('#4a357c'), belt: C('#ff2f5f'), hair: 'hNoxP', hairC: C('#ff7a4a'), hairG: .5, crown: C('#ffd23a') }
 };
 /* husks wear what their district wears */
-const SK = [C('#a99bd0'), C('#9cb0d6'), C('#b8a0c8')];
+const SK = [C('#7f7ba8'), C('#7088a8'), C('#8c7698')];
 const HUSK = [
-  { tops: ['#2f8f9a', '#3a6ab0', '#e0d8c4'], pants: ['#5a6a8a', '#39466e', '#c8bfae'], boot: '#3a3050', belt: '#2a2440' },
-  { tops: ['#9adf3a', '#ff8a3a', '#38c8f0'], pants: ['#3a3f78', '#5a2f7a', '#2a6a78'], boot: '#e8e2f0', belt: '#ffd22e' },
-  { tops: ['#f0ead8', '#ffc46a', '#ff7a8a'], pants: ['#7a3048', '#5a3a80', '#a04a3a'], boot: '#4a3048', belt: '#ff5a5a' }
+  { tops: ['#3c5a68', '#3a4668', '#8e8478'], pants: ['#34384e', '#262c44', '#5c5650'], boot: '#1c1626', belt: '#8a1424' },
+  { tops: ['#8a9a2c', '#a8502a', '#2c7c98'], pants: ['#2a2c50', '#3a2050', '#1e4450'], boot: '#b8b2c4', belt: '#d8a81e' },
+  { tops: ['#a8a090', '#a87a3a', '#9a3444'], pants: ['#4a1c2c', '#3a2654', '#5c2820'], boot: '#2a1a2a', belt: '#c8202e' }
 ];
 function huskLook(type, lv) {
-  const H = HUSK[lv], sk = pick(SK), top = C(pick(H.tops)), pn = C(pick(H.pants)), base = { skin: sk, pants: pn, boot: C(H.boot), belt: C(H.belt), eyeGlow: 1, wrist: C(H.belt) };
-  if (type === 'husk') return { ...base, top, vee: sk, sleeve: Math.random() < .5 ? top : sk, hair: 'hHusk', hairC: C(pick(['#2a2348', '#4a2a50', '#5a5470'])), arm: rnd(.95, 1.2) };
-  if (type === 'runner') return { ...base, w: .88, arm: .85, leg: .9, top: C('#2c2546'), sleeve: C('#2c2546'), shin: C(H.belt), hair: 'hRun', hairC: C('#e8503a'), scarf: C('#ff8a2a'), band: C('#ff8a2a') };
+  const H = HUSK[lv], sk = pick(SK), top = C(pick(H.tops)), pn = C(pick(H.pants)), base = { skin: sk, pants: pn, boot: C(H.boot), belt: C(H.belt), eyeGlow: 1, wrist: C(H.belt), claw: 1, glove: C('#2a2038') };
+  if (type === 'husk') return { ...base, top, vee: sk, sleeve: Math.random() < .5 ? top : sk, hair: 'hHusk', hairC: C(pick(['#15101f', '#2a1626', '#3a3646'])), arm: rnd(.95, 1.2) };
+  if (type === 'runner') return { ...base, w: .88, arm: .85, leg: .9, top: C('#1c1828'), sleeve: C('#1c1828'), shin: C('#5a1420'), hair: 'hRun', hairC: C('#c41c2e'), scarf: C('#c41c2e'), band: C('#c41c2e') };
   if (type === 'brute') return { ...base, w: 1.55, arm: 1.65, leg: 1.3, head: .95, top: sk, chest: mixC(sk, [1, 1, 1], .15), hair: 'hBrute', hairC: C('#f8ecd2'), pad: C('#6a6480') };
-  if (type === 'hexer') return { ...base, top: C('#3a2a6a'), sleeve: C('#3a2a6a'), robe: C('#4a357c'), hat: C('#e0a83a'), scarf: C('#38e0c8'), eyeGlow: 1 };
+  if (type === 'hexer') return { ...base, top: C('#3a2a6a'), sleeve: C('#3a2a6a'), robe: C('#2a1c44'), hat: C('#2a2030'), scarf: C('#c41c2e'), eyeGlow: 1 };
   return base;
 }
-const TALK = { kai: 'kai', nana: 'nana', brack: 'brack', static: 'static', nox: 'nox', nox2: 'noxS', pip: 'pip' };
-const SIZE = { kai: 1, nana: .66, brack: 1.75, static: 1.12, nox: 1.28, nox2: 1.5 };
+const TALK = { kai: 'kai', nana: 'nana', brack: 'brack', static: 'static', nox: 'nox', nox2: 'noxS', pip: 'pip', ren: 'ren', renH: 'husk2' };
+const SIZE = { kai: 1, ren: 1.05, renH: 1.05, nana: .66, brack: 1.75, static: 1.12, nox: 1.28, nox2: 1.5 };
 function drawPip(x, y, z, yaw, talk, s = 1, tilt = 0) { const m = X(IDENT, x, y, z, tilt, yaw, Math.sin(G.time * 2) * .1, s); R.draw('pip', m, [1, 1, 1], 11); R.draw('pipface', X(m, 0, 0, -.012), [1, 1, 1], 10, 0, CELL[talk ? 'pipT' : 'pip'], .8); }
 /* cutscene actor */
 function drawActor(id, x, y, z, yaw, act, t, talking) {
   if (id === 'pip') return drawPip(x, y + 1.35 + Math.sin(t * 2.4) * .08, z, yaw, talking && Math.sin(t * 22) > 0);
-  const L = LOOK[id], k = id === 'nox2' ? 'nox' : id; let f = TALK[id]; if (talking && Math.sin(t * 20) > -.1) f = id === 'nox2' ? 'noxS' : TALK[k] + 'T'; if (act === 'power' && id === 'kai') f = 'kaiS';
+  const L = LOOK[id], k = id === 'nox2' ? 'nox' : id; let f = TALK[id]; if (talking && Math.sin(t * 20) > -.1) f = id === 'nox2' ? 'noxS' : id === 'renH' ? 'husk2' : TALK[k] + 'T'; if (act === 'power' && id === 'kai') f = 'kaiS';
   return drawHuman({ x, y, z, yaw, s: SIZE[id], face: f }, (POSE[act] || POSE.idle)(t), L);
 }

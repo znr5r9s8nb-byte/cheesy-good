@@ -9,6 +9,7 @@ function layout() {
   const W = innerWidth, H = innerHeight, coarse = matchMedia('(pointer:coarse)').matches, rot = H > W && (coarse || W < 620), s = el('stage'); VIEW.rot = rot; VIEW.w = rot ? H : W; VIEW.h = rot ? W : H; VIEW.W = W;
   s.style.width = VIEW.w + 'px'; s.style.height = VIEW.h + 'px'; s.style.transform = rot ? `translateX(${W}px) rotate(90deg)` : 'none'; s.classList.toggle('rot', rot); s.classList.toggle('short', VIEW.h < 350); s.style.setProperty('--h', VIEW.h + 'px');
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(p); const q = getComputedStyle(p), v = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(q['padding' + k]) || 0); p.remove();
+  s.classList.toggle('auto', SET.fm === 0); s.classList.toggle('both', SET.fm === 1);
   const [t, r, b, l] = v, m = rot ? { l: t, r: b, t: r, b: l } : { l, r, t, b }; for (const k in m) s.style.setProperty('--s' + k, Math.max(0, k === 'b' ? m[k] * .5 : m[k]) + 'px'); VIEW.in = m; size(); INPUT.home();
 }
 function size() { G.still = 0; const d = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, 1250 / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
@@ -23,7 +24,7 @@ const INPUT = {
     if (G.mode === 'cut') { if (!e.target.closest('#skip')) CUT.tap(); return; } if (G.mode !== 'play') return; e.preventDefault();
     if (e.pointerType === 'mouse') { IN.touch = false; el('hud').classList.add('keys'); const b = e.target.closest('[data-b]'); if (b && !document.pointerLockElement && !this.drag) { this.setBtn(b, true); if (b.dataset.b === 'use') setTimeout(() => IN.use = false, 60); return; } if (!document.pointerLockElement) this.grab(); if (e.button === 0) { IN.fire = true; IN.tap.fire = 1; } if (e.button === 2) IN.aim = true; return; }
     const [x, y] = this.xy(e), b = e.target.closest('[data-b]'), o = { x, y, t: performance.now() }; if (G.clash) IN.tap.fire = 1;
-    if (b) { o.b = b; o.look = b.dataset.b === 'fire' || b.dataset.b === 'aim'; this.setBtn(b, true); } else if ((SET.lefty ? x > VIEW.w * .56 : x < VIEW.w * .44) && !this.st) { o.move = true; this.st = o; o.ox = x; o.oy = y; const s = el('stick'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.classList.add('on'); } else o.look = true;
+    if (b) { o.b = b; o.look = /^(fire|aim|dash|reload|aura)$/.test(b.dataset.b); this.setBtn(b, true); } else if ((SET.lefty ? x > VIEW.w * .56 : x < VIEW.w * .44) && !this.st) { o.move = true; this.st = o; o.ox = x; o.oy = y; const s = el('stick'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.classList.add('on'); } else o.look = true;
     this.p.set(e.pointerId, o);
   },
   move(e) {
@@ -55,10 +56,10 @@ const INPUT = {
 function drawTitle() {
   R.reset(); const L = G.lv, [sx, sz] = L.def.stage, t = G.time; L.draw(t);
   if (G.lvi === 0) {
-    drawActor('kai', sx + .95, 0, sz + 1.1, 3.3, 'power', t, false); drawActor('nana', sx + 2.45, 0, sz + 1.5, 3.75, 'cross', t, false); drawActor('pip', sx - .45, .55, sz + .3, 3.3, 'idle', t, false); TITLE.h = TITLE.h || [0, 1, 2, 3, 4].map(() => huskLook('husk', 0)); TITLE.h.forEach((l, i) => drawHuman({ x: sx - 4 + i * 2.1, y: 0, z: sz - 4 - (i % 2) * 1.8, yaw: PI - .1 + i * .06, s: 1, face: i % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(t * 2 + i * 1.9, .5, 'z'), l));
-    for (let i = 0; i < 3; i++) R.P('glow', sx + .95, 1.25, sz + .5, 1.8 - i * .2, 0, i * .37, 0, 10, C('#ffd23a'), .42); if (Math.random() < .3) part({ x: sx + rnd(-5, 5), y: rnd(2.5, 4), z: sz + rnd(-3, 3), vx: -.8, vy: -.5, s0: .09, l: 4, ty: 0, k: 'soft', spin: 2, c: C('#ff9a7a') });
+    drawActor('kai', sx + .95, 0, sz + 1.1, 3.3, 'power', t, false); drawActor('nana', sx + 2.45, 0, sz + 1.5, 3.75, 'cross', t, false); drawActor('pip', sx - .45, .55, sz + .3, 3.3, 'idle', t, false); TITLE.h = TITLE.h || [0, 1, 2, 3, 4, 5, 6].map(() => huskLook('husk', 0)); TITLE.h.forEach((l, i) => drawHuman({ x: sx - 4.6 + i * 1.6, y: 0, z: sz - 2.6 - (i % 3) * 1.5, yaw: PI - .1 + i * .06, s: 1, face: i % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(t * 2 + i * 1.9, .5, 'z'), l));
+    for (let i = 0; i < 3; i++) R.P('glow', sx + .95, 1.25, sz + .5, 1.8 - i * .2, 0, i * .37, 0, 10, C('#3a6cff'), .5); if (Math.random() < .3) part({ x: sx + rnd(-5, 5), y: rnd(2.5, 4), z: sz + rnd(-3, 3), vx: -.8, vy: -.5, s0: .09, l: 4, ty: 0, k: 'soft', spin: 2, c: C('#c41c2e') });
   }
-  drawParts(G.dt); const cam = { x: sx + .1 + Math.sin(t * .2) * .22, y: 1.05, z: sz + 4.7, yaw: .06 + Math.sin(t * .2) * -.03, pitch: .12, roll: -.035, fov: .86 }; lamps(cam); R.render(cam, L.th, t, G.fx);
+  drawParts(G.dt); const cam = { x: sx + .1 + Math.sin(t * .2) * .22, y: 1.05, z: sz + 4.7, yaw: .06 + Math.sin(t * .2) * -.03, pitch: .12, roll: -.035, fov: .86 }; lamps(cam); R.render(cam, G.lvi === 0 ? TITLE.th = TITLE.th || { ...L.th, skySun: nrm([.17, .27, -.95]) } : L.th, t, G.fx);
 }
 const TITLE = {};
 function thumbs() { const cams = [[17, 24, 0, .1], [16.5, 25, .12, .14], [17.5, 21.5, .25, .16]]; R.resize(420, 300, 1); for (let i = 0; i < 3; i++) { const L = new Level(i), c = cams[i], w = L.world(c[0], c[1]); G.lv = L; G.lvi = i; R.reset(); L.draw(3); const cam = { x: w[0], y: 1.9, z: w[1], yaw: c[2], pitch: c[3], roll: 0, fov: 1.15 }; drawActor(['brack', 'static', 'nox'][i], w[0] + Math.sin(c[2]) * 5.4 + .8, 0, w[1] - Math.cos(c[2]) * 5.4, PI + c[2], ['power', 'cheer', 'cross'][i], 2, false); lamps(cam); R.render(cam, L.th, 3, { fade: 1 }); THUMB[i] = el('c').toDataURL('image/jpeg', .8); } G.lv = null; }

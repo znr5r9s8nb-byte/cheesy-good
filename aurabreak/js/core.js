@@ -200,7 +200,8 @@ void main(){
  float nl=dot(N,uSun);
  vec3 sc=vS.xyz/vS.w*.5+.5;float sh=1.;if(sc.x>0.&&sc.x<1.&&sc.y>0.&&sc.y<1.&&sc.z<1.)sh=smoothstep(.3,.7,texture(uShT,vec3(sc.xy,sc.z-.0018)));
  bool ch=m==11||m==15;float lit=smoothstep(.02,ch?.05:.12,nl-(ch?.1:.02))*sh;float hi=smoothstep(.62,.66,nl)*sh;
- vec3 L=mix(uAmb*(.92+.16*N.y)*(ch?1.28:1.),uSunC,lit*.88+.12*hi);
+ vec3 L=mix(uAmb*(.92+.16*N.y)*(ch?1.42:1.),uSunC,lit*.88+.12*hi);
+ if(!ch&&m!=10&&m!=12&&m!=13&&far>0.){float hq=(q.x+q.y)*3.6;float hl=abs(fract(hq)-.5)*2.;float aa=fwidth(hq)*2.;L*=1.-.3*(1.-lit)*far*smoothstep(.62-aa,.62+aa,hl)*step(aa,.9);}
  for(int i=0;i<6;i++){if(uPL[i].w<=0.)continue;vec3 d=uPL[i].xyz-vW;float r=length(d),a=clamp(1.-r/uPL[i].w,0.,1.)*max(.25,dot(N,d/max(r,.01)));L+=uPC[i]*(smoothstep(.12,.17,a)*.35+smoothstep(.4,.46,a)*.4);}
  vec3 c=b*L;
  if(ch||spec>0.){vec3 H=normalize(V+uSun);float s=smoothstep(.0,.03,pow(max(dot(N,H),0.),m==15?38.:26.)-(m==15?.5:.72));c+=s*sh*(m==15?.42:.16+spec*.25)*uSunC;}
@@ -228,15 +229,15 @@ layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;${GLSL_NOISE}
 void main(){vec2 p=u*2.-1.;vec3 d=normalize(uF+uR*p.x*uT.x+uU*p.y*uT.y);float y=d.y;
  vec3 c=mix(uHor,uMid,smoothstep(-.02,.24,y));c=mix(c,uTop,smoothstep(.2,.85,y));if(y<0.)c=mix(uHor,uMid*.7,clamp(-y*2.5,0.,1.));float g=0.;
  float sd=dot(d,uSun);
- if(uStyle==0){float s=smoothstep(.9925,.9932,sd);c=mix(c,uSunC,smoothstep(.93,1.,sd)*.45);c=mix(c,vec3(1.,.97,.8),s);g=s*.9;}
+ if(uStyle==0){float s=smoothstep(.9815,.9822,sd);c=mix(c,vec3(1.,.36,.2),smoothstep(.9,1.,sd)*.5);c=mix(c,mix(vec3(1.,.16,.16),vec3(1.,.5,.28),smoothstep(-.02,.34,y)),s);g=s*.35;}
  if(uStyle==1){vec2 Q=d.xz/(abs(d.y)+.25)*60.,q=floor(Q);float st=step(.975,h21(q))*step(.12,y)*step(length(fract(Q)-.5),.1+.3*h21(q+7.));c+=st*(.5+.5*sin(uTime*2.+h21(q+3.)*40.));g=st*.5;
   float mn=smoothstep(.9900,.9907,sd);float cr=smoothstep(.012,.02,vn(d.xy*34.)*.03);c=mix(c,mix(vec3(1.,.95,.8),vec3(.9,.8,.86),cr),mn);c+=vec3(.5,.35,.6)*smoothstep(.93,1.,sd)*.5*(1.-mn);g=max(g,mn*.55);}
  if(uStyle==2){vec2 Q=d.xz/(abs(d.y)+.2)*60.,q=floor(Q);float st=step(.97,h21(q))*step(length(fract(Q)-.5),.1+.3*h21(q+7.));c+=st*.9;g=st*.5;
   float a=atan(d.x,-d.z);float sw=fbm(vec2(a*3.+sin(y*7.+uTime*.1),y*4.-uTime*.05));c=mix(c,vec3(.75,.25,.75),smoothstep(.52,.56,sw)*.35);c=mix(c,vec3(.98,.65,.6),smoothstep(.6,.63,sw)*.4);
 }
- if(y>.0){vec2 q=d.xz/(y+.16);q*=uStyle==0?1.05:.8;q.x+=uTime*.012;float n=fbm(q),n2=fbm(q+uSun.xz*.16+vec2(.0,.05));float cv=uStyle==0?.5:uStyle==1?.56:.62;float k=smoothstep(cv,cv+.02,n)*smoothstep(.0,.07,y);float li=smoothstep(.0,.03,n-n2+.015);vec3 cc=mix(uCs,uCl,li);cc=mix(cc,uHor,smoothstep(.25,.02,y)*.6);c=mix(c,cc,k*(uStyle==2?.55:.95));g*=1.-k;}
+ if(y>.0){vec2 q=d.xz/(y+.16);q*=uStyle==0?1.05:.8;q.x+=uTime*.012;float n=fbm(q),n2=fbm(q+uSun.xz*.16+vec2(.0,.05));float cv=uStyle==0?.5+.16*smoothstep(.965,.99,sd):uStyle==1?.56:.62;float k=smoothstep(cv,cv+.02,n)*smoothstep(.0,.07,y);float li=smoothstep(.0,.03,n-n2+.015);vec3 cc=mix(uCs,uCl,li);cc=mix(cc,uHor,smoothstep(.25,.02,y)*.6);c=mix(c,cc,k*(uStyle==2?.55:.95));g*=1.-k;}
  if(uStyle==2){vec3 cd=normalize(vec3(.25,.42,-.87));vec3 tx=normalize(cross(cd,vec3(.35,1.,0.)));vec3 ty=cross(tx,cd);vec2 k=vec2(dot(d,tx),dot(d,ty));if(dot(d,cd)>0.){float r=length(k);float tl=smoothstep(.0,.9,k.y)*0.;float w=.07+.35*max(k.y,0.);float t=step(0.,k.y)*smoothstep(w,w*.6,abs(k.x+.03*sin(k.y*20.-uTime*3.)))*smoothstep(.95,.1,k.y);
-   c=mix(c,vec3(.45,1.,.85),t*.55);c=mix(c,vec3(.95,1.,.95),smoothstep(.5,.0,abs(k.x)/w)*t*.6);float hd=smoothstep(.085,.08,r);c=mix(c,vec3(.06,.02,.12),hd);float rm=smoothstep(.1,.085,r)*(1.-hd);c=mix(c,vec3(.8,1.,.9),rm);g=max(g,max(t*.35,rm));}}
+   c=mix(c,vec3(.95,.1,.26),t*.7);c=mix(c,vec3(1.,.72,.62),smoothstep(.5,.0,abs(k.x)/w)*t*.6);float hd=smoothstep(.085,.08,r);c=mix(c,vec3(.06,.02,.12),hd);float rm=smoothstep(.1,.085,r)*(1.-hd);c=mix(c,vec3(1.,.35,.35),rm);g=max(g,max(t*.35,rm));}}
  /* tall anime cumulus on the horizon */
  if(uStyle!=2){float a=atan(d.x,-d.z);float h=.05+.17*fbm(vec2(a*2.2,1.))+.06*vn(vec2(a*9.,4.))+.018*vn(vec2(a*30.,y*30.));float k=smoothstep(h,h-.006,y)*step(-.05,y);float sh=smoothstep(.0,.02,vn(vec2(a*13.,y*24.))-.35-(y/h)*.35);vec3 cc=mix(uCl,uCs,sh);cc=mix(uHor,cc,smoothstep(-.02,.16,y)*.8+.1);c=mix(c,cc,k*.9);g*=1.-k;}
  oC=vec4(c,g);oN=vec4(.5,.5,1.,1.);}`;
@@ -255,13 +256,13 @@ void main(){float r=length(q),a=0.;vec3 c=col.rgb;float A=atan(q.y,q.x);
  else if(ty==1){float s=pow(abs(q.x),.5)+pow(abs(q.y),.5);a=step(s,.98);c=mix(c,vec3(1.),step(s,.72));}
  else if(ty==2){a=step(r,.98)*step(.98-pb.y,r);}
  else if(ty==3){float w=.72+.22*vn(vec2(A*1.6+pb.y*9.,pb.y*7.))+.06*sin(A*5.+pb.y*6.);a=step(r,w);float s=step(.18,dot(q,vec2(-.4,.65))+.4*vn(q*2.+pb.y*5.));c=mix(c*.74,c,s);if(col.a<1.)a*=step(1.-col.a,vn(q*3.+pb.y*13.)*.999);}
- else if(ty==4){float s=.45+.5*abs(sin(A*pb.y+pb.z));s=mix(s,1.,.0);a=step(r,s);c=mix(c,vec3(1.,1.,.92),step(r,s*.66));}
+ else if(ty==4){float tr=abs(fract(A*floor(pb.y+.5)/6.28318+pb.z)-.5)*2.;float jg=.72+.28*h21(vec2(floor(A*floor(pb.y+.5)/6.28318+pb.z+.5),pb.y));float s=mix(.3,1.,pow(tr,2.2)*jg);a=step(r,s);c=mix(c,vec3(1.,1.,.92),step(r,s*.66));}
  else if(ty==5){float w=1.-pow(abs(q.x*.5+.5-.7)/.7,2.);a=step(abs(q.y),w);c=mix(c,vec3(1.),step(abs(q.y),w*.5));}
  else if(ty==6){vec2 cell=vec2(mod(pb.y,8.),floor(pb.y/8.));vec4 t=texture(uAtlas,(cell+vec2(q.x*.49+.5,.5-q.y*.49))/8.);a=t.a;c=t.rgb/max(t.a,.01)*mix(vec3(1.),col.rgb,step(.5,pb.z));}
  else if(ty==7){float w=.05*sin(A*14.+uTime*9.)*.6;a=step(r,.98+w-.05)*step(.98-pb.y,r+w);}
  else if(ty==8){float x=(q.x*.5+.5)*ln*.35;float j=(vn(vec2(x*1.4,floor(uTime*24.)+pb.x))-.5)*1.3+(vn(vec2(x*5.,floor(uTime*24.)))-.5)*.4;float e=abs(q.y-j*(1.-q.x*q.x));a=step(e,.2);c=mix(c,vec3(1.),step(e,.09));}
  else if(ty==9){float x=q.x*ln*.5-uTime*26.;float e=abs(q.y);float w=.78+.2*vn(vec2(x*.5,q.y>0.?1.:9.));a=step(e,w);c=mix(c,vec3(1.),step(e,w*.62));c=mix(c,col.rgb*.8,step(w*.62,e)*step(.55,vn(vec2(x*.7,q.y*4.))));}
- else if(ty==10){float n=vn(vec2(q.x*2.5+pb.y*7.,q.y*1.6-uTime*4.5));float w=(1.-(q.y*.5+.5))*.95;w*=smoothstep(-1.,-.75,q.y);float e=abs(q.x+(n-.5)*.7);a=step(e,w*(.55+.6*n));c=mix(c,vec3(1.),step(e,w*(.25+.3*n)));}
+ else if(ty==10){float n=vn(vec2(q.x*2.5+pb.y*7.,q.y*1.6-uTime*4.5));float w=(1.-(q.y*.5+.5))*.95;w*=smoothstep(-1.,-.75,q.y);float e=abs(q.x+(n-.5)*.7);a=step(e,w*(.55+.6*n));if(pb.z<.5)c=mix(c,vec3(1.),step(e,w*(.25+.3*n)));}
  else if(ty==11){float d=smoothstep(1.,.98,r);a=d*(step(.9,r)+.35*step(.5,fract((q.x+q.y)*6.+uTime*2.))*step(r,.9));}
  if(ty!=3)a*=col.a;if(a<.004)discard;o=vec4(c*a,a);}`;
 
@@ -282,11 +283,12 @@ void main(){vec4 n0=texture(tN,u);float d0=dd(n0);vec2 p=uPx;
  vec4 cc=texture(tC,u);vec3 col=mix(cc.rgb,uInk,e*(1.-cc.a*.75)*.92);
  col+=texture(tB,u).rgb*.75+texture(tB2,u).rgb*.8;
  /* 90s broadcast grade: gentle S-curve, warm highs, grain */
- col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.35);col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.12);col=col*vec3(1.02,1.,.97)+vec3(.012,.006,.022);
+ col=clamp(col,0.,1.);col=mix(col,col*col*(3.-2.*col),.55);col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,1.06);col=col*vec3(1.03,.99,.98)+vec3(.008,.002,.016);
+ if(uHurt>.02){float g=dot(col,vec3(.34,.5,.16));float rd=smoothstep(.12,.4,col.r-max(col.g,col.b));vec3 mono=mix(vec3(g*g*(3.-2.*g))*vec3(1.05,.98,1.),vec3(1.1,.06,.13)*(.35+g*1.1),rd);col=mix(col,mono,clamp(uHurt*1.35,0.,1.)*.92);}
  vec2 q=(u-.5)*vec2(uAsp,1.);float r=length(q);
  if(uSpeed>0.){float A=atan(q.y,q.x)*38.;float t=floor(uTime*20.);float h=h21(vec2(floor(A),t));float w=abs(fract(A)-.5)*2.;float s=step(.42,h)*smoothstep(1.,.0,w+(.95-r)*1.1+.1);float m=smoothstep(.36+h*.25,.8,r)*s*uSpeed;col=mix(col,uLine,step(.18,m)*min(1.,uSpeed*1.1)*.85);}
  if(uSlow>0.){float g=dot(col,vec3(.3,.6,.1));col=mix(col,vec3(g)*vec3(.72,.95,1.3),uSlow*.6);}
- if(uHurt>0.){float A=atan(q.y,q.x);float z=.62-.2*uHurt+.05*vn(vec2(A*9.,floor(uTime*8.)));float m=smoothstep(z,z+.02,r*.82);col=mix(col,vec3(.9,.1,.24),m*uHurt*.62);}
+ if(uHurt>0.){float A=atan(q.y,q.x);float z=.62-.2*uHurt+.05*vn(vec2(A*9.,floor(uTime*8.)));float m=smoothstep(z,z+.02,r*.82);col=mix(col,vec3(.9,.1,.24),m*uHurt*.32);}
  if(uImpact>0.){float g=dot(col,vec3(.35,.5,.15));g=step(.42,g+(h21(floor(u*vec2(uAsp,1.)*90.))-.5)*.12);col=mix(col,mix(uTint,vec3(.05,.02,.1),g),uImpact);}
  col*=1.-.32*smoothstep(.55,1.15,r);
  col+=(h21(u*vec2(913.,517.)+fract(uTime*7.))-.5)*uGrain;
@@ -397,7 +399,7 @@ const R = {
     /* ink + grade */
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.cv.width, this.cv.height); const Z = this.pPost.u; gl.useProgram(this.pPost.p);
     [[this.tC, 'tC'], [this.tN, 'tN'], [B[0].t, 'tB'], [B[2].t, 'tB2']].forEach(([x, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(Z[n], i); });
-    const px = Math.max(1, this.h / 620); gl.uniform2f(Z.uPx, px / this.w, px / this.h); gl.uniform1f(Z.uTime, time % 100); gl.uniform1f(Z.uAsp, asp); gl.uniform1f(Z.uGrain, .035); gl.uniform1f(Z.uSpeed, fx.speed || 0); gl.uniform1f(Z.uImpact, fx.impact || 0); gl.uniform1f(Z.uHurt, fx.hurt || 0); gl.uniform1f(Z.uSlow, fx.slow || 0); gl.uniform1f(Z.uFade, fx.fade ?? 1); gl.uniform3fv(Z.uTint, fx.tint || [1, .95, .8]); gl.uniform3fv(Z.uInk, th.ink); gl.uniform3fv(Z.uLine, fx.line || [1, 1, 1]);
+    const px = Math.max(1, this.h / 520); gl.uniform2f(Z.uPx, px / this.w, px / this.h); gl.uniform1f(Z.uTime, time % 100); gl.uniform1f(Z.uAsp, asp); gl.uniform1f(Z.uGrain, .035); gl.uniform1f(Z.uSpeed, fx.speed || 0); gl.uniform1f(Z.uImpact, fx.impact || 0); gl.uniform1f(Z.uHurt, fx.hurt || 0); gl.uniform1f(Z.uSlow, fx.slow || 0); gl.uniform1f(Z.uFade, fx.fade ?? 1); gl.uniform3fv(Z.uTint, fx.tint || [1, .95, .8]); gl.uniform3fv(Z.uInk, th.ink); gl.uniform3fv(Z.uLine, fx.line || [1, 1, 1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   },
   reset() { for (const k in this.meshes) { this.meshes[k].L[0].c = 0; this.meshes[k].L[1].c = 0; } this.lights.length = 0; this.fx.soft.length = 0; this.fx.glow.length = 0; (this.fx.view = this.fx.view || []).length = 0; this.view = 0; mreset(); }

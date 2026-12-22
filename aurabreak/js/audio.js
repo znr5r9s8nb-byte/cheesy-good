@@ -9,7 +9,7 @@ const A = {
       const c = this.cx = new AC({ latencyHint: 'interactive' }); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.comp.connect(c.destination);
       this.sg = c.createGain(); this.mg = c.createGain(); this.sg.connect(this.comp); this.mg.connect(this.comp);
       const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
-      const sh = this.shape = c.createWaveShaper(), q = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; q[i] = Math.tanh(x * 3.2); } sh.curve = q; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; sh.connect(lp); this.gt = c.createGain(); this.gt.gain.value = .5; lp.connect(this.gt); this.gt.connect(this.mg);
+      const sh = this.shape = c.createWaveShaper(), q = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; q[i] = Math.tanh(x * 7); } sh.curve = q; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100; sh.connect(lp); this.gt = c.createGain(); this.gt.gain.value = .5; lp.connect(this.gt); this.gt.connect(this.mg);
       this.setVol(); this.on = true; c.resume && c.resume();
     } catch (e) { this.cx = null; }
   },
@@ -20,16 +20,16 @@ const A = {
     if (!this.on || !this.cx || this.cx.state !== 'running') return; const now = this.cx.currentTime; if (this.last[n] && now - this.last[n] < .028) return; this.last[n] = now;
     const O = this.osc.bind(this), N = this.nz.bind(this);
     switch (n) {
-      case 'pop': O('square', 720, 130, .1, .2); N('highpass', 2400, 900, .07, .24); break;
-      case 'buzz': O('sawtooth', 520, 110, .06, .13); N('bandpass', 2600, 1100, .05, .26); break;
+      case 'pop': O('sine', 170, 45, .13, .42); O('square', 620, 110, .1, .17); N('highpass', 2400, 900, .07, .24); break;
+      case 'buzz': O('sine', 150, 55, .07, .3); O('sawtooth', 520, 110, .06, .13); N('bandpass', 2600, 1100, .05, .26); break;
       case 'drum': O('sine', 190, 42, .28, .6); N('lowpass', 3800, 260, .26, .62); O('square', 300, 60, .1, .14); break;
       case 'comet': O('sawtooth', 900, 120, .1, .15); O('sine', 170, 60, .1, .32); N('bandpass', 1900, 700, .08, .3); break;
       case 'long': O('sawtooth', 2400, 90, .42, .2); O('sine', 150, 40, .36, .5); N('highpass', 1200, 300, .34, .32); break;
       case 'star': O('sine', 340, 70, .24, .5); N('lowpass', 1200, 200, .2, .4); break;
       case 'coil': for (let i = 0; i < 4; i++) O('sawtooth', 1500 + Math.random() * 1400, 200, .1, .1, i * .035); N('highpass', 4200, 1800, .2, .18); break;
       case 'hit': O('triangle', 950, 420, .05, .2); break;
-      case 'crit': O('square', 1250, 1900, .06, .13); O('triangle', 1900, 2500, .1, .16, .03); break;
-      case 'kill': O('triangle', 420, 1300, .16, .2); N('highpass', 1500, 5200, .2, .1); O('sine', 880, 1760, .2, .07, .06); break;
+      case 'crit': N('highpass', 5200, 2400, .11, .3); O('sine', 120, 45, .12, .36); O('square', 1250, 1900, .05, .08); O('triangle', 1900, 2500, .1, .16, .03); break;
+      case 'kill': N('bandpass', 6200, 1100, .16, .42, 0, 1.6); O('sine', 135, 38, .2, .46); O('triangle', 640, 1180, .16, .08, .05); break;
       case 'boom': O('sine', 130, 30, .55, .75); N('lowpass', 2600, 90, .6, .7); break;
       case 'empty': O('square', 260, 200, .04, .1); break;
       case 'rel1': N('bandpass', 1700, 900, .05, .32, 0, 3); O('square', 320, 180, .04, .07); break;
@@ -52,7 +52,7 @@ const A = {
       case 'beam': O('sawtooth', 130, 110, .2, .16); N('lowpass', 1800, 1400, .2, .24); O('square', 65, 62, .2, .1); break;
       case 'blast': O('sine', 210, 28, 1.1, .85); N('lowpass', 5200, 90, 1.2, .72); break;
       case 'roar': O('sawtooth', 105, 52, .85, .38); O('sawtooth', 111, 47, .85, .3); N('bandpass', 520, 190, .8, .5, 0, 2); break;
-      case 'moan': { const f = 90 + Math.random() * 60; O('sawtooth', f, f * .7, .5, .05); O('triangle', f * 2, f * 1.5, .5, .05); break; }
+      case 'moan': { const f = 58 + Math.random() * 34; O('sawtooth', f, f * .62, .8, .1); O('sawtooth', f * 1.03, f * .66, .8, .08); N('bandpass', 700, 260, .7, .16, 0, 4); break; }
       case 'wind': O('sine', 1300, 2100, .13, .09); break;
       case 'orb': O('sine', 380, 860, .2, .13); break;
       case 'item': [784, 988, 1175, 1568].forEach((f, i) => O('triangle', f, f * 1.01, .22, .14, i * .055)); break;
@@ -64,24 +64,25 @@ const A = {
   },
   /* ---- music: a small step sequencer. Notes are semitones from E2; '.' rests ---- */
   songs: {
-    title: { bpm: 92, ch: [[0, 7, 12, 15], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 11]], bass: 'x...x...x...x.x.', kick: 'x.......x.......', sn: '................', hat: '..x...x...x...x.', pad: 1, lead: [24, , , 27, , , 31, , 29, , , 27, , 24, , , 20, , , 24, , , 27, , 26, , , , , , , , 22, , , 26, , , 29, , 27, , , 26, , 22, , , 23, , , 26, , 30, , , 31, , , , , , , ,] },
-    battle0: { bpm: 156, ch: [[0, 7, 12], [-4, 3, 8], [-2, 5, 10], [0, 7, 12]], bass: 'x.xxx.xxx.xxx.xx', kick: 'x...x.x.x...x...', sn: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', gtr: 1, lead: [24, , 27, , 31, , 29, 27, 29, , , , 24, , , , 32, , 31, , 27, , 24, , 27, , , , , , , , 26, , 29, , 34, , 31, 29, 31, , , , 26, , , , 27, , 29, , 31, , 34, , 36, , , , 31, , , ,] },
-    battle1: { bpm: 128, ch: [[-3, 4, 9], [-3, 4, 9], [-7, 0, 5], [-5, 2, 7]], bass: 'x..x..x.x..x..x.', kick: 'x...x...x...x...', sn: '....x.......x...', hat: '..x...x...x...x.', arp: 1, lead: [33, , , , 31, , 28, , , , 28, , 31, , , , 33, , , , 36, , 38, , , , 36, , 33, , , , 29, , , , 33, , 36, , , , 38, , 36, , , , 35, , , , 31, , 28, , 31, , , , , , , ,] },
-    battle2: { bpm: 144, ch: [[0, 7, 12], [1, 8, 13], [-4, 3, 8], [-1, 6, 11]], bass: 'x.x.x.xxx.x.x.xx', kick: 'x..x..x.x..x..x.', sn: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', gtr: 1, arp: 1, lead: [31, , , 30, , , 31, , 36, , , , 31, , , , 32, , , 31, , , 32, , 37, , , , 32, , , , 27, , , 31, , , 32, , 36, , , , 39, , , , 38, , , 35, , , 30, , 35, , , , , , , ,] },
-    boss: { bpm: 172, ch: [[0, 7, 12], [0, 7, 12], [1, 8, 13], [-2, 5, 10]], bass: 'xxxxxxxxxxxxxxxx', kick: 'x.x.x.x.x.x.x.x.', sn: '....x.......x.xx', hat: 'x.x.x.x.x.x.x.x.', gtr: 1, lead: [36, , 35, , 31, , 27, , 31, , , , , , , , 36, , 35, , 31, , 39, , 38, , , , , , , , 37, , 36, , 32, , 29, , 32, , , , 37, , , , 34, , 38, , 41, , 38, , 34, , , , , , , ,] },
+    title: { bpm: 96, riff: [0, , , , , , 0, , 1, , , , , , -2, ,], ch: [[0, 7, 12, 15], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 11]], bass: 'x...x...x...x.x.', kick: 'x.......x.......', sn: '................', hat: '..x...x...x...x.', pad: 1, lead: [24, , , 27, , , 31, , 29, , , 27, , 24, , , 20, , , 24, , , 27, , 26, , , , , , , , 22, , , 26, , , 29, , 27, , , 26, , 22, , , 23, , , 26, , 30, , , 31, , , , , , , ,] },
+    battle0: { bpm: 164, riff: [0, 0, , 0, 0, , 3, , 0, 0, , 0, 1, , -2, ,], ch: [[0, 7, 12], [-4, 3, 8], [-2, 5, 10], [0, 7, 12]], bass: 'x.xxx.xxx.xxx.xx', kick: 'x.xxx.x.x.xxx.x.', sn: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', gtr: 1, lead: [24, , 27, , 31, , 29, 27, 29, , , , 24, , , , 32, , 31, , 27, , 24, , 27, , , , , , , , 26, , 29, , 34, , 31, 29, 31, , , , 26, , , , 27, , 29, , 31, , 34, , 36, , , , 31, , , ,] },
+    battle1: { bpm: 134, riff: [0, , , 0, , , 0, , 0, , 1, , 0, , 0, 0], ch: [[-3, 4, 9], [-3, 4, 9], [-7, 0, 5], [-5, 2, 7]], bass: 'x..x..x.x..x..x.', kick: 'x...x...x...x...', sn: '....x.......x...', hat: '..x...x...x...x.', arp: 1, lead: [33, , , , 31, , 28, , , , 28, , 31, , , , 33, , , , 36, , 38, , , , 36, , 33, , , , 29, , , , 33, , 36, , , , 38, , 36, , , , 35, , , , 31, , 28, , 31, , , , , , , ,] },
+    battle2: { bpm: 152, riff: [0, 0, 0, , 1, , 0, 0, 0, , 6, , 5, , 1, ,], ch: [[0, 7, 12], [1, 8, 13], [-4, 3, 8], [-1, 6, 11]], bass: 'x.x.x.xxx.x.x.xx', kick: 'x..x..x.x..x..x.', sn: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', gtr: 1, arp: 1, lead: [31, , , 30, , , 31, , 36, , , , 31, , , , 32, , , 31, , , 32, , 37, , , , 32, , , , 27, , , 31, , , 32, , 36, , , , 39, , , , 38, , , 35, , , 30, , 35, , , , , , , ,] },
+    boss: { bpm: 184, riff: [0, 0, 0, 0, 1, , 0, 0, 0, 0, 3, , 1, , 0, 0], ch: [[0, 7, 12], [0, 7, 12], [1, 8, 13], [-2, 5, 10]], bass: 'xxxxxxxxxxxxxxxx', kick: 'xxx.xxx.xxx.xxxx', sn: '....x.......x.xx', hat: 'x.x.x.x.x.x.x.x.', gtr: 1, lead: [36, , 35, , 31, , 27, , 31, , , , , , , , 36, , 35, , 31, , 39, , 38, , , , , , , , 37, , 36, , 32, , 29, , 32, , , , 37, , , , 34, , 38, , 41, , 38, , 34, , , , , , , ,] },
     calm: { bpm: 84, ch: [[0, 7, 15], [3, 10, 15], [-4, 3, 12], [-2, 5, 14]], bass: 'x.......x.......', kick: '................', sn: '................', hat: '................', pad: 1, arp: 1, lead: [] },
-    villain: { bpm: 96, ch: [[0, 6, 12], [1, 7, 13], [0, 6, 12], [-1, 5, 11]], bass: 'x..x..x...x.x...', kick: 'x.......x.......', sn: '............x...', hat: '................', pad: 1, gtr: 0, lead: [24, , , , 30, , , , 29, , , , , , , , 25, , , , 31, , , , 30, , , , , , , ,] },
+    villain: { bpm: 92, riff: [0, , , 0, , , , , 6, , , 5, , , , ,], ch: [[0, 6, 12], [1, 7, 13], [0, 6, 12], [-1, 5, 11]], bass: 'x..x..x...x.x...', kick: 'x.......x.......', sn: '............x...', hat: '................', pad: 1, gtr: 0, lead: [24, , , , 30, , , , 29, , , , , , , , 25, , , , 31, , , , 30, , , , , , , ,] },
     win: { bpm: 138, ch: [[3, 10, 15], [-2, 5, 10], [0, 7, 12], [-4, 3, 8]], bass: 'x.x.x.x.x.x.x.x.', kick: 'x...x...x...x...', sn: '....x.......x...', hat: '..x...x...x...x.', gtr: 1, lead: [27, , 31, , 34, , , , 39, , 38, , 34, , , , 29, , 34, , 38, , , , 41, , , , 38, , , , 31, , 34, , 36, , , , 43, , 41, , 38, , , , 32, , 36, , 39, , 43, , 44, , , , , , , ,] }
   },
   music(n) { if (this.cur === n) return; this.cur = n; this.step = 0; this.next = 0; },
-  f(s) { return 82.41 * Math.pow(2, s / 12); },
+  f(s) { return 73.42 * Math.pow(2, s / 12); },
   tick(calm) {
     if (!this.on || !this.cur || !this.cx || this.cx.state !== 'running' || this.vol.music <= 0) return; const c = this.cx, S = this.songs[this.cur], dt = 60 / S.bpm / 4; if (this.next < c.currentTime) this.next = c.currentTime + .05;
     while (this.next < c.currentTime + .22) {
       const w = this.next - c.currentTime, i = this.step % 16, bar = (this.step >> 4) % 4, ch = S.ch[bar], full = !calm && (this.step >> 6) % 2 === 1 || S.pad, M = this.mg;
       if (S.bass[i] === 'x') { const f = this.f(ch[0] - 0); this.osc('sawtooth', f, f, dt * 1.7, .2, w, this.gt); this.osc('triangle', f, f, dt * 1.8, .26, w, M); }
       if (S.kick[i] === 'x') this.osc('sine', 145, 42, .15, .5, w, M); if (S.sn[i] === 'x') { this.nz('highpass', 1500, 1200, .13, .24, w, 1, M); this.osc('triangle', 230, 150, .09, .18, w, M); } if (S.hat[i] === 'x') this.nz('highpass', 7500, 7500, .035, .08, w, 1, M);
-      if (S.gtr && i % 4 === 0 && !calm) for (const n of [0, 7, 12]) { const f = this.f(ch[0] + n); this.osc('sawtooth', f, f, dt * 3.6, .075, w, this.shape); this.osc('sawtooth', f * 1.006, f * 1.006, dt * 3.6, .06, w, this.shape); }
+      if (S.riff && !calm) { const r = S.riff[i]; if (r !== undefined) for (const n of [0, 7]) for (const d of [.996, 1.005]) { const f = this.f((ch[0] % 12) * (n ? 1 : 1) + r + n); this.osc('sawtooth', f, f, dt * (S.riff[i + 1] === undefined ? 1.9 : .85), .11, w, this.shape); } }
+      else if (S.gtr && i % 4 === 0 && !calm) for (const n of [0, 7, 12]) { const f = this.f(ch[0] + n); this.osc('sawtooth', f, f, dt * 3.6, .075, w, this.shape); this.osc('sawtooth', f * 1.006, f * 1.006, dt * 3.6, .06, w, this.shape); }
       if (S.arp && i % 2 === 0) { const n = ch[(i / 2) % ch.length] + 24 + (i % 8 === 6 ? 12 : 0), f = this.f(n); this.osc('square', f, f, dt * 1.5, .032, w, M); }
       if (S.pad && i === 0) for (const n of ch) for (const d of [.997, 1.004]) { const f = this.f(n + 12) * d; this.osc('sawtooth', f, f, dt * 17, .022, w, M); }
       const L = S.lead[this.step % 64]; if (L !== undefined && full && S.lead.length) { const f = this.f(L + 0); this.osc('square', f, f, dt * 3.2, .062, w, M); this.osc('sawtooth', f * 1.005, f * 1.005, dt * 3, .045, w, M); this.osc('square', f, f, dt * 2, .02, w + dt * 1.5, M); }

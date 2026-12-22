@@ -1,6 +1,6 @@
 # Aurabreak
 
-A first-person survival shooter drawn like a 90s TV anime. Hold out against rounds of sleepwalking Husks, spend points on doors, weapons and tea, and beat three bosses. No gore: a Husk you defeat bursts into light and wakes up.
+A first-person survival shooter drawn like a late-night 90s anime: black ink, blood-red skies, distorted guitars. Hold out against rounds of hollowed-out Husks, spend points on doors, weapons and tea, and beat three bosses. Dark, but no gore: a Husk you break bursts into light and wakes up.
 
 Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browsers with WebGL 2.
 
@@ -16,19 +16,25 @@ Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browser
 |---|---|---|---|
 | Move | Left thumb | WASD | Left stick |
 | Look | Right thumb | Mouse | Right stick |
-| Fire | Orange button (drag it to aim) | Left click | RT |
+| Fire | Automatic when you are on target | Left click | RT |
 | Aim | Crosshair button | Right click | LT |
-| Dash | Arrow button | Space | A |
+| Dash | Big arrow button | Space | A |
 | Reload | Circular arrow | R | X |
 | Swap weapon | Tap the ammo card | Q or wheel | Y |
-| Buy, open, repair | Yellow prompt | E | X |
+| Buy, open | Yellow prompt | E | X |
 | Nova Beam | Flame button | F | RB |
+
+Windows repair themselves while you stand next to them.
+
+**Settings > Firing** has three modes on touch: *Automatic* (your right thumb only aims), *Both sides* (adds a fire button for your left index finger) and *Right* (one manual button). Any right-hand button can be dragged to keep aiming.
 
 ## What's in it
 
 - **Story:** three chapters, each five rounds and a boss. Every scene can be skipped with one tap, or all of them turned off in Settings.
 - **Endless:** the same three arenas with no final round. A boss arrives every eighth round.
 - **Focus:** hits build it, misses drain it. At five pips headshots hit harder.
+- **Low health:** the colour drains to black, white and red, and you hit about a third harder.
+- **Kill streaks:** Vicious, Savage, Merciless, Unstoppable. Each pays bonus points.
 - **Perfect dodge:** dash through an attack to slow time.
 - Progress and the current run save on the phone at the start of each round.
 

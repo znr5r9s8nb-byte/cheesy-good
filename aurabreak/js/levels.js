@@ -5,16 +5,16 @@ const K = { VOID: 0, FLOOR: 1, WALL: 2, OUT: 3, WIN: 4, DOOR: 5, LOW: 6, TALL: 7
 const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
 
 const THEME = [
-  { style: 0, sun: nrm([-.52, .5, -.62]), skySun: nrm([-.46, .2, -.86]), sunC: [1.14, .98, .78], amb: [.56, .45, .74], rim: [1, .72, .42], top: C('#3a3f9e'), mid: C('#f08a72'), hor: C('#ffd98a'), cl: C('#ffeccc'), cs: C('#d8708a'), fog: C('#f2a47e'), fogP: [26, .0065, .72], ink: C('#2a1230') },
-  { style: 1, sun: nrm([.5, .62, -.55]), skySun: nrm([.42, .34, -.84]), sunC: [.86, .9, 1.2], amb: [.47, .38, .78], rim: [1, .42, .85], top: C('#120f45'), mid: C('#4b2494'), hor: C('#ff5fa8'), cl: C('#8a5ad8'), cs: C('#3c2288'), fog: C('#7a3aa8'), fogP: [22, .008, .7], ink: C('#0c0626') },
-  { style: 2, sun: nrm([.45, .6, -.5]), skySun: nrm([.45, .6, -.5]), sunC: [1.05, 1.02, 1.08], amb: [.42, .46, .74], rim: [.5, 1, .85], top: C('#0a1240'), mid: C('#1d5a80'), hor: C('#7de0b8'), cl: C('#c89af0'), cs: C('#5a3aa8'), fog: C('#4aa0a0'), fogP: [30, .007, .6], ink: C('#0a0824') }
+  { style: 0, sun: nrm([-.52, .5, -.62]), skySun: nrm([-.46, .2, -.86]), sunC: [1.1, .84, .66], amb: [.46, .34, .58], rim: [1, .34, .26], top: C('#140c30'), mid: C('#7a1c3e'), hor: C('#ff6a34'), cl: C('#b83a3e'), cs: C('#2e0f2c'), fog: C('#8e3340'), fogP: [22, .008, .74], ink: C('#0c0410') },
+  { style: 1, sun: nrm([.5, .62, -.55]), skySun: nrm([.42, .34, -.84]), sunC: [.78, .84, 1.12], amb: [.42, .36, .66], rim: [1, .2, .5], top: C('#07071f'), mid: C('#25104e'), hor: C('#c21a56'), cl: C('#43337e'), cs: C('#160e38'), fog: C('#471c66'), fogP: [18, .011, .76], ink: C('#04020c') },
+  { style: 2, sun: nrm([.45, .6, -.5]), skySun: nrm([.45, .6, -.5]), sunC: [.98, .92, 1.02], amb: [.38, .4, .64], rim: [1, .3, .4], top: C('#04040f'), mid: C('#0e2f42'), hor: C('#3f9c8a'), cl: C('#6a4a8e'), cs: C('#20143e'), fog: C('#1f5058'), fogP: [26, .008, .66], ink: C('#040210') }
 ];
 
 const LEVELS = [
   {
-    name: 'Thunder Peak Dojo', short: 'Dojo', jp: '雷峰道場', blurb: 'A mountain dojo at sunset. Four rooms in a loop, with room to run.', start: [17, 22], yaw: 0, stage: [35, 37],
+    name: 'Thunder Peak Dojo', short: 'Dojo', jp: '雷峰道場', blurb: 'A dojo under a dying sun. Four rooms in a loop, with room to run.', start: [17, 22], yaw: 0, stage: [35, 37],
     plan(L) {
-      L.room(11, 12, 22, 24, 2, '#e2b98c'); L.room(3, 12, 9, 24, 1, '#c98a52'); L.room(24, 12, 30, 24, 7, '#8fb84e'); L.room(7, 3, 26, 10, 2, '#d8a58a');
+      L.room(11, 12, 22, 24, 2, '#a88470'); L.room(3, 12, 9, 24, 1, '#8a5a40'); L.room(24, 12, 30, 24, 7, '#6a7a40'); L.room(7, 3, 26, 10, 2, '#9c7068');
       L.door(750, [[10, 17], [10, 18]], 'Training hall'); L.door(750, [[23, 17], [23, 18]], 'Garden'); L.door(1000, [[7, 11], [8, 11]], 'Shrine'); L.door(1000, [[25, 11], [26, 11]], 'Shrine'); L.door(1250, [[16, 11], [17, 11]], 'Shrine gate');
       for (const w of [[13, 25], [17, 25], [21, 25], [2, 15], [2, 21], [31, 15], [31, 21], [12, 2], [21, 2], [6, 6], [27, 6]]) L.win(...w);
       for (const c of [[13, 13], [21, 13], [12, 22], [22, 22], [5, 16], [7, 21], [14, 7], [19, 7]]) L.low(...c); for (const c of [[9, 5], [9, 8], [24, 5], [24, 8], [6, 14], [6, 22]]) L.tall(...c); for (const c of [[26, 17], [27, 17], [26, 18], [27, 18], [28, 18]]) L.pond(...c);
@@ -24,7 +24,7 @@ const LEVELS = [
     }
   },
   {
-    name: 'Neon Harbour', short: 'Harbour', jp: 'ネオン港', blurb: 'Tight alleys and a wet dockyard under the blackout. Corners come fast.', start: [17, 25], yaw: 0, stage: [34, 40],
+    name: 'Neon Harbour', short: 'Harbour', jp: 'ネオン港', blurb: 'Rain, tight alleys and a dockyard. Corners come fast.', start: [17, 25], yaw: 0, stage: [34, 40],
     plan(L) {
       L.room(13, 10, 20, 26, 14, '#4a4a7c'); L.room(3, 16, 11, 26, 6, '#6a5a9a'); L.room(6, 10, 8, 14, 14, '#4a4a7c'); L.room(22, 14, 33, 26, 14, '#454a78'); L.room(5, 2, 18, 8, 2, '#7a6aa8'); L.room(20, 2, 33, 8, 6, '#5a6a9a'); L.room(22, 9, 33, 12, 6, '#5a6a9a');
       L.door(750, [[12, 20], [12, 21]], 'Arcade'); L.door(1000, [[21, 22], [21, 23]], 'Dockyard'); L.door(1000, [[16, 9], [17, 9]], 'Night market'); L.door(750, [[7, 15]], 'Back alley'); L.gap(7, 9); L.door(1250, [[27, 13], [28, 13]], 'Control tower'); L.door(1250, [[19, 5], [19, 6]], 'Control tower');
@@ -36,7 +36,7 @@ const LEVELS = [
     }
   },
   {
-    name: 'Comet Citadel', short: 'Citadel', jp: '彗星城', blurb: 'A broken fortress in the sky. Rifts open in the arena and cannot be sealed.', start: [17, 22], yaw: 0, stage: [36, 36],
+    name: 'Comet Citadel', short: 'Citadel', jp: '彗星城', blurb: 'A broken fortress in the sky. Rifts open under your feet and never close.', start: [17, 22], yaw: 0, stage: [36, 36],
     plan(L) {
       L.room(12, 12, 23, 23, 9, '#3c3a78'); L.room(13, 3, 22, 10, 2, '#5a4f98'); L.room(13, 25, 22, 31, 2, '#5a4f98'); L.room(3, 13, 10, 22, 6, '#4a5a98'); L.room(25, 13, 32, 22, 6, '#4a5a98'); L.room(4, 5, 11, 11, 9, '#3c3a78'); L.room(24, 24, 31, 30, 9, '#3c3a78');
       L.door(1000, [[11, 17], [11, 18]], 'West wing'); L.door(1000, [[24, 17], [24, 18]], 'East wing'); L.door(1500, [[17, 11], [18, 11]], 'Throne steps'); L.door(1250, [[17, 24], [18, 24]], 'Broken bridge'); L.door(1000, [[7, 12], [8, 12]], 'Observatory'); L.door(1000, [[12, 7], [12, 8]], 'Observatory'); L.door(1000, [[28, 23], [29, 23]], 'Crystal vault'); L.door(1000, [[23, 27], [23, 28]], 'Crystal vault');
@@ -115,9 +115,9 @@ class Level {
   build() {
     const g = new Geo(), T = this.i, S = seeded(11 + T), at = (x, z) => x < -OFF || z < -OFF || x >= this.W - OFF || z >= this.H - OFF ? 0 : this.k[this.I(x, z)];
     const PAL = [
-      { wall: '#f3dcb2', wall2: '#e8c896', wmat: 0, base: '#8a6a6a', post: '#7a3a2a', roof: '#2f7f86', roof2: '#246a78', out: '#a8b04e' },
-      { wall: '#5a5098', wall2: '#4a5aa8', wmat: 6, base: '#2c2858', post: '#2c2858', roof: '#38306e', roof2: '#ff4aa8', out: '#3a3868' },
-      { wall: '#5c56a8', wall2: '#4c4898', wmat: 2, base: '#2c2866', post: '#7a72d0', roof: '#7a72d0', roof2: '#4ff0d0', out: '#4a4488' }][T];
+      { wall: '#d8bfa0', wall2: '#c4a684', wmat: 0, base: '#5c4650', post: '#3c1a1e', roof: '#2c3a4e', roof2: '#1c2638', out: '#6a6a3e' },
+      { wall: '#4a4478', wall2: '#3e4a86', wmat: 6, base: '#2c2858', post: '#2c2858', roof: '#38306e', roof2: '#ff4aa8', out: '#3a3868' },
+      { wall: '#4a4680', wall2: '#3c3a70', wmat: 2, base: '#1c1a40', post: '#565090', roof: '#4a4684', roof2: '#ff2f4a', out: '#363262' }][T];
     const col = h => C(h);
     for (let z = -OFF; z < this.H - OFF; z++) for (let x = -OFF; x < this.W - OFF; x++) {
       const i = this.I(x, z), k = this.k[i], X0 = x * CS, Z0 = z * CS, mx = X0 + 1, mz = Z0 + 1; if (!k) continue;
@@ -134,7 +134,7 @@ class Level {
           for (const s of [-1, 1]) for (const o of [-1, 1]) ax ? g.box(mx + o * .92, WH / 2, mz + s * .95, .2, WH, .2) : g.box(mx + s * .95, WH / 2, mz + o * .92, .2, WH, .2); for (const o of [-1, 1]) { ax ? g.box(mx + o * .92, .72, mz, .22, .14, 2) : g.box(mx, .72, mz + o * .92, 2, .14, .22); ax ? g.box(mx + o * .92, 2.4, mz, .22, .14, 2) : g.box(mx, 2.4, mz + o * .92, 2, .14, .22); }
         }
         /* wall caps */
-        if (T === 0) { const runX = W(n[1]) || W(n[3]) || n[1] === K.DOOR || n[3] === K.DOOR, runZ = W(n[0]) || W(n[2]) || n[0] === K.DOOR || n[2] === K.DOOR; for (const a of [runX || !runZ, runZ]) { const zr = a === runZ && a !== (runX || !runZ); } const cap = zr => { g.set(col(PAL.roof), 3); const o = 1.55, y0 = WH - .05, y1 = WH + .85; const P = zr ? (a, y, b) => [mx + a, y, mz + b] : (a, y, b) => [mx + b, y, mz + a]; for (const s of [-1, 1]) g.poly([P(s * o, y0, -1), P(s * o, y0, 1), P(0, y1, 1), P(0, y1, -1)], mx, 0, mz); g.set(col('#f3dcb2'), 0); for (const s of [-1, 1]) { const q = zr ? n[s < 0 ? 0 : 2] : n[s < 0 ? 3 : 1]; if (!W(q) && q !== K.DOOR) g.poly([P(-o, y0, s), P(o, y0, s), P(0, y1, s)], mx, WH, mz); } g.set(col('#5a3a30'), 0); for (const s of [-1, 1]) g.poly([P(s * o, y0, -1), P(s * o, y0, 1), P(s * 1, y0 - .06, 1), P(s * 1, y0 - .06, -1)], mx, 9, mz); g.set(col(PAL.roof2), 0); const c = P(0, y1 + .04, 0); g.box(c[0], c[1], c[2], zr ? .3 : 2, .24, zr ? 2 : .3); for (const s of [-1, 1]) { const e = P(s * o, y0 - .02, 0); g.box(e[0], e[1], e[2], zr ? .14 : 2, .16, zr ? 2 : .14); } }; if (runX || !runZ) cap(false); if (runZ) cap(true); }
+        if (T === 0) { const runX = W(n[1]) || W(n[3]) || n[1] === K.DOOR || n[3] === K.DOOR, runZ = W(n[0]) || W(n[2]) || n[0] === K.DOOR || n[2] === K.DOOR; for (const a of [runX || !runZ, runZ]) { const zr = a === runZ && a !== (runX || !runZ); } const cap = zr => { g.set(col(PAL.roof), 3); const o = 1.55, y0 = WH - .05, y1 = WH + .85; const P = zr ? (a, y, b) => [mx + a, y, mz + b] : (a, y, b) => [mx + b, y, mz + a]; for (const s of [-1, 1]) g.poly([P(s * o, y0, -1), P(s * o, y0, 1), P(0, y1, 1), P(0, y1, -1)], mx, 0, mz); g.set(col('#c4a684'), 0); for (const s of [-1, 1]) { const q = zr ? n[s < 0 ? 0 : 2] : n[s < 0 ? 3 : 1]; if (!W(q) && q !== K.DOOR) g.poly([P(-o, y0, s), P(o, y0, s), P(0, y1, s)], mx, WH, mz); } g.set(col('#5a3a30'), 0); for (const s of [-1, 1]) g.poly([P(s * o, y0, -1), P(s * o, y0, 1), P(s * 1, y0 - .06, 1), P(s * 1, y0 - .06, -1)], mx, 9, mz); g.set(col(PAL.roof2), 0); const c = P(0, y1 + .04, 0); g.box(c[0], c[1], c[2], zr ? .3 : 2, .24, zr ? 2 : .3); for (const s of [-1, 1]) { const e = P(s * o, y0 - .02, 0); g.box(e[0], e[1], e[2], zr ? .14 : 2, .16, zr ? 2 : .14); } }; if (runX || !runZ) cap(false); if (runZ) cap(true); }
         else if (T === 1) { g.set(col(PAL.roof), 0); g.box(mx, WH + .06, mz, 2.24, .22, 2.24); sides.forEach((d, s) => { if (W(n[s]) || !n[s] || n[s] === K.DOOR) return; const c = ((x * 7 + z * 3) % 5 + 5) % 5 < 2 ? '#38e8ff' : '#ff4aa8'; g.set(col(c), 12); g.box(mx + d[0] * 1.13, WH - .16, mz + d[1] * 1.13, d[0] ? .06 : 2, .08, d[1] ? .06 : 2); }); if (k === K.WALL && S() < .22) { const h = 1.2 + S() * 2.6; g.set(col('#443c86'), 5); g.box(mx, WH + h / 2, mz, 1.9, h, 1.9); g.set(col('#2c2858'), 0); g.box(mx, WH + h + .06, mz, 2.1, .16, 2.1); } }
         else { g.set(col(PAL.roof), 0); g.box(mx, WH + .08, mz, 2.2, .2, 2.2); sides.forEach((d, s) => { if (W(n[s]) || !n[s] || n[s] === K.DOOR) return; g.set(col(PAL.roof2), 12); g.box(mx + d[0] * 1.06, 2.2, mz + d[1] * 1.06, d[0] ? .05 : 2, .07, d[1] ? .05 : 2); if ((x + z) % 3 === 0) { g.box(mx + d[0] * 1.06, 1.4, mz + d[1] * 1.06, d[0] ? .05 : .5, .5, d[1] ? .05 : .5); } }); if (k === K.WALL && S() < .3) { g.set(col('#8af0e0'), 8); g.at(mx, WH + .1, mz, 0, S() * 3, 0, () => { g.spike([0, 0, 0], [.1, 1, 0], [.1, 0, .1], 1 + S() * 1.7, .4, 1, 5); g.spike([.3, 0, .2], [.5, 1, .2], [.1, 0, .1], .8 + S(), .25, 1, 5); }); } }
       }
@@ -154,19 +154,19 @@ class Level {
   tallProp(g, T, x, z, S) {
     if (T === 0) { g.set(C('#6a5a60'), 2); g.box(x, .2, z, 1.2, .4, 1.2, .06); g.set(C('#c8382e'), 0); g.at(x, .4, z, 0, 0, 0, () => g.cyl(.32, .3, 2.7, 14)); g.set(C('#ffc23a'), 0); g.at(x, .45, z, 0, 0, 0, () => g.cyl(.36, .36, .2, 14)); g.at(x, 2.75, z, 0, 0, 0, () => g.cyl(.34, .46, .3, 14)); g.set(C('#7a3a2a'), 0); g.box(x, 3.15, z, 1.9, .2, .26); g.box(x, 3.15, z, .26, .2, 1.9); for (const s of [-1, 1]) { g.set(C('#ff9a3a'), 12); g.ball(x + s * .8, 2.62, z, .24, 12, 1.25); g.set(C('#5a2a24'), 0); g.box(x + s * .8, 2.95, z, .2, .06, .2); g.box(x + s * .8, 2.3, z, .2, .06, .2); } this.lamps.push([x, 2.5, z, 6, [1, .5, .18]]); }
     else if (T === 1) { g.set(C('#e83a6a'), 0); g.box(x, 1.05, z, 1.3, 2.1, 1.1, .06); g.set(C('#bff6ff'), 12); for (const s of [-1, 1]) { g.box(x - .15, 1.35, z + s * .56, .8, 1.1, .04); g.set(C('#2c2858'), 0); for (let i = 0; i < 3; i++) g.box(x - .15, 1.02 + i * .36, z + s * .59, .82, .05, .04); for (let i = 0; i < 12; i++) { g.set(C(['#ff6a2a', '#2fbf71', '#ffd22e', '#8a5aff'][i % 4]), 0); g.box(x - .45 + (i % 4) * .2, 1.16 + (i / 4 | 0) * .36, z + s * .59, .11, .2, .05); } g.set(C('#bff6ff'), 12); } g.set(C('#fff'.length > 4 ? '#ffffff' : '#ffffff'), 0); g.box(x, 2.3, z, 1.3, .35, 1.1, .05); g.set(C('#4a4a90'), 0); g.at(x + .5, 2.4, z, 0, 0, 0, () => g.cyl(.05, .05, .8, 6)); this.lamps.push([x, 1.6, z, 6, [.35, .75, 1]]); }
-    else { g.set(C('#6a62b8'), 2); g.box(x, .2, z, 1.6, .4, 1.6, .08); g.at(x, .4, z, 0, PI / 4, 0, () => g.cyl(.72, .5, 2.6, 4)); g.set(C('#4ff0d0'), 12); for (const y of [1, 1.7, 2.4]) g.at(x, y, z, 0, PI / 4, 0, () => g.cyl(.7 - y * .055, .69 - y * .055, .08, 4)); g.set(C('#8af0e0'), 8); g.at(x, 3.5, z, 0, 0, 0, () => { g.cyl(0, .3, .4, 6, -.4); g.cyl(.3, 0, .6, 6); }); this.lamps.push([x, 2.2, z, 7, [.25, .9, .75]]); }
+    else { g.set(C('#6a62b8'), 2); g.box(x, .2, z, 1.6, .4, 1.6, .08); g.at(x, .4, z, 0, PI / 4, 0, () => g.cyl(.72, .5, 2.6, 4)); g.set(C('#ff2f4a'), 12); for (const y of [1, 1.7, 2.4]) g.at(x, y, z, 0, PI / 4, 0, () => g.cyl(.7 - y * .055, .69 - y * .055, .08, 4)); g.set(C('#8af0e0'), 8); g.at(x, 3.5, z, 0, 0, 0, () => { g.cyl(0, .3, .4, 6, -.4); g.cyl(.3, 0, .6, 6); }); this.lamps.push([x, 2.2, z, 7, [1, .2, .28]]); }
   }
   scenery(g, T, S) {
     const cx = 34, cz = 32, ring = (n, r0, r1, fn) => { for (let i = 0; i < n; i++) { const a = (i + S() * .7) / n * TAU, r = lerp(r0, r1, S()); fn(cx + Math.cos(a) * r, cz + Math.sin(a) * r, i, r); } };
     const free = (x, z) => { const c = Math.floor(x / CS), d = Math.floor(z / CS); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = c + a + OFF, Z = d + b + OFF; if (X >= 0 && Z >= 0 && X < this.W && Z < this.H && this.k[Z * this.W + X]) return false; } return true; };
     if (T === 0) {
-      g.set(C('#98a848'), 7); g.poly([[-40, -.03, -40], [110, -.03, -40], [110, -.03, 110], [-40, -.03, 110]], 0, -9, 0);
-      g.set(C('#c87a5a'), 7); g.poly([[-340, -6, -340], [400, -6, -340], [400, -6, 400], [-340, -6, 400]], 0, -99, 0);
+      g.set(C('#5c5a34'), 7); g.poly([[-40, -.03, -40], [110, -.03, -40], [110, -.03, 110], [-40, -.03, 110]], 0, -9, 0);
+      g.set(C('#6a2c34'), 7); g.poly([[-340, -6, -340], [400, -6, -340], [400, -6, 400], [-340, -6, 400]], 0, -99, 0);
       /* wind-carved mesas */
-      ring(26, 95, 220, (x, z, i, r) => { const h = 18 + S() * 44, w = 6 + S() * 13, q = S() * 9; g.set(C(['#d8785a', '#c8685a', '#e08a5e'][i % 3]), 0); g.at(x, -8, z, 0, S() * 3, 0, () => g.lathe([[0, w * 1.7], [h * .12, w * 1.15], [h * .45, w * .72], [h * .7, w * .8], [h * .86, w * 1.12], [h * .97, w * 1.08], [h, w * .9], [h, .001]], 14, .8, (y, t) => 1 + .13 * Math.sin(t * 3 + q) + .07 * Math.sin(t * 7 + y * .3))); g.set(C('#8aa048'), 7); g.at(x, -8 + h, z, 0, 0, 0, () => g.lathe([[-.4, w * .92], [1.2, w * .7], [2, .001]], 12)); });
+      ring(26, 95, 220, (x, z, i, r) => { const h = 18 + S() * 44, w = 6 + S() * 13, q = S() * 9; g.set(C(['#8a3a3e', '#702c3c', '#9a4640'][i % 3]), 0); g.at(x, -8, z, 0, S() * 3, 0, () => g.lathe([[0, w * 1.7], [h * .12, w * 1.15], [h * .45, w * .72], [h * .7, w * .8], [h * .86, w * 1.12], [h * .97, w * 1.08], [h, w * .9], [h, .001]], 14, .8, (y, t) => 1 + .13 * Math.sin(t * 3 + q) + .07 * Math.sin(t * 7 + y * .3))); g.set(C('#8aa048'), 7); g.at(x, -8 + h, z, 0, 0, 0, () => g.lathe([[-.4, w * .92], [1.2, w * .7], [2, .001]], 12)); });
       /* pagoda */
-      g.at(-34, -2, -52, 0, .5, 0, () => { for (let i = 0; i < 5; i++) { const w = 9 - i * 1.3, y = i * 5.4; g.set(C('#f3dcb2'), 0); g.box(0, y + 2, 0, w, 4, w); g.set(C('#c8382e'), 0); for (const s of [-1, 1]) for (const t of [-1, 1]) g.box(s * w / 2, y + 2, t * w / 2, .6, 4, .6); g.set(C('#2f7f86'), 3); g.at(0, y + 4, 0, 0, PI / 4, 0, () => g.cyl(w * 1.06, w * .55, 1.7, 4)); } g.set(C('#ffc23a'), 0); g.at(0, 28.5, 0, 0, 0, 0, () => g.cyl(.4, .05, 6, 6)); });
-      ring(46, 40, 72, (x, z, i) => { if (!free(x, z)) return; const s = 1.2 + S() * .9; g.set(C('#6a3f34'), 0); g.at(x, 0, z, 0, 0, 0, () => { g.cyl(.3 * s, .16 * s, 3 * s, 7); const c = ['#ff7a5a', '#ffa04a', '#e8556a'][i % 3]; for (let j = 0; j < 4; j++) { g.set(C(c), 7); g.ball((S() - .5) * 2.4 * s, (2.8 + S() * 1.5) * s, (S() - .5) * 2.4 * s, (1.1 + S() * .5) * s, 9, .75); } }); });
+      g.at(-34, -2, -52, 0, .5, 0, () => { for (let i = 0; i < 5; i++) { const w = 9 - i * 1.3, y = i * 5.4; g.set(C('#cbb094'), 0); g.box(0, y + 2, 0, w, 4, w); g.set(C('#c8382e'), 0); for (const s of [-1, 1]) for (const t of [-1, 1]) g.box(s * w / 2, y + 2, t * w / 2, .6, 4, .6); g.set(C('#2f7f86'), 3); g.at(0, y + 4, 0, 0, PI / 4, 0, () => g.cyl(w * 1.06, w * .55, 1.7, 4)); } g.set(C('#ffc23a'), 0); g.at(0, 28.5, 0, 0, 0, 0, () => g.cyl(.4, .05, 6, 6)); });
+      ring(46, 40, 72, (x, z, i) => { if (!free(x, z)) return; const s = 1.2 + S() * .9; g.set(C('#6a3f34'), 0); g.at(x, 0, z, 0, 0, 0, () => { g.cyl(.3 * s, .16 * s, 3 * s, 7); const c = ['#b8243a', '#8e1c3a', '#d8402e'][i % 3]; for (let j = 0; j < 4; j++) { g.set(C(c), 7); g.ball((S() - .5) * 2.4 * s, (2.8 + S() * 1.5) * s, (S() - .5) * 2.4 * s, (1.1 + S() * .5) * s, 9, .75); } }); });
       ring(30, 26, 44, (x, z) => { if (!free(x, z)) return; g.set(C('#a89a90'), 0); g.ball(x, .1, z, .5 + S() * .9, 7, .7); });
     } else if (T === 1) {
       g.set(C('#38366a'), 14); g.poly([[-30, -.03, -30], [100, -.03, -30], [100, -.03, 100], [-30, -.03, 100]], 0, -9, 0); g.set(C('#2a2f7a'), 13); g.poly([[-340, -2, -340], [400, -2, -340], [400, -2, 400], [-340, -2, 400]], 0, -99, 0);
@@ -178,7 +178,7 @@ class Level {
       /* the citadel floats: rock underneath, shards all around */
       g.set(C('#4a4488'), 0); g.at(36, -1.3, 34, 0, 0, 0, () => g.lathe([[-46, .001], [-38, 4], [-24, 13], [-11, 27], [-3, 40], [0, 44], [.2, 43], [.2, .001]], 26, 1, (y, t) => 1 + .09 * Math.sin(t * 5) + .06 * Math.sin(t * 11 + y))); g.set(C('#5f58a8'), 2); g.at(36, -1.12, 34, 0, 0, 0, () => g.lathe([[0, 42.5], [.05, .001]], 26, 1, (y, t) => 1 + .09 * Math.sin(t * 5) + .06 * Math.sin(t * 11)));
       ring(44, 62, 190, (x, z, i) => { const s = 2 + S() * 8, y = -30 + S() * 75; g.at(x, y, z, S() * .4, S() * 3, S() * .4, () => { g.set(C(['#5a4f98', '#4a5a98', '#6a4a90'][i % 3]), 0); g.lathe([[-s * 1.8, .001], [-s * 1.1, s * .45], [-s * .3, s * .95], [0, s], [.1, s * .9], [.15, .001]], 9, .8, (Y, t) => 1 + .2 * Math.sin(t * 3 + i)); if (i % 2) { g.set(C('#7df0dc'), 8); for (let j = 0; j < 3; j++) g.spike([(S() - .5) * s, 0, (S() - .5) * s], [S() - .5, 1.4, S() - .5], [0, 0, 0], s * (.6 + S() * .8), s * .2, 1, 5); } }); });
-      g.at(36, 26, -70, 0, 0, 0, () => { g.set(C('#4a3f8a'), 0); for (const [x, h, w] of [[0, 46, 9], [-13, 30, 7], [13, 33, 7], [-24, 18, 6], [24, 20, 6]]) { g.at(x, -26, 0, 0, .4, 0, () => { g.cyl(w, w * .7, h, 7); g.at(0, h, 0, 0, 0, 0, () => g.cyl(w * .95, 0, h * .55, 7)); }); g.set(C('#4ff0d0'), 12); for (let j = 1; j < 4; j++) g.at(x, -26 + h * j / 4, 0, 0, .4, 0, () => g.cyl(w * (1.02 - j * .075), w * (1.01 - j * .075), .5, 7)); g.set(C('#4a3f8a'), 0); } });
+      g.at(36, 26, -70, 0, 0, 0, () => { g.set(C('#4a3f8a'), 0); for (const [x, h, w] of [[0, 46, 9], [-13, 30, 7], [13, 33, 7], [-24, 18, 6], [24, 20, 6]]) { g.at(x, -26, 0, 0, .4, 0, () => { g.cyl(w, w * .7, h, 7); g.at(0, h, 0, 0, 0, 0, () => g.cyl(w * .95, 0, h * .55, 7)); }); g.set(C('#ff2f4a'), 12); for (let j = 1; j < 4; j++) g.at(x, -26 + h * j / 4, 0, 0, .4, 0, () => g.cyl(w * (1.02 - j * .075), w * (1.01 - j * .075), .5, 7)); g.set(C('#4a3f8a'), 0); } });
     }
   }
   /* moving and interactive pieces */
