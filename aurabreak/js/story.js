@@ -59,7 +59,7 @@ const CUT = {
     this.hl = [0, 1, 2, 3].map(() => huskLook('husk', S.lv)); G.mode = 'cut'; G.parts = []; G.fx = { fade: 0, speed: 0, impact: 0 }; A.music(S.music); UI.cutShow(true); this.next();
   },
   next() {
-    this.i++; const s = this.S.shots[this.i]; if (!s) return this.end(); this.s = s; this.t = 0; this.n = 0; this.gun = s.gun || null; if (s.a) this.cast = s.a;
+    this.i++; const s = this.S.shots[this.i]; if (!s) return this.end(); this.s = s; this.t = 0; this.n = 0; this.gun = s.gun || null; if (s.a) { this.cast = s.a; for (const k in POSED) delete POSED[k]; } /* a new set-up is a hard cut: no easing from the last pose */
     this.len = s.d || Math.max(2.5, s.say.length * .058 + 1.5); if (s.music) A.music(s.music); if (s.fx && s.fx.impact) { shock(.09); A.play('blast'); } if (s.fx && s.fx.shake) G.shake = s.fx.shake * 1.5; if (s.aura) A.play('charge', 1); UI.cutLine(s.who ? WHO[s.who] : null, s.say);
   },
   tap() { if (this.n < this.s.say.length) { this.n = this.s.say.length; UI.cutType(this.n); this.t = Math.max(this.t, this.len - 2); } else this.next(); },

@@ -45,7 +45,8 @@ const mpos = (m, x = 0, y = 0, z = 0) => [m[0] * x + m[1] * y + m[2] * z + m[3],
 /* ---------- geometry builder ---------- */
 /* Materials: 0 paint, 1 planks, 2 paving, 3 roof tiles, 5 lit tower windows, 6 metal plates, 7 grass,
    8 crystal, 9 glowing glyph floor, 10 atlas decal, 11 skin and hair, 12 pure glow, 13 water, 14 wet road, 15 gun metal,
-   16 leaves and grass (sway), 17 cloth, 18 polymer, 19 oiled wood */
+   16 leaves and grass (sway), 17 cloth, 18 polymer, 19 oiled wood,
+   20 dead skin */
 class Geo {
   constructor() { this.f = []; this.c = [1, 1, 1]; this.mat = 0; this.m = IDENT; }
   set(c, mat) { this.c = c; if (mat !== undefined) this.mat = mat; return this; }
@@ -94,20 +95,22 @@ class Geo {
   }
   b2(x0, y0, z0, x1, y1, z1, b = 0) { return this.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, b); }
   /* surface of revolution. prof = [[y, r], ...] */
-  lathe(prof, seg = 12, sz = 1, fn) {
+  lathe(prof, seg = 12, sz = 1, fn, shade) {
     if (seg >= 10) seg = Math.round(seg * Geo.Q);
     const n = prof.length, P = [];
     for (let i = 0; i < n; i++) {
       const a = prof[Math.max(0, i - 1)], b = prof[Math.min(n - 1, i + 1)], dy = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dy, dr) || 1, row = [];
       for (let j = 0; j <= seg; j++) {
         const t = j / seg * TAU, c = Math.cos(t), s = Math.sin(t), k = fn ? fn(prof[i][0], t) : 1;
-        row.push([c * prof[i][1] * k, prof[i][0], s * prof[i][1] * k * sz, c * dy / l, -dr / l, s * dy / l / sz]);
+        row.push([c * prof[i][1] * k, prof[i][0], s * prof[i][1] * k * sz, c * dy / l, -dr / l, s * dy / l / sz]); if (shade) row[j].sh = shade(prof[i][0], t);
       }
       P.push(row);
     }
-    const V = p => this.v(p[0], p[1], p[2], p[3], p[4], p[5]);
+    if (fn) for (let i = 0; i < n; i++) for (let j = 0; j <= seg; j++) { const a = P[Math.max(0, i - 1)][j], b = P[Math.min(n - 1, i + 1)][j], d = P[i][(j + 1) % seg || (j + 1 === seg ? seg : 0)], e = P[i][j === 0 ? seg - 1 : j - 1], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - e[0], d[1] - e[1], d[2] - e[2]]; let q = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...q); if (l < 1e-9) continue; q = q.map(v => v / l); const o = P[i][j]; if (q[0] * o[3] + q[1] * o[4] + q[2] * o[5] < 0) q = q.map(v => -v); o.nn = q; }
+    if (fn) for (const row of P) for (const o of row) if (o.nn) { o[3] = o.nn[0]; o[4] = o.nn[1]; o[5] = o.nn[2]; }
+    const C0 = this.c, V = p => { if (shade) this.c = C0.map(v => v * p.sh); this.v(p[0], p[1], p[2], p[3], p[4], p[5]); };
     for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = P[i][j], b = P[i + 1][j], c = P[i + 1][j + 1], d = P[i][j + 1]; V(a); V(b); V(c); V(a); V(c); V(d); }
-    return this;
+    this.c = C0; return this;
   }
   ball(x, y, z, r, seg = 12, sy = 1, sz = 1) {
     const p = [], k = Math.max(4, seg >> 1); for (let i = 0; i <= k; i++) { const a = -PI / 2 + PI * i / k; p.push([Math.sin(a) * r * sy, Math.max(.0001, Math.cos(a) * r)]); }
@@ -206,8 +209,8 @@ void main(){
  vec3 b=vC;float glow=m==10?0.:vP.y,far=smoothstep(46.,12.,vD),ht=0.,rg=.8,sp=.25,wet=0.;
  vec3 an=abs(N);vec2 q=an.y>.6?vW.xz:an.x>an.z?vW.zy:vW.xy;
  if(vP.w>0.){float dn=vn(vL.xy*14.+vL.z*9.);if(dn<vP.w)discard;if(dn<vP.w+.12){b=vec3(1.6,.5,.35);glow=1.;}}
- bool gn=m==15||m==18||m==19;bool ch=m==11||m==17||gn;
- if(m==10){vec4 t=texture(uAtlas,vUV);if(t.a<.5)discard;b=t.rgb*vC;glow=vP.z;if(vP.z<0.)glow=.65;}
+ bool gn=m==15||m==18||m==19;bool ch=m==11||m==17||m==20||gn;
+ if(m==10){vec4 t=texture(uAtlas,vUV);if(t.a<.5)discard;b=t.rgb*vC;glow=vP.z*1.6*smoothstep(.42,.62,max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b)));if(vP.z<0.)glow=.65;}
  else if(!ch&&m!=12){float w=vn(q*.55)+.5*vn(q*1.7+9.);b*=.84+.3*smoothstep(.4,1.05,w);
   if(an.y<.5&&vW.y<4.)b*=1.-.38*smoothstep(1.1,.0,vW.y+.5*vn(q*2.6))-.16*smoothstep(.62,.8,vn(vec2(q.x*5.,q.y*.45)));}
  if(m==0){ht=vn(q*7.)*.25+vn(q*23.)*.12;float ck=smoothstep(.035,.0,abs(vn(q*1.3+4.)-.5))*step(.55,vn(q*.6));b*=1.-.4*ck*far;ht-=ck*.6;}
@@ -225,6 +228,8 @@ void main(){
   vec2 rp=q*1.7;vec2 ri=floor(rp);float rt=fract(uTime*.9+h21(ri)*5.);float rd=length(fract(rp)-.5-(vec2(h21(ri+3.),h21(ri+7.))-.5)*.5);float rn=smoothstep(.05,.0,abs(rd-rt*.45))*(1.-rt);
   ht=mix(ag*.5-cr,rn*1.6+vn(q*3.+uTime*.8)*.12,pd);rg=mix(.5,.05,pd);sp=1.2;wet=mix(.32,.95,pd);}
  else if(m==16){b*=.6+.75*vUV.y;rg=.8;}
+ /* blotched, veined skin */
+ if(m==20){vec3 p=vL*vec3(1.);float n=vn(p.xy*7.+p.z*5.),n2=vn(p.xy*19.+p.zx*11.);b*=.95+.3*n;b=mix(b,b*vec3(.74,.62,.8),smoothstep(.55,.85,n2)*.5);float ve=abs(vn(vec2(p.x*9.+p.z*8.,p.y*5.)+vn(p.xy*14.)*1.1)-.5);b=mix(b,vec3(.2,.05,.13),smoothstep(.035,.0,ve)*.4);sp=.5;}
  /* carve the surface pattern into the light */
  if(dot(N,N)<.5||N!=N){N=V;Ng=V;}
  if(uLQ<.5&&ht!=0.&&far>0.){vec3 dx=dFdx(vW),dy=dFdy(vW);float hx=dFdx(ht),hy=dFdy(ht);vec3 r1=cross(dy,N),r2=cross(N,dx);float dt=dot(dx,r1);vec3 g=sign(dt)*(hx*r1+hy*r2);vec3 n2=normalize(abs(dt)*N-.028*far*g);if(dot(n2,n2)>.5)N=n2;}
@@ -242,9 +247,9 @@ void main(){
  float NV=max(dot(N,V),0.),nl=dot(N,uSun);vec3 c,H=normalize(V+uSun),Rf=reflect(-V,N);
  if(ch){
   if(m==17){float fo=vn(vec2(vL.x*7.+vL.y*5.,vL.y*15.-vL.z*6.))-.5+.4*(vn(vL.xy*31.+vL.z*17.)-.5);nl+=fo*.42;}
-  else if(m==11)nl+=(vn(vL.xy*6.+vL.z*4.)-.5)*.12;
+  else if(m==11||m==20)nl+=(vn(vL.xy*6.+vL.z*4.)-.5)*.12;
   float lt=smoothstep(.0,.1,nl-.06)*sh,hi=smoothstep(.55,.75,nl)*sh,tm=smoothstep(-.12,.06,nl)*(1.-smoothstep(.06,.26,nl));
-  vec3 amb=uAmb*1.36*(.72+.34*N.y);vec3 L=mix(amb,uSunC,lt*.86+.16*hi);c=b*L+b*vec3(.55,.08,.05)*tm*(gn?0.:.5)*uSunC;
+  vec3 amb=uAmb*1.36*(.72+.34*N.y);if(!gn)lt*=.52+.52*smoothstep(.02,.8,nl);amb*=gn?1.:.8+.3*dot(N,normalize(V+vec3(0.,.6,0.)));vec3 L=mix(amb,uSunC,lt*.9+.14*hi);c=b*L+b*vec3(.55,.08,.05)*tm*(gn?0.:.5)*uSunC;
   float w0=0.;for(int i=0;i<8;i++){if(uPL[i].w<=0.||uLQ>.5&&i>2)break;vec3 d=uPL[i].xyz-vW;float r=length(d),a=clamp(1.-r/uPL[i].w,0.,1.);d/=max(r,.01);a*=a;c+=b*uPC[i]*a*(.3+1.1*smoothstep(-.05,.35,dot(N,d)));w0+=a*pow(max(dot(N,normalize(d+V)),0.),30.);c+=uPC[i]*a*pow(max(dot(N,normalize(d+V)),0.),m==15?60.:24.)*(m==15?1.1:gn?.4:.22);}
   if(gn&&m!=15){float fr=.05+.6*pow(1.-NV,4.);c+=skyc(Rf)*fr*(m==19?.5:.32);c+=uSunC*pow(max(dot(N,H),0.),m==19?30.:14.)*sh*(m==19?.35:.14);}
   else if(m==15){float br=vn(vec2(vL.z*160.,vL.y*22.+vL.x*30.));float fr=.18+.82*pow(1.-NV,4.);c*=.93+.11*br;c+=skyc(Rf)*(b*.75+.12)*fr*(.55+.5*br)*(sp>2.?2.2:1.15);c+=uSunC*pow(max(dot(N,H),0.),70.)*sh*1.5;}
