@@ -36,7 +36,7 @@ Nothing expires, resets daily or costs money.
 - **Story:** three chapters, each five rounds and a boss. Every scene can be skipped with one tap, or all of them turned off in Settings.
 - **Endless:** the same three arenas with no final round. A boss arrives every eighth round.
 - **Map:** the round radar turns with you and shows Husks, doors, power-ups and your next goal. It fades out whenever an enemy is behind it.
-- **Graphics:** *Auto* starts with everything on (reflections, contact shadows, light shafts, soft shadows) and gives up detail only if the frame rate drops. *Max* and *Smooth* fix it either way. After a round, Settings shows the detail level and frame rate you are getting.
+- **Graphics:** *Auto* starts with everything on (reflections, contact shadows, light shafts, soft shadows) and gives up detail only if the frame rate drops. *Max* and *Smooth* fix it either way. *Ultra* adds light in the air, softer shadows, rain puddles and native resolution, trading only sharpness to hold 60. After a round, Settings shows the detail level and frame rate you are getting.
 - Progress and the current run save on the phone at the start of each round.
 
 ## Code

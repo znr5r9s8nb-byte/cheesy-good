@@ -10,12 +10,12 @@ const A = {
     if (this.cx) { if (this.cx.state !== 'running') { const p = this.cx.resume(); p && p.catch && p.catch(() => { }); } return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try {
-      const c = this.cx = new AC({ latencyHint: 'interactive' }); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.comp.connect(c.destination);
+      const c = this.cx = new AC({ latencyHint: 'interactive' }); this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -14; this.comp.ratio.value = 5; this.lim = c.createWaveShaper(); { const k = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, m = Math.abs(x); k[i] = Math.sign(x) * (m < .7 ? m : .7 + .27 * Math.tanh((m - .7) / .27)); } this.lim.curve = k; } const pre = c.createGain(); pre.gain.value = .5; this.comp.connect(pre); pre.connect(this.lim); this.lim.connect(c.destination);
       this.sg = c.createGain(); this.mg = c.createGain(); /* effects run through a soft clipper: it adds the upper harmonics a phone speaker can actually play */
-      const sc = c.createWaveShaper(), sq = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; sq[i] = Math.tanh(x * 2.4) / Math.tanh(2.4); } sc.curve = sq; this.sg.connect(sc); sc.connect(this.comp); this.mg.connect(this.comp);
+      const sc = c.createWaveShaper(), sq = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; sq[i] = Math.tanh(x * 2.4) / Math.tanh(2.4); } sc.curve = sq; this.sg.connect(sc); sc.connect(this.comp); this.dk = c.createGain(); this.mg.connect(this.dk); this.dk.connect(this.comp);
       const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
       const sh = this.shape = c.createWaveShaper(), q = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; q[i] = Math.tanh(x * 7); } sh.curve = q; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100; sh.connect(lp); this.gt = c.createGain(); this.gt.gain.value = .5; lp.connect(this.gt); this.gt.connect(this.mg);
-      this.setVol(); this.on = true; c.resume && c.resume();
+      this.setVol(); this.on = true; this.live = 0; this.rm = -1; this.smp = {}; if (this.raw) for (const k in this.raw) for (const y of this.raw[k]) this.put(k, y); this.bake(); c.resume && c.resume();
     } catch (e) { this.cx = null; }
   },
   /* iPhones treat Web Audio like a ringtone: the silent switch mutes it. Asking for a "playback" session, and keeping a
@@ -29,11 +29,11 @@ const A = {
   /* runs on every completed touch, click or key: the only moments iOS lets a page start sound */
   wake() { this.init(); if (this.cx && this.cx.state === 'running') { const t = this.cx.currentTime, n = performance.now(); if (this.wt && n - this.wn > 1500) { if (t - this.wt < .05 && this.wc === this.cx) { this.stuck = true; this.init(); } this.wt = 0; } if (!this.wt) { this.wt = Math.max(t, 1e-6); this.wn = n; this.wc = this.cx; } } },
   sleep() { this.wt = 0; if (this.hush) this.hush.pause(); if (this.cx) { const p = this.cx.suspend(); p && p.catch && p.catch(() => { }); } },
-  setVol() { if (!this.cx) return; this.sg.gain.value = this.vol.sfx * 2.3; this.mg.gain.value = this.vol.music * .42; },
+  setVol() { if (!this.cx) return; this.sg.gain.value = this.vol.sfx * 2.3; this.mg.gain.value = this.vol.music * .26; if (this.xg) { this.xg.gain.value = this.vol.sfx * .5; this.xs.gain.value = this.vol.sfx * .28; } },
   osc(type, f0, f1, dur, g, when = 0, dest) { const c = this.cx, t = c.currentTime + when, o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(v); v.connect(dest || this.sg); o.start(t); o.stop(t + dur + .02); },
   nz(type, f0, f1, dur, g, when = 0, q = 1, dest) { const c = this.cx, t = c.currentTime + when, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(f); f.connect(v); v.connect(dest || this.sg); s.start(t, Math.random() * .8); s.stop(t + dur + .02); },
   play(n, a = 1) {
-    if (!this.on || !this.cx || this.cx.state !== 'running') return; const now = this.cx.currentTime; if (this.last[n] && now - this.last[n] < .028) return; this.last[n] = now;
+    if (!this.on || !this.cx || this.cx.state !== 'running') return; const H = this.map[n]; if (H && this.smp[H[0]]) { if (n === 'drum') this.hit('pump', { when: .26 }); return this.hit(H[0], H[1]); } const now = this.cx.currentTime; if (this.last[n] && now - this.last[n] < .028) return; this.last[n] = now;
     const k = this.lift[n] || 1, O = (t, f, h, d, g, ...q) => this.osc(t, f, h, d, g * k, ...q), N = (t, f, h, d, g, ...q) => this.nz(t, f, h, d, g * k, ...q);
     switch (n) {
       case 'pop': O('sine', 170, 45, .13, .42); O('square', 620, 110, .1, .17); N('highpass', 2400, 900, .07, .24); break;
@@ -45,7 +45,7 @@ const A = {
       case 'coil': for (let i = 0; i < 4; i++) O('sawtooth', 1500 + Math.random() * 1400, 200, .1, .1, i * .035); N('highpass', 4200, 1800, .2, .18); break;
       case 'hit': O('triangle', 950, 420, .05, .2); break;
       case 'crit': N('highpass', 5200, 2400, .11, .3); O('sine', 120, 45, .12, .36); O('square', 1250, 1900, .05, .08); O('triangle', 1900, 2500, .1, .16, .03); break;
-      case 'kill': N('bandpass', 6200, 1100, .16, .42, 0, 1.6); O('sine', 135, 38, .2, .46); { const f = 330 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27][Math.min(11, a - 1)] / 12); O('triangle', f, f, .16, .15, .03); O('square', f * 2, f * 2, .07, .035, .03); } break;
+      case 'kill': O('sine', 135, 38, .16, .2); { const f = 330 * Math.pow(2, [0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24, 27][Math.min(11, a - 1)] / 12); O('triangle', f, f, .14, .05, .03); } break;
       case 'boom': O('sine', 130, 30, .55, .75); N('lowpass', 2600, 90, .6, .7); break;
       case 'empty': O('square', 260, 200, .04, .1); break;
       case 'rel1': N('bandpass', 1700, 900, .05, .32, 0, 3); O('square', 320, 180, .04, .07); break;
@@ -83,6 +83,8 @@ const A = {
     }
   },
   /* ---- music: a small step sequencer. Notes are semitones from E2; '.' rests ---- */
+  /* events that use the heavy, pre-built sounds in sound.js */
+  map: { pop: ['pop', { duck: .55, top: 1 }], buzz: ['buzz', { duck: .5, top: 1 }], drum: ['drum', { duck: .3, dt: .3, top: 1 }], comet: ['comet', { duck: .45, top: 1 }], long: ['long', { duck: .2, dt: .5, top: 1 }], star: ['star', { duck: .5, top: 1 }], coil: ['coil', { duck: .5, top: 1 }], boom: ['boom', { duck: .25, dt: .4, top: 1 }], roar: ['roar', { duck: .2, dt: 1.2, top: 1 }], crack: ['smash'], hurt: ['claw', { duck: .4, dt: .25, top: 1 }] },
   songs: {
     title: { bpm: 96, riff: [0, , , , , , 0, , 1, , , , , , -2, ,], ch: [[0, 7, 12, 15], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 11]], bass: 'x...x...x...x.x.', kick: 'x.......x.......', sn: '................', hat: '..x...x...x...x.', pad: 1, lead: [24, , , 27, , , 31, , 29, , , 27, , 24, , , 20, , , 24, , , 27, , 26, , , , , , , , 22, , , 26, , , 29, , 27, , , 26, , 22, , , 23, , , 26, , 30, , , 31, , , , , , , ,] },
     battle0: { bpm: 164, riff: [0, 0, , 0, 0, , 3, , 0, 0, , 0, 1, , -2, ,], ch: [[0, 7, 12], [-4, 3, 8], [-2, 5, 10], [0, 7, 12]], bass: 'x.xxx.xxx.xxx.xx', kick: 'x.xxx.x.x.xxx.x.', sn: '....x.......x..x', hat: 'x.x.x.x.x.x.x.x.', gtr: 1, lead: [24, , 27, , 31, , 29, 27, 29, , , , 24, , , , 32, , 31, , 27, , 24, , 27, , , , , , , , 26, , 29, , 34, , 31, 29, 31, , , , 26, , , , 27, , 29, , 31, , 34, , 36, , , , 31, , , ,] },
@@ -98,14 +100,14 @@ const A = {
   tick(calm) {
     if (!this.on || !this.cur || !this.cx || this.cx.state !== 'running' || this.vol.music <= 0) return; const c = this.cx, S = this.songs[this.cur], dt = 60 / S.bpm / 4; if (this.next < c.currentTime) this.next = c.currentTime + .05;
     while (this.next < c.currentTime + .22) {
-      const w = this.next - c.currentTime, i = this.step % 16, bar = (this.step >> 4) % 4, ch = S.ch[bar], full = !calm && (this.step >> 6) % 2 === 1 || S.pad, M = this.mg;
+      const bed = /^battle/.test(this.cur), w = this.next - c.currentTime, i = this.step % 16, bar = (this.step >> 4) % 4, ch = S.ch[bar], full = !calm && (this.step >> 6) % 2 === 1 || S.pad, M = this.mg;
       if (S.bass[i] === 'x') { const f = this.f(ch[0] - 0); this.osc('sawtooth', f, f, dt * 1.7, .2, w, this.gt); this.osc('triangle', f, f, dt * 1.8, .26, w, M); }
-      if (S.kick[i] === 'x') this.osc('sine', 145, 42, .15, .5, w, M); if (S.sn[i] === 'x') { this.nz('highpass', 1500, 1200, .13, .24, w, 1, M); this.osc('triangle', 230, 150, .09, .18, w, M); } if (S.hat[i] === 'x') this.nz('highpass', 7500, 7500, .035, .08, w, 1, M);
-      if (S.riff && !calm) { const r = S.riff[i]; if (r !== undefined) for (const n of [0, 7]) for (const d of [.996, 1.005]) { const f = this.f((ch[0] % 12) * (n ? 1 : 1) + r + n); this.osc('sawtooth', f, f, dt * (S.riff[i + 1] === undefined ? 1.9 : .85), .11, w, this.shape); } }
+      if (S.kick[i] === 'x') this.osc('sine', 145, 42, .15, .5, w, M); if (S.sn[i] === 'x') { this.nz('highpass', 1500, 1200, .13, bed ? .12 : .24, w, 1, M); this.osc('triangle', 230, 150, .09, .18, w, M); } if (S.hat[i] === 'x') this.nz('highpass', 7500, 7500, .035, bed ? .035 : .08, w, 1, M);
+      if (S.riff && !calm) { const r = S.riff[i]; if (r !== undefined) for (const n of [0, 7]) for (const d of [.996, 1.005]) { const f = this.f((ch[0] % 12) * (n ? 1 : 1) + r + n); this.osc('sawtooth', f, f, dt * (S.riff[i + 1] === undefined ? 1.9 : .85), bed ? .05 : .1, w, this.shape); } }
       else if (S.gtr && i % 4 === 0 && !calm) for (const n of [0, 7, 12]) { const f = this.f(ch[0] + n); this.osc('sawtooth', f, f, dt * 3.6, .075, w, this.shape); this.osc('sawtooth', f * 1.006, f * 1.006, dt * 3.6, .06, w, this.shape); }
       if (S.arp && i % 2 === 0) { const n = ch[(i / 2) % ch.length] + 24 + (i % 8 === 6 ? 12 : 0), f = this.f(n); this.osc('square', f, f, dt * 1.5, .032, w, M); }
       if (S.pad && i === 0) for (const n of ch) for (const d of [.997, 1.004]) { const f = this.f(n + 12) * d; this.osc('sawtooth', f, f, dt * 17, .022, w, M); }
-      const L = S.lead[this.step % 64]; if (L !== undefined && full && S.lead.length) { const f = this.f(L + 0); this.osc('square', f, f, dt * 3.2, .062, w, M); this.osc('sawtooth', f * 1.005, f * 1.005, dt * 3, .045, w, M); this.osc('square', f, f, dt * 2, .02, w + dt * 1.5, M); }
+      const L = S.lead[this.step % 64]; if (L !== undefined && full && S.lead.length && !bed) { const f = this.f(L + 0); this.osc('square', f, f, dt * 3.2, .062, w, M); this.osc('sawtooth', f * 1.005, f * 1.005, dt * 3, .045, w, M); this.osc('square', f, f, dt * 2, .02, w + dt * 1.5, M); }
       this.step++; this.next += dt;
     }
   }

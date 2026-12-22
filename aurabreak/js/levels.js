@@ -5,8 +5,8 @@ const K = { VOID: 0, FLOOR: 1, WALL: 2, OUT: 3, WIN: 4, DOOR: 5, LOW: 6, TALL: 7
 const nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
 
 const THEME = [
-  { style: 0, sun: nrm([-.52, .5, -.62]), skySun: nrm([-.46, .2, -.86]), sunC: [1.1, .84, .66], amb: [.46, .34, .58], rim: [1, .34, .26], top: C('#140c30'), mid: C('#7a1c3e'), hor: C('#ff6a34'), cl: C('#b83a3e'), cs: C('#2e0f2c'), fog: C('#8e3340'), fogP: [26, .0065, .62], ink: C('#0c0410'), ray: .42 },
-  { style: 1, sun: nrm([.5, .62, -.55]), skySun: nrm([.42, .34, -.84]), sunC: [.78, .84, 1.12], amb: [.42, .36, .66], rim: [1, .2, .5], top: C('#07071f'), mid: C('#25104e'), hor: C('#c21a56'), cl: C('#43337e'), cs: C('#160e38'), fog: C('#471c66'), fogP: [18, .011, .76], ink: C('#04020c'), ray: .22, mirror: 1 },
+  { style: 0, sun: nrm([-.52, .5, -.62]), skySun: nrm([-.46, .2, -.86]), sunC: [1.1, .84, .66], amb: [.46, .34, .58], rim: [1, .34, .26], top: C('#140c30'), mid: C('#7a1c3e'), hor: C('#ff6a34'), cl: C('#b83a3e'), cs: C('#2e0f2c'), fog: C('#8e3340'), fogP: [26, .0065, .62], ink: C('#0c0410'), ray: .42, puddle: .85, air: 1 },
+  { style: 1, sun: nrm([.5, .62, -.55]), skySun: nrm([.42, .34, -.84]), sunC: [.78, .84, 1.12], amb: [.42, .36, .66], rim: [1, .2, .5], top: C('#07071f'), mid: C('#25104e'), hor: C('#c21a56'), cl: C('#43337e'), cs: C('#160e38'), fog: C('#471c66'), fogP: [18, .011, .76], ink: C('#04020c'), ray: .22, mirror: 1, air: 1.3 },
   { style: 2, sun: nrm([.45, .6, -.5]), skySun: nrm([.45, .6, -.5]), sunC: [.98, .92, 1.02], amb: [.38, .4, .64], rim: [1, .3, .4], top: C('#04040f'), mid: C('#0e2f42'), hor: C('#3f9c8a'), cl: C('#6a4a8e'), cs: C('#20143e'), fog: C('#1f5058'), fogP: [26, .008, .66], ink: C('#040210'), ray: .4, mirror: .8 }
 ];
 

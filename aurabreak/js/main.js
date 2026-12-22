@@ -9,10 +9,10 @@ function layout() {
   const W = innerWidth, H = innerHeight, coarse = matchMedia('(pointer:coarse)').matches, rot = H > W && (coarse || W < 620), s = el('stage'); VIEW.rot = rot; VIEW.w = rot ? H : W; VIEW.h = rot ? W : H; VIEW.W = W;
   s.style.width = VIEW.w + 'px'; s.style.height = VIEW.h + 'px'; s.style.transform = rot ? `translateX(${W}px) rotate(90deg)` : 'none'; s.classList.toggle('rot', rot); s.classList.toggle('short', VIEW.h < 350); s.style.setProperty('--h', VIEW.h + 'px');
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(p); const q = getComputedStyle(p), v = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(q['padding' + k]) || 0); p.remove();
-  s.classList.toggle('manual', SET.fm !== 0); if (VIEW.gfx !== SET.gfx) { VIEW.gfx = SET.gfx; R.tier = SET.gfx === 2 ? 0 : 2; VIEW.q = [.8, 1, .75][SET.gfx]; VIEW.cap = 1; }
+  s.classList.toggle('manual', SET.fm !== 0); if (VIEW.gfx !== SET.gfx) { VIEW.gfx = SET.gfx; R.tier = [2, 2, 0, 3][SET.gfx]; VIEW.q = [.8, 1, .75, 1][SET.gfx]; VIEW.cap = 1; }
   const [t, r, b, l] = v, m = rot ? { l: t, r: b, t: r, b: l } : { l, r, t, b }; for (const k in m) s.style.setProperty('--s' + k, Math.max(0, k === 'b' ? m[k] * .5 : m[k]) + 'px'); VIEW.in = m; size(); INPUT.home();
 }
-function size() { G.still = 0; const d = Math.min(devicePixelRatio || 1, 2.5), k = Math.min(1, 1250 / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
+function size() { G.still = 0; const u = SET.gfx === 3, d = Math.min(devicePixelRatio || 1, u ? 3 : 2.5), k = Math.min(1, (u ? 1330 : 1250) / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
 
 const INPUT = {
   p: new Map(), keys: {}, st: null,
@@ -71,7 +71,7 @@ let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (R.lost) return; const raw = Math.min(100, now - last); last = now; tick(Math.min(.05, raw / 1000)); 
   /* Auto graphics: if frames run late, give up a little sharpness, then reflections, then contact shadows; win sharpness back when there is room */
-  if (G.mode === 'play' && raw < 100) { VIEW.avg = VIEW.avg * .96 + raw * .04; VIEW.seen = 1; if (++VIEW.n > 50 && SET.gfx === 0) { if (VIEW.avg > 18.6 && (VIEW.q > .5 || R.tier)) { VIEW.cap = Math.max(.5, VIEW.q - .04); if (VIEW.q > (R.tier === 2 ? .72 : R.tier ? .62 : .5)) VIEW.q = Math.max(.5, VIEW.q * .9); else if (R.tier) R.tier--; VIEW.n = -20; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 300) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
+  if (G.mode === 'play' && raw < 100) { VIEW.avg = VIEW.avg * .96 + raw * .04; VIEW.seen = 1; if (++VIEW.n > 50 && SET.gfx === 3) { /* Ultra keeps every effect and only trades sharpness to hold 60 */ if (VIEW.avg > 19 && VIEW.q > .66) { VIEW.q = Math.max(.65, VIEW.q * .92); VIEW.cap = Math.max(.65, VIEW.q); VIEW.n = -30; VIEW.avg = 16.7; size(); } } else if (VIEW.n > 50 && SET.gfx === 0) { if (VIEW.avg > 18.6 && (VIEW.q > .5 || R.tier)) { VIEW.cap = Math.max(.5, VIEW.q - .04); if (VIEW.q > (R.tier === 2 ? .72 : R.tier ? .62 : .5)) VIEW.q = Math.max(.5, VIEW.q * .9); else if (R.tier) R.tier--; VIEW.n = -20; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 300) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
 }
 function tick(dt) {
   INPUT.pad(dt); A.tick(G.state === 'inter' && G.mode === 'play' && !G.boss);
