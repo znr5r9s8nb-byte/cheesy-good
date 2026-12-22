@@ -41,13 +41,13 @@ function mantle(x, z, T) { const L = G.lv, y = L.ground(x, z, T + .5, .9); if (y
 /* ---------- the view from behind: over the right shoulder, pulled in by walls ---------- */
 function camBehind(dt) {
   const c = G.cam, B = R.basis({ yaw: P.yaw, pitch: P.pitch, roll: 0 }), fire = P.fT > 0 || P.aim > .3, back = P.ride ? 6 : fire ? 3 : 4.1, side = (SET.lefty ? -1 : 1) * (fire ? .75 : .5), hy = P.cy + (P.ride ? 1.9 : 1.72) - P.down; P.fT = P.firing ? .7 : Math.max(0, (P.fT || 0) - dt);
-  const o = [P.x, hy, P.z], d = [0, 1, 2].map(i => B.r[i] * side - B.f[i] * back + (i === 1 ? .18 : 0)), l = Math.hypot(...d), n = d.map(v => v / l), w = G.lv.ray(o, n, l + .4); let t = w ? Math.max(.5, w.t - .35) : l; { const was = isFinite(G.cT) ? G.cT : t; G.cT = damp(was, t, t < was ? 26 : 6, dt); } t = Math.min(G.cT, w ? Math.max(.4, w.t - .15) : 99);
-  const s = [c.x - P.x, 0, c.z - P.z]; c.x = o[0] + n[0] * t + s[0]; c.y = Math.max(.25, o[1] + n[1] * t); c.z = o[2] + n[2] * t + s[2]; G.boom = back * t / l; c.fov = damp(c.fov, c.fov, 1, dt); if (P.ride) c.fov = 1.12;
+  const o = [P.x, hy, P.z], d = [0, 1, 2].map(i => B.r[i] * side - B.f[i] * back + (i === 1 ? .18 : 0)), l = Math.hypot(...d), n = d.map(v => v / l); G.lv.thin = 1; /* lamp posts and stalls don't shove the camera about */ const w = G.lv.ray(o, n, l + .4); G.lv.thin = 0; let t = w ? Math.max(.5, w.t - .35) : l; { const was = isFinite(G.cT) ? G.cT : t; G.cT = damp(was, t, t < was ? 26 : 6, dt); } t = Math.min(G.cT, w ? Math.max(.4, w.t - .15) : 99);
+  const s = [c.x - P.x, 0, c.z - P.z]; c.x = o[0] + n[0] * t + s[0]; c.y = Math.max(.25, o[1] + n[1] * t); c.z = o[2] + n[2] * t + s[2]; G.boom = back * t / l; G.close = t; c.fov = damp(c.fov, c.fov, 1, dt); if (P.ride) c.fov = 1.12;
 }
 const HERO = {};
 function heroLook() { const h = OPEN.hats[SAVE.d.hat || 0]; if (HERO.h !== h) { HERO.h = h; HERO.L = { ...LOOK.kai, ...(h && h.look || {}) }; } return HERO.L; }
 function drawHero() {
-  const dt = G.dt, w = P.guns[P.gi], v = Math.hypot(P.vx, P.vz), t = G.time, act = P.fT > 0 || P.aim > .3, mvY = Math.atan2(P.vx, -P.vz), back = act && v > 1 && Math.abs(angDiff(P.yaw, mvY)) > 1.9; if (P.dead && P.down > .97) { /* flat out */ }
+  const dt = G.dt, w = P.guns[P.gi], v = Math.hypot(P.vx, P.vz), t = G.time, act = P.fT > 0 || P.aim > .3, mvY = Math.atan2(P.vx, -P.vz), back = act && v > 1 && Math.abs(angDiff(P.yaw, mvY)) > 1.9; const hide = G.close < 1.35;
   const want = P.ride ? P.ride.yaw : P.zip ? mvY : act || v < .8 ? P.yaw : mvY; P.by = (P.by ?? P.yaw) + angDiff(P.by ?? P.yaw, want) * Math.min(1, dt * (act ? 18 : 11)); const S = 1.0 + .26 * v; P.ph = (P.ph || 0) + (P.air ? 0 : dt * TAU * v / S * (back ? -1 : 1)); let p; const sn = Math.sin(P.ph);
   if (P.ride) { p = POSE.kneel(t); p.y = -.3; p.aL = [1.1, .2, .6]; p.aR = [1.1, .2, .6]; p.lean = .3; p.lR = [1.3, .1, 1.7]; }
   else if (P.zip) { p = pose(); p.aL = [3.0, .12, .1]; p.aR = [3.0, .12, .1]; p.lL = [.5 + Math.sin(t * 5) * .15, .1, .7]; p.lR = [.2 - Math.sin(t * 5) * .15, .1, .5]; p.lean = -.1; }
@@ -57,10 +57,10 @@ function drawHero() {
   else p = POSE.idle(t);
   if (act && !P.ride && !P.zip && !P.climb && !P.mant && !(P.flip > 0)) { p.aR = [1.42 + P.pitch * .95 + p.lean * .2, -.08, .16 + P.kick * .12]; p.aL = [1.5 + P.pitch * .9, -.42, .3]; p.tw = .22; p.hd = [-P.pitch * .5, -.2, 0]; p.lean *= .6; }
   if (P.dead) { p = lerpPose(p, POSE.kneel(t), Math.min(1, P.down * 1.4)); p.lean += P.down * .6; p.hd = [-.6, 0, 0]; }
-  p = settle(P, p, dt, P.air || P.flip > 0 ? 20 : 15); const L = heroLook(), y = P.cy + (P.ride ? .42 : 0); const o = { x: P.x, y, z: P.z, yaw: P.by, s: 1, flash: P.inv > .1 && P.hurtT < .3 ? .4 : 0, face: P.hurtT < .4 || P.flip > 0 ? 'kaiT' : act ? 'kaiS' : 'kai', mv: Math.min(1, v / 7), flip: P.flip > 0 ? (1 - P.flip / .5) * TAU : 0 }, J = drawHuman(o, p, L);
+  p = settle(P, p, dt, P.air || P.flip > 0 ? 20 : 15); const L = heroLook(), y = P.cy + (P.ride ? .42 : 0); const o = { x: P.x, y, z: P.z, yaw: P.by, s: 1, flash: P.inv > .1 && P.hurtT < .3 ? .4 : 0, face: P.hurtT < .4 || P.flip > 0 ? 'kaiT' : act ? 'kaiS' : 'kai', mv: Math.min(1, v / 7), flip: P.flip > 0 ? (1 - P.flip / .5) * TAU : 0 }, J = hide ? { hR: X(IDENT, P.x + Math.cos(P.yaw) * .25, P.cy + 1.25, P.z + Math.sin(P.yaw) * .25, 0, P.yaw, 0) } : drawHuman(o, p, L);
   if (P.ride) R.draw('trolley', X(IDENT, P.x, P.cy, P.z, 0, P.ride.yaw, 0), [1, 1, 1], -1);
   if (P.zip) R.draw('cyl', X(IDENT, P.x, P.cy + 2.02, P.z, 0, P.by, PI / 2, .03, .5, .03), C('#2a2624'), 15);
   /* the gun follows your aim, or hangs from your hand */
-  const q = mpos(J.hR, 0, -.07, 0), g = GUN[w.id], ax = act && !P.zip, m = ax ? X(IDENT, q[0], q[1] + .03, q[2], P.pitch + P.kick * .12, P.yaw, 0, 1.15) : X(J.hR, 0, -.06, -.02, -1.25, 0, 0, 1.15); if (!P.zip && !P.climb && !P.mant && !P.dead) R.draw('g_' + w.id, m, SAVE.d.fin ? [1, 1, 1] : w.up ? [1, .86, .55] : [1, 1, 1], -1, 0, w.up ? .15 : 0, SAVE.d.fin);
+  const q = mpos(J.hR, 0, -.07, 0), g = GUN[w.id], ax = act && !P.zip, m = ax ? X(IDENT, q[0], q[1] + .03, q[2], P.pitch + P.kick * .12, P.yaw, 0, 1.15) : X(J.hR, 0, -.06, -.02, -1.25, 0, 0, 1.15); if (!hide && !P.zip && !P.climb && !P.mant && !P.dead) R.draw('g_' + w.id, m, SAVE.d.fin ? [1, 1, 1] : w.up ? [1, .86, .55] : [1, 1, 1], -1, 0, w.up ? .15 : 0, SAVE.d.fin);
   P.muz = mpos(X(IDENT, q[0], q[1] + .03, q[2], P.pitch, P.yaw, 0, 1.15), 0, .072, { pop: -.19, buzz: -.44, drum: -.6, comet: -.61, long: -.86, star: -.45, coil: -.53 }[w.id]); if (P.flash > 0 && ax) { R.P('glow', ...P.muz, .34 * rnd(.8, 1.2), rnd(TAU), rnd(2, 3.4), 0, 4, w.up ? [1, .4, .85] : [1, .72, .2]); }
 }
