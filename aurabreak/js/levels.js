@@ -78,7 +78,7 @@ class Level {
   /* dir the prop faces: 0 north(-z) 1 east 2 south 3 west */
   put(type, x, z, dir) { const i = this.I(x, z), w = this.world(x, z); this.k[i] = K.LOW; this.hgt[i] = type === 'gacha' ? 2.4 : type === 'gen' ? 1.9 : 1.6; this.props.push({ type, x: w[0], z: w[1], yaw: dir * PI / 2, t: 0 }); }
   gun(w, x, z, dir) { const p = this.world(x, z), d = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]; this.guns.push({ w, x: p[0] + d[0] * 1.03, z: p[1] + d[1] * 1.03, d, dir }); }
-  deco(s, x, z, dir, y) { const p = this.world(x, z), d = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]; const o = this.i === 3 ? 1.36 : 1.09; this.decos.push({ s, x: p[0] + d[0] * o, z: p[1] + d[1] * o, dir, y }); }
+  deco(s, x, z, dir, y) { const p = this.world(x, z), d = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]; const o = this.i >= 3 ? 1.36 : 1.09; this.decos.push({ s, x: p[0] + d[0] * o, z: p[1] + d[1] * o, dir, y }); }
   /* ---- navigation ---- */
   passE(k, i) { return k === K.FLOOR || k === K.OUT || k === K.WIN || (k === K.DOOR && this.doors[this.did[i]].opening); }
   flow(px, pz) {
@@ -118,15 +118,15 @@ class Level {
       { wall: '#d8bfa0', wall2: '#c4a684', wmat: 0, base: '#5c4650', post: '#3c1a1e', roof: '#2c3a4e', roof2: '#1c2638', out: '#6a6a3e' },
       { wall: '#4a4478', wall2: '#3e4a86', wmat: 6, base: '#2c2858', post: '#2c2858', roof: '#38306e', roof2: '#ff4aa8', out: '#3a3868' },
       { wall: '#4a4680', wall2: '#3c3a70', wmat: 2, base: '#1c1a40', post: '#565090', roof: '#4a4684', roof2: '#ff2f4a', out: '#363262' },
-      { wall: '#b7a688', wall2: '#b7a688', wmat: 2, base: '#6a6252', post: '#2a2420', roof: '#4a4c54', roof2: '#2a2420', out: '#3a3a34' }][T];
-    if (T === 3) TOWN.layout(); const col = h => C(h);
+      { wall: '#b7a688', wall2: '#b7a688', wmat: 2, base: '#6a6252', post: '#2a2420', roof: '#4a4c54', roof2: '#2a2420', out: '#3a3a34' }][Math.min(T, 3)];
+    if (T >= 3) TOWN.layout(this); const col = h => C(h);
     for (let z = -OFF; z < this.H - OFF; z++) for (let x = -OFF; x < this.W - OFF; x++) {
       const i = this.I(x, z), k = this.k[i], X0 = x * CS, Z0 = z * CS, mx = X0 + 1, mz = Z0 + 1; if (!k) continue;
       const f = this.fm.subarray(i * 4, i * 4 + 4), n = [at(x, z - 1), at(x + 1, z), at(x, z + 1), at(x - 1, z)], W = q => q === K.WALL || q === K.WIN;
-      if (k === K.OUT) { this.litter(g, T, mx, mz, T === 0 ? 7 : 2, S); g.set(col(PAL.out), T === 0 ? 7 : T === 1 ? 14 : T === 3 ? 7 : 2); g.poly([[X0, 0, Z0], [X0 + CS, 0, Z0], [X0 + CS, 0, Z0 + CS], [X0, 0, Z0 + CS]], mx, -1, mz); if (T === 2) for (let s = 0; s < 4; s++) if (!n[s]) { const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]; g.set(col('#3a3478'), 2); g.box(mx + d[0] * .95, -.6, mz + d[1] * .95, d[0] ? .1 : CS, 1.2, d[1] ? .1 : CS); } continue; }
+      if (k === K.OUT) { this.litter(g, T, mx, mz, T === 0 ? 7 : 2, S); g.set(col(PAL.out), T === 0 ? 7 : T === 1 ? 14 : T >= 3 ? 7 : 2); g.poly([[X0, 0, Z0], [X0 + CS, 0, Z0], [X0 + CS, 0, Z0 + CS], [X0, 0, Z0 + CS]], mx, -1, mz); if (T === 2) for (let s = 0; s < 4; s++) if (!n[s]) { const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]; g.set(col('#3a3478'), 2); g.box(mx + d[0] * .95, -.6, mz + d[1] * .95, d[0] ? .1 : CS, 1.2, d[1] ? .1 : CS); } continue; }
       if (k === K.POND) { g.set(C('#4ac0c8'), 13); g.poly([[X0, -.22, Z0], [X0 + CS, -.22, Z0], [X0 + CS, -.22, Z0 + CS], [X0, -.22, Z0 + CS]], mx, -1, mz); g.set(C('#b8aca0'), 0); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((d, s) => { if (n[s] !== K.POND) for (let q = 0; q < 3; q++) g.ball(mx + d[0] * .95 + (d[1] ? -.7 + q * .7 : 0), 0, mz + d[1] * .95 + (d[0] ? -.7 + q * .7 : 0), .38 + S() * .1, 8, .7); }); continue; }
       g.set([f[1], f[2], f[3]], f[0]); g.poly([[X0, 0, Z0], [X0 + CS, 0, Z0], [X0 + CS, 0, Z0 + CS], [X0, 0, Z0 + CS]], mx, -1, mz);
-      if (T === 3 && (k === K.WALL || k === K.WIN)) TOWN.wall(this, g, x, z, k, n, mx, mz);
+      if (T >= 3 && (k === K.WALL || k === K.WIN)) TOWN.wall(this, g, x, z, k, n, mx, mz);
       else if (k === K.WALL || k === K.WIN) {
         const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]], face = (y0, y1, c, m, o = 0) => { g.set(col(c), m); sides.forEach((d, s) => { if (k === K.WALL && n[s] === K.WALL) return; const a = [mx + d[0] * (1 + o), mz + d[1] * (1 + o)], px = d[1] ? 1 : 0, pz = d[0] ? 1 : 0; g.poly([[a[0] - px, y0, a[1] - pz], [a[0] + px, y0, a[1] + pz], [a[0] + px, y1, a[1] + pz], [a[0] - px, y1, a[1] - pz]], mx, (y0 + y1) / 2, mz); }); };
         const trim = (y0, y1, c, o, m = 0) => { g.set(col(c), m); const a = n.map((q, s) => W(q) || q === K.DOOR ? 1 : 1 + o); g.b2(mx - a[3], y0, mz - a[0], mx + a[1], y1, mz + a[2]); };
@@ -147,14 +147,14 @@ class Level {
       if (k === K.DOOR) { g.set(col(PAL.post), 0); g.box(mx, WH + .05, mz, 2.1, .4, 2.1); if (T === 0) { g.set(col(PAL.roof), 3); g.at(mx, WH + .22, mz, 0, PI / 4, 0, () => g.cyl(2.1, .3, .7, 4)); } }
     }
     for (const d of this.decos) { g.mat = 10; g.c = [1, 1, 1]; const v = /Ramen|Game|Kara|Cafe/.test(d.s); g.quad(d.x, d.y, d.z, v ? 2.1 : 3, v ? 2.1 : 3, [PI, -PI / 2, 0, PI / 2][d.dir], CELL[d.s]); if (T === 1) this.lamps.push([d.x, d.y, d.z, 7, C(/Ramen|Open/.test(d.s) ? '#ff4a3a' : /Game/.test(d.s) ? '#2ab0ff' : /Cafe/.test(d.s) ? '#7aff4a' : '#ff4ad8')]); }
-    for (const u of this.guns) { g.set(col(T === 0 ? '#5a2a24' : T === 1 ? '#1c1848' : T === 3 ? '#2a221c' : '#241e5c'), 0); const s = u.d; g.box(u.x + s[0] * .05, 1.55, u.z + s[1] * .05, s[0] ? .06 : 1.7, .95, s[1] ? .06 : 1.7); g.set(C('#ffd22e'), 12); for (const y of [1.1, 2]) g.box(u.x + s[0] * .08, y, u.z + s[1] * .08, s[0] ? .06 : 1.7, .05, s[1] ? .06 : 1.7); }
+    for (const u of this.guns) { g.set(col(T === 0 ? '#5a2a24' : T === 1 ? '#1c1848' : T >= 3 ? '#2a221c' : '#241e5c'), 0); const s = u.d; g.box(u.x + s[0] * .05, 1.55, u.z + s[1] * .05, s[0] ? .06 : 1.7, .95, s[1] ? .06 : 1.7); g.set(C('#ffd22e'), 12); for (const y of [1.1, 2]) g.box(u.x + s[0] * .08, y, u.z + s[1] * .08, s[0] ? .06 : 1.7, .05, s[1] ? .06 : 1.7); }
     /* lantern cables over the harbour streets */
     if (T === 1) for (const [x0, x1, z] of [[13, 20, 12], [13, 20, 16], [13, 20, 20.5], [13, 20, 24.5], [22, 33, 17], [22, 33, 21], [22, 33, 24.5], [5, 18, 3.5], [5, 18, 7]]) { const N = 14, a = x0 * CS, b = (x1 + 1) * CS, Z = z * CS, y = t => 3.7 - 1.15 * 4 * t * (1 - t) * .55, P = t => [lerp(a, b, t), y(t), Z]; g.set(C('#0e0c20'), 0); for (let i = 0; i < N; i++) g.tube(P(i / N), P((i + 1) / N), .018, .018, 5); for (let i = 1; i < N; i += 2) { const p = P(i / N); g.set(C(i % 4 === 1 ? '#ff4a3a' : '#ff9a3a'), 12); g.ball(p[0], p[1] - .3, p[2], .17, 12, 1.2); g.set(C('#1a0c14'), 0); g.box(p[0], p[1] - .09, p[2], .13, .05, .13); g.box(p[0], p[1] - .51, p[2], .13, .05, .13); if (i % 6 === 1) this.lamps.push([p[0], p[1] - .5, p[2], 7, [1, .34, .16]]); } }
     this.scenery(g, T, S); R.level(g); this.tris = g.f.length / 36; mreset();
   }
   /* wall dressing. (x,z) is on the wall face, d points into the room */
   dress(g, T, x, z, d, S) {
-    if (T === 3) return TOWN.dress(this, g, x, z, d, S);
+    if (T >= 3) return TOWN.dress(this, g, x, z, d, S);
     const v = S(), t = [-d[1], d[0]], at = (o, y, k) => [x + t[0] * o + d[0] * k, y, z + t[1] * o + d[1] * k], bx = (o, y, k, w, h, e, b = 0) => { const p = at(o, y, k); g.box(p[0], p[1], p[2], d[0] ? e : w, h, d[0] ? w : e, b); };
     if (T === 0) {
       g.set(C('#4a2220'), 1); for (const o of [-.5, 0, .5]) { bx(o, 3.02, .22, .12, .14, .5, .02); bx(o, 2.9, .12, .1, .12, .26, .02); } bx(0, 1.02, .05, 2, .09, .05);
@@ -173,27 +173,27 @@ class Level {
     }
   }
   litter(g, T, x, z, mat, S) {
-    if ((T === 0 || T === 3) && mat === 7) for (let i = 0; i < 38; i++) { const px = x + S() * 2 - 1, pz = z + S() * 2 - 1, h = .09 + S() * .2, a = S() * TAU, w = .032, c = Math.cos(a) * w, q = Math.sin(a) * w, lx = (S() - .5) * .16, lz = (S() - .5) * .16; g.set(mixC(C('#76863c'), C('#c2a85a'), S()), 16); const n = [0, 1, 0]; for (const [vx, vy, vz, u] of [[px - c, 0, pz - q, 0], [px + c, 0, pz + q, 0], [px + lx, h, pz + lz, 1]]) g.v(vx, vy, vz, ...n, u, u); }
-    const k = S(); if ((T === 0 || T === 3) && k < .5) for (let i = 0; i < 3; i++) { const px = x + S() * 1.8 - .9, pz = z + S() * 1.8 - .9, a = S() * TAU, e = .06; g.set(C(['#b8243a', '#d8502e', '#8e1c3a'][S() * 3 | 0]), 0); g.poly([[px + Math.cos(a) * e, .025, pz + Math.sin(a) * e], [px + Math.cos(a + 1.6) * e * .6, .015, pz + Math.sin(a + 1.6) * e * .6], [px - Math.cos(a) * e, .02, pz - Math.sin(a) * e], [px + Math.cos(a - 1.6) * e * .6, .03, pz + Math.sin(a - 1.6) * e * .6]], px, -1, pz); }
+    if ((T === 0 || T >= 3) && mat === 7) for (let i = 0; i < 38; i++) { const px = x + S() * 2 - 1, pz = z + S() * 2 - 1, h = .09 + S() * .2, a = S() * TAU, w = .032, c = Math.cos(a) * w, q = Math.sin(a) * w, lx = (S() - .5) * .16, lz = (S() - .5) * .16; g.set(mixC(C('#76863c'), C('#c2a85a'), S()), 16); const n = [0, 1, 0]; for (const [vx, vy, vz, u] of [[px - c, 0, pz - q, 0], [px + c, 0, pz + q, 0], [px + lx, h, pz + lz, 1]]) g.v(vx, vy, vz, ...n, u, u); }
+    const k = S(); if ((T === 0 || T >= 3) && k < .5) for (let i = 0; i < 3; i++) { const px = x + S() * 1.8 - .9, pz = z + S() * 1.8 - .9, a = S() * TAU, e = .06; g.set(C(['#b8243a', '#d8502e', '#8e1c3a'][S() * 3 | 0]), 0); g.poly([[px + Math.cos(a) * e, .025, pz + Math.sin(a) * e], [px + Math.cos(a + 1.6) * e * .6, .015, pz + Math.sin(a + 1.6) * e * .6], [px - Math.cos(a) * e, .02, pz - Math.sin(a) * e], [px + Math.cos(a - 1.6) * e * .6, .03, pz + Math.sin(a - 1.6) * e * .6]], px, -1, pz); }
     else if (T === 1 && k < .16) { g.set(C(['#d8d4e4', '#c41c4a', '#2c7c98'][S() * 3 | 0]), 0); const px = x + S() - .5, pz = z + S() - .5; if (k < .08) g.at(px, .05, pz, 0, S() * 3, PI / 2, () => g.cyl(.045, .045, .16, 10)); else g.at(px, .012, pz, 0, S() * 3, 0, () => g.box(0, 0, 0, .3, .012, .22)); }
     else if (T === 2 && k < .4) for (let i = 0; i < 2; i++) { g.set(C('#3c3a70'), 2); const e = .05 + S() * .1; g.at(x + S() * 1.6 - .8, e * .5, z + S() * 1.6 - .8, S() * 3, S() * 3, 0, () => g.box(0, 0, 0, e * 1.6, e, e * 1.2, e * .2)); }
   }
   /* leafy crown: many small cards that share the crown's rounded normals, the trick anime games use */
   crown(g, x, y, z, r, cs, S, n = 70) { for (let i = 0; i < n; i++) { const a = S() * TAU, e = Math.asin(S() * 2 - 1), k = .62 + S() * .42, nx = Math.cos(a) * Math.cos(e), ny = Math.sin(e), nz = Math.sin(a) * Math.cos(e), px = x + nx * r * k, py = y + ny * r * k * .78, pz = z + nz * r * k, w = r * (.2 + S() * .16), b = S() * TAU, ux = Math.cos(b), uy = S() - .5, uz = Math.sin(b), vx = -uz * .5, vy = .9, vz = ux * .5; g.set(mixC(C(cs), [1, .55, .3], Math.max(0, ny) * .28 * S()), 16); const q = [[-1, -.6], [0, -1], [1, -.1], [.25, 1], [-.8, .6]].map(([s, t]) => [px + (ux * s + vx * t) * w, py + (uy * s + vy * t) * w, pz + (uz * s + vz * t) * w]); for (const j of [0, 1, 2, 0, 2, 3, 0, 3, 4]) g.v(...q[j], nx, ny + .25, nz, .7, .45 + .55 * k); } }
   lowProp(g, T, x, z, S) {
-    if (T === 3) return;
+    if (T >= 3) return;
     if (T === 0) { if (S() < .5) for (let i = 0; i < 3; i++) { g.set(C(i % 2 ? '#d8b070' : '#c89a58'), 0); g.at(x + [-.45, .45, 0][i], i > 1 ? .62 : .32, z + [.1, -.05, .05][i], 0, 0, PI / 2, () => g.at(0, -.45, 0, 0, 0, 0, () => g.cyl(.4, .4, .9, 12))); g.set(C('#8a4a30'), 0); g.at(x + [-.45, .45, 0][i], i > 1 ? .62 : .32, z + [.1, -.05, .05][i], 0, 0, PI / 2, () => g.at(0, -.12, 0, 0, 0, 0, () => g.cyl(.42, .42, .24, 12))); } else { g.set(C('#a86a3a'), 1); g.box(x, .4, z, 1.6, .8, 1.3, .05); g.box(x - .2, 1, z + .1, .9, .4, .8, .04); g.set(C('#5a2a24'), 0); g.box(x, .4, z, 1.64, .12, 1.34); } }
     else if (T === 1) { if (S() < .45) for (let i = 0; i < 3; i++) { g.set(C(['#ff8a3a', '#38b8e8', '#ff4a8a'][i]), 0); g.at(x + [-.5, .45, .1][i], 0, z + [-.3, -.2, .5][i], 0, 0, 0, () => { g.cyl(.4, .4, 1.1, 12); g.set(C('#2c2858'), 0); g.lathe([[.32, .42], [.38, .44], [.44, .42]], 12); g.lathe([[.72, .42], [.78, .44], [.84, .42]], 12); }); } else { g.set(C(['#e8a03a', '#4a8ae0', '#d84a7a'][S() * 3 | 0]), 6); g.box(x, .55, z, 1.9, 1.1, 1.7, .05); g.set(C('#f4f0ff'), 0); g.box(x, .55, z, 1.94, .14, 1.74); } }
     else { g.set(C('#6ff0d8'), 8); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + S(); g.spike([x + Math.cos(a) * .35, 0, z + Math.sin(a) * .35], [Math.cos(a) * .4, 1, Math.sin(a) * .4], [0, 0, 0], .8 + S() * .6, .32, 1, 5); } g.spike([x, 0, z], [0, 1, 0], [.1, 0, 0], 1.5, .42, 1, 6); g.set(C('#4c4898'), 2); g.at(x, 0, z, 0, 0, 0, () => g.cyl(.95, .8, .22, 8)); this.lamps.push([x, 1, z, 6, [.2, .8, .7]]); }
   }
   tallProp(g, T, x, z, S) {
-    if (T === 3) return;
+    if (T >= 3) return;
     if (T === 0) { g.set(C('#6a5a60'), 2); g.box(x, .2, z, 1.2, .4, 1.2, .06); g.set(C('#c8382e'), 0); g.at(x, .4, z, 0, 0, 0, () => g.cyl(.32, .3, 2.7, 14)); g.set(C('#ffc23a'), 0); g.at(x, .45, z, 0, 0, 0, () => g.cyl(.36, .36, .2, 14)); g.at(x, 2.75, z, 0, 0, 0, () => g.cyl(.34, .46, .3, 14)); g.set(C('#7a3a2a'), 0); g.box(x, 3.15, z, 1.9, .2, .26); g.box(x, 3.15, z, .26, .2, 1.9); for (const s of [-1, 1]) { g.set(C('#ff9a3a'), 12); g.ball(x + s * .8, 2.62, z, .24, 12, 1.25); g.set(C('#5a2a24'), 0); g.box(x + s * .8, 2.95, z, .2, .06, .2); g.box(x + s * .8, 2.3, z, .2, .06, .2); } this.lamps.push([x, 2.5, z, 6, [1, .5, .18]]); }
     else if (T === 1) { g.set(C('#e83a6a'), 0); g.box(x, 1.05, z, 1.3, 2.1, 1.1, .06); g.set(C('#bff6ff'), 12); for (const s of [-1, 1]) { g.box(x - .15, 1.35, z + s * .56, .8, 1.1, .04); g.set(C('#2c2858'), 0); for (let i = 0; i < 3; i++) g.box(x - .15, 1.02 + i * .36, z + s * .59, .82, .05, .04); for (let i = 0; i < 12; i++) { g.set(C(['#ff6a2a', '#2fbf71', '#ffd22e', '#8a5aff'][i % 4]), 0); g.box(x - .45 + (i % 4) * .2, 1.16 + (i / 4 | 0) * .36, z + s * .59, .11, .2, .05); } g.set(C('#bff6ff'), 12); } g.set(C('#fff'.length > 4 ? '#ffffff' : '#ffffff'), 0); g.box(x, 2.3, z, 1.3, .35, 1.1, .05); g.set(C('#4a4a90'), 0); g.at(x + .5, 2.4, z, 0, 0, 0, () => g.cyl(.05, .05, .8, 6)); this.lamps.push([x, 1.6, z, 6, [.35, .75, 1]]); }
     else { g.set(C('#6a62b8'), 2); g.box(x, .2, z, 1.6, .4, 1.6, .08); g.at(x, .4, z, 0, PI / 4, 0, () => g.cyl(.72, .5, 2.6, 4)); g.set(C('#ff2f4a'), 12); for (const y of [1, 1.7, 2.4]) g.at(x, y, z, 0, PI / 4, 0, () => g.cyl(.7 - y * .055, .69 - y * .055, .08, 4)); g.set(C('#8af0e0'), 8); g.at(x, 3.5, z, 0, 0, 0, () => { g.cyl(0, .3, .4, 6, -.4); g.cyl(.3, 0, .6, 6); }); this.lamps.push([x, 2.2, z, 7, [1, .2, .28]]); }
   }
   scenery(g, T, S) {
-    if (T === 3) return TOWN.scenery(this, g, S);
+    if (T >= 3) return TOWN.scenery(this, g, S);
     const cx = 34, cz = 32, ring = (n, r0, r1, fn) => { for (let i = 0; i < n; i++) { const a = (i + S() * .7) / n * TAU, r = lerp(r0, r1, S()); fn(cx + Math.cos(a) * r, cz + Math.sin(a) * r, i, r); } };
     const free = (x, z) => { const c = Math.floor(x / CS), d = Math.floor(z / CS); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = c + a + OFF, Z = d + b + OFF; if (X >= 0 && Z >= 0 && X < this.W && Z < this.H && this.k[Z * this.W + X]) return false; } return true; };
     if (T === 0) {
@@ -220,20 +220,20 @@ class Level {
   }
   /* moving and interactive pieces */
   draw(t) {
-    const T = this.i, dc = [C('#a8583a'), C('#e8b03a'), C('#5a50b0'), C('#6a4a34')][T];
-    for (const d of this.doors) { if (d.opening) d.open = Math.min(1, d.open + G.dt * 1.6); if (d.open >= 1) continue; for (const [x, z] of d.cells) { const w = this.world(x, z); R.draw('doorP', X(IDENT, w[0], -d.open * 3.3, w[1], 0, d.ax ? PI / 2 : 0, 0), dc, -1); } if (!d.opening) { const y = 1.7 + Math.sin(t * 2) * .03; for (const s of [-1, 1]) for (const o of [-.35, .35]) R.draw('slip', X(IDENT, d.x + (d.ax ? s * .15 : o), y, d.z + (d.ax ? o : s * .15), 0, d.ax ? PI / 2 : 0, o * .5), C('#fff2c0'), -1); } }
-    const pc = [C('#d89a5a'), C('#8a86d8'), C('#8a7ae0'), C('#9a7a54')][T];
+    const T = this.i, dc = [C('#a8583a'), C('#e8b03a'), C('#5a50b0'), C('#6a4a34')][Math.min(T, 3)];
+    for (const d of this.doors) { if (d.opening) d.open = Math.min(1, d.open + G.dt * 1.6); if (d.open >= 1) continue; for (const [x, z] of d.cells) { const w = this.world(x, z); R.draw('doorP', X(IDENT, w[0], -d.open * 3.3, w[1], 0, d.ax ? PI / 2 : 0, 0), dc, -1); } if (!d.opening) { const y = 1.7 + Math.sin(t * 2) * .03; for (const s of [-1, 1]) for (const o of [-.35, .35]) R.draw('slip', X(IDENT, d.x + (d.ax ? s * .15 : o), y, d.z + (d.ax ? o : s * .15), 0, d.ax ? PI / 2 : 0, o * .5), T >= 3 ? C('#d8c088') : C('#fff2c0'), -1); } }
+    const pc = [C('#d89a5a'), C('#8a86d8'), C('#8a7ae0'), C('#9a7a54')][Math.min(T, 3)];
     for (const w of this.wins) {
       if (w.rift) continue; w.shake = Math.max(0, w.shake - G.dt * 4); const yaw = w.dx ? PI / 2 : 0;
       for (let i = 0; i < w.seal; i++) { const y = [1, 1.45, 1.9, 1.22, 1.68][i], r = [.06, -.08, .05, .55, -.5][i], j = Math.sin(t * 70 + i) * .05 * w.shake; const o = i > 2 ? -.12 : -.02; R.draw('plank', X(IDENT, w.x + w.dx * (.8 + o) + j, y, w.z + w.dz * (.8 + o) + j, 0, yaw, r, i > 2 ? .82 : .95), pc, -1); }
-      if (w.seal > 2) R.draw('slip', X(IDENT, w.x - w.dx * -.62, 1.55, w.z - w.dz * -.62, 0, yaw, .08), C('#fff6d0'), 12, 0, 0);
+      if (w.seal > 2) R.draw('slip', X(IDENT, w.x - w.dx * -.62, 1.55, w.z - w.dz * -.62, 0, yaw, .08), T >= 3 ? C('#c8a860') : C('#fff6d0'), T >= 3 ? 0 : 12, 0, 0);
     }
     for (const p of this.props) {
       const m = X(IDENT, p.x, 0, p.z, 0, p.yaw, 0), on = this.power;
       if (PERK[p.type]) { const c = PERK[p.type].c, lit = on || p.type === 'phoenix'; R.draw('cartA', m, [1, 1, 1], -1); R.draw('cartB', m, lit ? c : mixC(c, [.35, .33, .42], .6), 0, 0, 0); if (lit) for (let i = 0; i < 2; i++) { const a = (t * .5 + i * .5) % 1; R.P('soft', p.x - .3 * Math.cos(p.yaw), 1.5 + a * .7, p.z - .3 * Math.sin(p.yaw), .1 + a * .14, 0, i, 0, 3, [1, 1, 1], .8 * (1 - a) + .1); } }
       else if (p.type === 'gacha') { const j = p.spin ? Math.sin(t * 60) * .03 : 0, q = X(m, j, 0, 0); R.draw('gacha', q, [1, 1, 1], -1); R.draw('glass', q, [.8, .95, 1], 12); if (p.spin) { const u = 1 - p.spin / 2.6, y = 1.2 + ease(Math.min(1, u * 1.3)) * .75, [ax, az] = [Math.sin(p.yaw), -Math.cos(p.yaw)], ks = Object.keys(GUN); const s = u < .85 ? ks[(t * (18 - u * 12) | 0) % ks.length] : p.got; R.draw('g_' + s, X(IDENT, p.x + ax * .9, y, p.z + az * .9, 0, p.yaw + PI / 2 + Math.sin(t * 3) * .2, 0, 1.9), [1, 1, 1], -1); R.P('glow', p.x + ax * .9, y, p.z + az * .9, .9, t, 9, .9, 4, C('#ffe27a'), .25); } if (p.got && !p.spin) { const [ax, az] = [Math.sin(p.yaw), -Math.cos(p.yaw)]; R.draw('g_' + p.got, X(IDENT, p.x + ax * .9, 1.6 + Math.sin(t * 3) * .05, p.z + az * .9, 0, p.yaw + PI / 2 + t, 0, 1.9), [1, 1, 1], -1); } }
       else if (p.type === 'gen') { R.draw('gen', m, [1, 1, 1], -1); R.draw('lever', X(m, 0, .45, -.62, on ? .9 : -.7, 0, 0), [1, 1, 1], -1); if (on) for (const s of [-1, 1]) { const a = mpos(m, s * .42, 2.05, 0); R.P('glow', a[0], a[1], a[2], .2, 0, 0, 0, 0, C('#7dfff0')); if (Math.random() < .5) { const b = mpos(m, -s * .42, 2.05, 0); R.P('glow', a[0], a[1], a[2], .22, b[0], b[1], b[2], 8, C('#7dfff0')); } } }
-      else if (p.type === 'forge') { R.draw('forge', m, [1, 1, 1], -1); const y = 1.75 + Math.sin(t * 2) * .08; R.draw('starM', X(IDENT, p.x, y, p.z, 0, t * (on ? 1.6 : .2), 0, 1.3), on ? C('#ffd22e') : C('#6a6480'), 8, 0, on ? .7 : 0); }
+      else if (p.type === 'bell' || p.type === 'signal') TOWN.machine(p, m, t); else if (p.type === 'forge' && T >= 3) { R.draw('anvil', m, [1, 1, 1], -1); const y = 1.62 + Math.sin(t * 2) * .05; R.draw('bellM', X(IDENT, p.x, y, p.z, 0, t * (on ? 1.2 : .15), 0, .5), on ? C('#ffc23a') : C('#6a6050'), on ? 12 : 15, 0, 0); if (on) R.P('glow', p.x, 1.2, p.z, .55, t, 0, 0, 0, C('#ff7a2a'), .35); } else if (p.type === 'forge') { R.draw('forge', m, [1, 1, 1], -1); const y = 1.75 + Math.sin(t * 2) * .08; R.draw('starM', X(IDENT, p.x, y, p.z, 0, t * (on ? 1.6 : .2), 0, 1.3), on ? C('#ffd22e') : C('#6a6480'), 8, 0, on ? .7 : 0); }
     }
     for (const u of this.guns) R.draw('g_' + u.w, X(IDENT, u.x + u.d[0] * .16, 1.52, u.z + u.d[1] * .16, 0, [PI / 2, PI, -PI / 2, 0][u.dir], 0, 1.75), [1, 1, 1], -1, 0, .12);
     for (const w of this.wins) if (w.rift) { w.open = damp(w.open, w.busy > 0 ? 1 : .35, 4, G.dt); w.busy = Math.max(0, (w.busy || 0) - G.dt); R.P('glow', w.x, .04, w.z, 1.5 * w.open, 0, .35, 0, 7, C('#ff4a9a')); R.P('soft', w.x, .03, w.z, 1.2 * w.open, 0, 1, 0, 7, C('#1a0a30')); }
