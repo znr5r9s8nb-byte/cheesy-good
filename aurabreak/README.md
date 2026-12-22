@@ -1,6 +1,6 @@
 # Aurabreak
 
-A first-person survival shooter drawn like a late-night 90s anime: black ink, blood-red skies, distorted guitars. Hold out against rounds of hollowed-out Husks, spend points on doors, weapons and tea, and beat three bosses. Dark, but no gore: a Husk you break bursts into light and wakes up.
+A first-person survival shooter drawn like a late-night 90s anime: black ink, blood-red skies, distorted guitars. Hold out against rounds of hollowed-out Husks, spend points on doors, weapons and tea, and beat three bosses. Hits leave wounds, spray and stains; **Settings > Blood** turns all of that off.
 
 Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browsers with WebGL 2.
 
@@ -35,6 +35,8 @@ Nothing expires, resets daily or costs money.
 
 - **Story:** three chapters, each five rounds and a boss. Every scene can be skipped with one tap, or all of them turned off in Settings.
 - **Endless:** the same three arenas with no final round. A boss arrives every eighth round.
+- **Map:** the round radar turns with you and shows Husks, doors, power-ups and your next goal. It fades out whenever an enemy is behind it.
+- **Graphics:** *Auto* starts with everything on (reflections, contact shadows, light shafts, soft shadows) and gives up detail only if the frame rate drops. *Max* and *Smooth* fix it either way.
 - Progress and the current run save on the phone at the start of each round.
 
 ## Code
@@ -43,11 +45,12 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 
 | File | What it does |
 |---|---|
-| `js/core.js` | Maths, geometry builder, cel-shading and ink-line renderer |
+| `js/core.js` | Maths, geometry builder, ink-line renderer with HDR light, reflections, ambient occlusion and light shafts |
 | `js/actors.js` | Characters, weapons, props, poses, drawn textures |
 | `js/levels.js` | Floor plans, scenery, path-finding, bullet tests |
 | `js/audio.js` | Synthesised sound effects and music |
 | `js/game.js` | Player, weapons, enemies, bosses, rounds. Balance numbers are at the top |
+| `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
 | `js/story.js` | Dialogue and camera shots |
 | `js/ui.js`, `js/main.js` | Menus, saving, touch input, frame loop |

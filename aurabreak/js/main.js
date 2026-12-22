@@ -1,7 +1,7 @@
 /* Aurabreak – input, screen handling, frame loop. */
 'use strict';
 const THUMB = ['', '', ''];
-const VIEW = { w: 0, h: 0, rot: false, q: 1, avg: 16, n: 0, up: 0, cap: 1 };
+const VIEW = { w: 0, h: 0, rot: false, q: .8, avg: 16, n: 0, up: 0, cap: 1 };
 
 /* The game is always landscape. If the phone is held or locked upright, the whole stage is turned 90 degrees
    so you simply turn the phone; touches are mapped back below. */
@@ -9,10 +9,10 @@ function layout() {
   const W = innerWidth, H = innerHeight, coarse = matchMedia('(pointer:coarse)').matches, rot = H > W && (coarse || W < 620), s = el('stage'); VIEW.rot = rot; VIEW.w = rot ? H : W; VIEW.h = rot ? W : H; VIEW.W = W;
   s.style.width = VIEW.w + 'px'; s.style.height = VIEW.h + 'px'; s.style.transform = rot ? `translateX(${W}px) rotate(90deg)` : 'none'; s.classList.toggle('rot', rot); s.classList.toggle('short', VIEW.h < 350); s.style.setProperty('--h', VIEW.h + 'px');
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(p); const q = getComputedStyle(p), v = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(q['padding' + k]) || 0); p.remove();
-  s.classList.toggle('manual', SET.fm !== 0);
+  s.classList.toggle('manual', SET.fm !== 0); if (VIEW.gfx !== SET.gfx) { VIEW.gfx = SET.gfx; R.tier = SET.gfx === 2 ? 0 : 2; VIEW.q = [.8, 1, .75][SET.gfx]; VIEW.cap = 1; }
   const [t, r, b, l] = v, m = rot ? { l: t, r: b, t: r, b: l } : { l, r, t, b }; for (const k in m) s.style.setProperty('--s' + k, Math.max(0, k === 'b' ? m[k] * .5 : m[k]) + 'px'); VIEW.in = m; size(); INPUT.home();
 }
-function size() { G.still = 0; const d = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, 1250 / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
+function size() { G.still = 0; const d = Math.min(devicePixelRatio || 1, 2.5), k = Math.min(1, 1250 / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
 
 const INPUT = {
   p: new Map(), keys: {}, st: null,
@@ -60,7 +60,7 @@ function drawTitle() {
     drawActor('kai', sx + .95, 0, sz + 1.1, 3.3, 'power', t, false); drawActor('nana', sx + 2.45, 0, sz + 1.5, 3.75, 'cross', t, false); drawActor('pip', sx - .45, .55, sz + .3, 3.3, 'idle', t, false); TITLE.h = TITLE.h || [0, 1, 2, 3, 4, 5, 6].map(() => huskLook('husk', 0)); TITLE.h.forEach((l, i) => drawHuman({ x: sx - 4.6 + i * 1.6, y: 0, z: sz - 2.6 - (i % 3) * 1.5, yaw: PI - .1 + i * .06, s: 1, face: i % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(t * 2 + i * 1.9, .5, 'z'), l));
     for (let i = 0; i < 3; i++) R.P('glow', sx + .95, 1.25, sz + .5, 1.8 - i * .2, 0, i * .37, 0, 10, C('#3a6cff'), .5); if (Math.random() < .3) part({ x: sx + rnd(-5, 5), y: rnd(2.5, 4), z: sz + rnd(-3, 3), vx: -.8, vy: -.5, s0: .09, l: 4, ty: 0, k: 'soft', spin: 2, c: C('#c41c2e') });
   }
-  drawParts(G.dt); const cam = { x: sx + .1 + Math.sin(t * .2) * .22, y: 1.05, z: sz + 4.7, yaw: .06 + Math.sin(t * .2) * -.03, pitch: .12, roll: -.035, fov: .86 }; lamps(cam); R.render(cam, G.lvi === 0 ? TITLE.th = TITLE.th || { ...L.th, skySun: nrm([.17, .27, -.95]) } : L.th, t, G.fx);
+  drawParts(G.dt); air({ x: sx, z: sz + 2 }); const cam = { x: sx + .1 + Math.sin(t * .2) * .22, y: 1.05, z: sz + 4.7, yaw: .06 + Math.sin(t * .2) * -.03, pitch: .12, roll: -.035, fov: .86 }; lamps(cam); R.render(cam, G.lvi === 0 ? TITLE.th = TITLE.th || { ...L.th, skySun: nrm([.17, .27, -.95]) } : L.th, t, G.fx);
 }
 const TITLE = {};
 /* the chosen weapon and finish, turning slowly in front of the courtyard */
@@ -70,8 +70,8 @@ function thumbs() { const cams = [[17, 24, 0, .1], [16.5, 25, .12, .14], [17.5, 
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame); if (R.lost) return; const raw = Math.min(100, now - last); last = now; tick(Math.min(.05, raw / 1000)); 
-  /* keep the frame rate up by trimming resolution, then creep back */
-  if (G.mode === 'play' && raw < 100) { VIEW.avg = VIEW.avg * .96 + raw * .04; if (++VIEW.n > 50) { if (VIEW.avg > 18.6 && VIEW.q > .55) { VIEW.cap = VIEW.q - .04; VIEW.q = Math.max(.55, VIEW.q * .9); VIEW.n = 0; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 360) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
+  /* Auto graphics: if frames run late, give up a little sharpness, then reflections, then contact shadows; win sharpness back when there is room */
+  if (G.mode === 'play' && raw < 100 && SET.gfx === 0) { VIEW.avg = VIEW.avg * .96 + raw * .04; if (++VIEW.n > 50) { if (VIEW.avg > 18.6 && (VIEW.q > .5 || R.tier)) { VIEW.cap = Math.max(.5, VIEW.q - .04); if (VIEW.q > (R.tier === 2 ? .72 : R.tier ? .62 : .5)) VIEW.q = Math.max(.5, VIEW.q * .9); else if (R.tier) R.tier--; VIEW.n = -20; VIEW.avg = 16.7; VIEW.up = 0; size(); } else if (VIEW.avg < 17.2 && VIEW.q < VIEW.cap && ++VIEW.up > 300) { VIEW.q = Math.min(VIEW.cap, VIEW.q + .05); VIEW.up = 0; VIEW.n = 0; size(); } } }
 }
 function tick(dt) {
   INPUT.pad(dt); A.tick(G.state === 'inter' && G.mode === 'play' && !G.boss);

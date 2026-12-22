@@ -75,6 +75,6 @@ const CUT = {
       if (k[0] === 'h' && k.length === 2) { const ph = G.time * 4 + hi * 1.7; drawHuman({ x, y: 0, z: z + this.t * .22, yaw, s: 1, face: hi % 2 ? 'husk2' : 'husk1', mv: 1 }, walkPose(ph, .7, 'z'), this.hl[hi++ % 4]); continue; }
       const J = drawActor(k, x, y, z, yaw, act, G.time + k.length, s.who === k && this.talk); if (this.gun && this.gun[k] && J) R.draw('g_' + this.gun[k], X(J.hR, 0, -.1, -.02, PI / -2, 0, 0, 1.2), [1, 1, 1], -1);
       if (s.aura && s.aura[0] === k) { const c = C(s.aura[1]), h = SIZE[k] || 1; for (let i = 0; i < 4; i++) { const an = i * 1.7 + G.time; R.P('glow', x + Math.sin(an) * .3 * h, y + 1.25 * h, z - Math.cos(yaw) * -.55 * h + Math.cos(an) * .1, 1.75 * h * (1 - i * .1), 0, i * .31, 0, 10, c, .5); } R.light(x, y + 1.4, z + .9, 5, c); if (Math.random() < .5) part({ x: x + rnd(-1, 1), y: .1, z: z + rnd(-1, 1), vy: rnd(2, 5), s0: rnd(.05, .12), l: .8, ty: 1, spin: 3, c }); } }
-    drawParts(G.dt); lamps(cam); R.render(cam, G.lv.th, G.time, G.fx);
+    drawParts(G.dt); air(cam); if (this.S.lv === 1) rain(cam); lamps(cam); { const w = s.who && this.cast[s.who], q = w ? Math.hypot(sx + w[0] - cam.x, sz + w[1] - cam.z) : 0; G.fx.dof = w && q < 6 ? q : 0; } R.render(cam, G.lv.th, G.time, G.fx);
   }
 };
