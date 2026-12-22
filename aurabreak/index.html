@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Aurabreak</title>
-<meta name="claude:search" content="Aurabreak is a zombie shooter for iPhone set in real English market towns. The bell never rang, so the market never closed, and everyone who ever traded there has come back. Fight through Sleaford against the dead of every century: knights, lamplighters, wardens and more. Story and endless modes.">
+<meta name="claude:search" content="Aurabreak is a zombie survival game for iPhone set in Sleaford, a real English market town. Roam the whole town by day, climb the rooftops, ride zip lines and shopping trolleys, find coal and free the townsfolk. By night, keep the last lantern alight. Also has story and endless modes, and a Loughborough map.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c0810">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,12 +29,13 @@
     <div id="pops" aria-hidden="true"></div>
     <div id="marker" hidden><i></i><span></span></div>
     <div id="dirs"></div>
-    <div class="tl"><div id="hp" class="bar"><i></i><span></span></div><div id="goal"><b></b><div><i></i></div><small></small></div><div id="perks"></div></div>
+    <div class="tl"><div id="hp" class="bar"><i></i><span></span></div><div id="goal"><b></b><div><i></i></div><small></small></div><div id="wick" hidden><b></b><div><i></i></div><small></small></div><div id="perks"></div></div>
     <canvas id="map" aria-hidden="true" hidden></canvas>
     <div id="round"><small>Round</small><b></b><div><i></i></div><span></span></div>
     <div id="boss" hidden><span></span><div><i></i></div></div>
     <div class="tr"><div id="pts"></div><div id="gain"></div><div id="buffs"></div></div>
     <button id="pause" data-b="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="view" data-b="view" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9 1 12c1.7 3 5.500 7 11 7s9.300-4 11-7c-1.700-3-5.500-7-11-7zm0 11.200A4.200 4.200 0 1 1 12 7.800a4.200 4.200 0 0 1 0 8.400zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
     <button id="gun" data-b="swap" aria-label="Swap weapon"><b></b><span><em></em><small></small></span></button>
     <button id="use" data-b="use" hidden><b></b><small></small></button>
     <div id="pads">
@@ -47,6 +48,7 @@
     <div id="toast" role="status"></div>
     <div id="reward" role="status"><b></b><span></span></div>
     <div id="hint" hidden></div>
+    <div id="fact" role="status" hidden><b></b><p></p><small></small></div>
     <div id="say" role="status" hidden><b></b><span></span></div>
     <div id="clash" hidden><b>Tap! Tap! Tap!</b><div><i></i></div></div>
   </div>
@@ -66,8 +68,10 @@
 <script src="js/audio.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/game.js"></script>
+<script src="js/move.js"></script>
 <script src="js/town.js"></script>
 <script src="js/lboro.js"></script>
+<script src="js/open.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/map.js"></script>
 <script src="js/story.js"></script>

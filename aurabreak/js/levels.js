@@ -50,8 +50,10 @@ const LEVELS = [
 
 class Level {
   constructor(i) {
-    this.i = i; this.def = LEVELS[i]; this.th = THEME[i]; this.W = 48; this.H = 46; const n = this.W * this.H;
+    this.i = i; this.def = LEVELS[i]; this.th = THEME[i]; this.W = this.def.size ? this.def.size[0] + 10 : 48; this.H = this.def.size ? this.def.size[1] + 10 : 46; const n = this.W * this.H;
     this.k = new Uint8Array(n); this.fm = new Float32Array(n * 4); this.hgt = new Float32Array(n); this.dist = new Int16Array(n); this.reach = new Uint8Array(n); this.q = new Int32Array(n); this.did = new Int8Array(n).fill(-1);
+    /* heights: how tall each solid cell is to a bullet, and what you can stand on */
+    this.top = new Float32Array(n).fill(WH); this.std = new Float32Array(n).fill(1e3); this.hid = new Int16Array(n).fill(-1); this.houses = null; this.plats = []; this.pb = new Map(); this.lads = []; this.zips = []; this.bnc = new Set();
     this.doors = []; this.wins = []; this.props = []; this.guns = []; this.decos = []; this.lamps = []; this.power = false; this.reachDirty = true;
     this.def.plan(this); this.build(); this.flow(...this.world(...this.def.start));
   }
@@ -74,7 +76,7 @@ class Level {
     console.warn('window without a room', x, z);
   }
   rift(x, z) { const w = this.world(x, z); this.wins.push({ rift: true, x: w[0], z: w[1], sx: w[0], sz: w[1], dx: 0, dz: 0, seal: 0, inn: this.I(x, z), ci: -1, open: 0 }); }
-  low(x, z) { const i = this.I(x, z); this.k[i] = K.LOW; this.hgt[i] = 1.15; } tall(x, z) { const i = this.I(x, z); this.k[i] = K.TALL; this.hgt[i] = 3; } pond(x, z) { this.k[this.I(x, z)] = K.POND; }
+  low(x, z) { const i = this.I(x, z); this.k[i] = K.LOW; this.hgt[i] = 1.15; this.std[i] = 1.15; } tall(x, z) { const i = this.I(x, z); this.k[i] = K.TALL; this.hgt[i] = 3; } pond(x, z) { this.k[this.I(x, z)] = K.POND; }
   /* dir the prop faces: 0 north(-z) 1 east 2 south 3 west */
   put(type, x, z, dir) { const i = this.I(x, z), w = this.world(x, z); this.k[i] = K.LOW; this.hgt[i] = type === 'gacha' ? 2.4 : type === 'gen' ? 1.9 : 1.6; this.props.push({ type, x: w[0], z: w[1], yaw: dir * PI / 2, t: 0 }); }
   gun(w, x, z, dir) { const p = this.world(x, z), d = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir]; this.guns.push({ w, x: p[0] + d[0] * 1.03, z: p[1] + d[1] * 1.03, d, dir }); }
@@ -82,7 +84,7 @@ class Level {
   /* ---- navigation ---- */
   passE(k, i) { return k === K.FLOOR || k === K.OUT || k === K.WIN || (k === K.DOOR && this.doors[this.did[i]].opening); }
   flow(px, pz) {
-    const D = this.dist, q = this.q, W = this.W; D.fill(-1); let h = 0, t = 0, s = this.cell(px, pz); if (!this.passE(this.k[s], s)) { for (const o of [1, -1, W, -W]) if (this.passE(this.k[s + o], s + o)) { s += o; break; } } D[s] = 0; q[t++] = s;
+    const D = this.dist, q = this.q, W = this.W; D.fill(-1); let h = 0, t = 0, s = this.cell(px, pz); if (!this.passE(this.k[s], s)) { const sx = s % W, sz = s / W | 0; out: for (let r = 1; r < 9; r++) for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) { if (Math.max(Math.abs(x), Math.abs(z)) !== r) continue; const X1 = sx + x, Z1 = sz + z; if (X1 < 1 || Z1 < 1 || X1 >= W - 1 || Z1 >= this.H - 1) continue; const j = Z1 * W + X1; if (this.passE(this.k[j], j)) { s = j; break out; } } } D[s] = 0; q[t++] = s;
     while (h < t) { const i = q[h++]; for (const o of [1, -1, W, -W]) { const j = i + o; if (D[j] < 0 && this.passE(this.k[j], j)) { D[j] = D[i] + 1; q[t++] = j; } } }
     if (this.reachDirty) { this.reachDirty = false; const V = this.reach; V.fill(0); h = t = 0; V[s] = 1; q[t++] = s; while (h < t) { const i = q[h++]; for (const o of [1, -1, W, -W]) { const j = i + o, k = this.k[j]; if (!V[j] && (k === K.FLOOR || k === K.DOOR && this.doors[this.did[j]].opening)) { V[j] = 1; q[t++] = j; } } } for (const w of this.wins) w.active = !!V[w.inn]; }
   }
@@ -98,12 +100,31 @@ class Level {
   slide(e, r, mode) {
     for (let n = 0; n < 2; n++) { const cx = Math.floor(e.x / CS), cz = Math.floor(e.z / CS); for (let z = cz - 1; z <= cz + 1; z++) for (let x = cx - 1; x <= cx + 1; x++) { const i = this.I(clamp(x, -OFF, this.W - OFF - 1), clamp(z, -OFF, this.H - OFF - 1)), k = this.k[i]; if (k === K.FLOOR || (k === K.DOOR && this.doors[this.did[i]].opening) || mode && (k === K.OUT || k === K.WIN)) continue; const nx = clamp(e.x, x * CS, x * CS + CS), nz = clamp(e.z, z * CS, z * CS + CS), dx = e.x - nx, dz = e.z - nz, d = dx * dx + dz * dz; if (d >= r * r) continue; if (d < 1e-8) { const L = e.x - x * CS, T = e.z - z * CS, m = Math.min(L, CS - L, T, CS - T); if (m === L) e.x = x * CS - r; else if (m === CS - L) e.x = x * CS + CS + r; else if (m === T) e.z = z * CS - r; else e.z = z * CS + CS + r; } else { const l = Math.sqrt(d); e.x = nx + dx / l * r; e.z = nz + dz / l * r; } } }
   }
-  solidAt(i, y) { const k = this.k[i]; if (k === K.WALL) return y < WH; if (k === K.WIN) return y < .7 || y > 2.4 && y < WH; if (k === K.DOOR) return !this.doors[this.did[i]].opening && y < WH; if (k === K.LOW || k === K.TALL) return y < this.hgt[i]; return false; }
+  /* ---- up and down ----
+     surf: height of the solid thing in a cell at this exact point (1000 = nothing you can climb) */
+  surf(i, x, z) {
+    const k = this.k[i]; if (k === K.FLOOR) return this.hill ? this.hill(x, z) : 0; if (k === K.POND) return -2; if (k === K.LOW) return this.std[i]; if (k === K.DOOR) return this.doors[this.did[i]].opening ? 0 : 1e3;
+    if (k === K.WALL && this.hid[i] >= 0) return OPEN.roofY(this.houses[this.hid[i]], x, z); return 1e3;
+  }
+  slab(x0, z0, x1, z1, y, o = {}) { const p = { x0, z0, x1, z1, y, ...o }; this.plats.push(p); for (let z = Math.floor(z0 / CS); z <= Math.floor(z1 / CS); z++) for (let x = Math.floor(x0 / CS); x <= Math.floor(x1 / CS); x++) { const i = this.I(x, z); if (!this.pb.has(i)) this.pb.set(i, []); this.pb.get(i).push(p); } return p; }
+  /* highest thing under your feet, counting anything up to a step above them */
+  ground(x, z, y, up = .55) { const i = this.cell(x, z); let g = this.surf(i, x, z); if (g > y + up) g = this.k[i] === K.FLOOR ? g : -9; const L = this.pb.get(i); if (L) for (const p of L) if (p.y <= y + up && p.y > g && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) g = p.y; return g; }
+  /* circle against anything taller than a step. Returns the wall you are pressed against, if there is one */
+  slideY(e, r, y, air, up = .55) {
+    let hit = null; for (let n = 0; n < 2; n++) { const cx = Math.floor(e.x / CS), cz = Math.floor(e.z / CS); for (let z = cz - 1; z <= cz + 1; z++) for (let x = cx - 1; x <= cx + 1; x++) {
+      const i = this.I(clamp(x, -OFF, this.W - OFF - 1), clamp(z, -OFF, this.H - OFF - 1)), k = this.k[i]; if (k === K.FLOOR) continue; const nx = clamp(e.x, x * CS, x * CS + CS), nz = clamp(e.z, z * CS, z * CS + CS), T = this.surf(i, clamp(nx, x * CS + .02, x * CS + CS - .02), clamp(nz, z * CS + .02, z * CS + CS - .02)); if (k === K.POND ? air : T <= y + up) continue;
+      const dx = e.x - nx, dz = e.z - nz, d = dx * dx + dz * dz; if (d >= r * r) continue; let ox, oz; if (d < 1e-8) { const L = e.x - x * CS, U2 = e.z - z * CS, m = Math.min(L, CS - L, U2, CS - U2); [ox, oz] = m === L ? [-1, 0] : m === CS - L ? [1, 0] : m === U2 ? [0, -1] : [0, 1]; if (ox) e.x = x * CS + (ox > 0 ? CS + r : -r); else e.z = z * CS + (oz > 0 ? CS + r : -r); } else { const l = Math.sqrt(d); ox = dx / l; oz = dz / l; e.x = nx + ox * r; e.z = nz + oz * r; }
+      if (!hit || Math.abs(ox) + Math.abs(oz) < 1.2 && T < hit.T) hit = { T: k === K.POND ? 1e3 : T, nx: ox, nz: oz, x: nx, z: nz };
+    }
+      if (this.cyls) for (const c of this.cyls) { if (y + up < c.y0 || y + up > c.y1) continue; const dx = e.x - c.x, dz = e.z - c.z, d = Math.hypot(dx, dz) || .01; if (d < c.r + r) { e.x = c.x + dx / d * (c.r + r); e.z = c.z + dz / d * (c.r + r); hit = hit || { T: 1e3, nx: dx / d, nz: dz / d, x: e.x, z: e.z }; } }
+    } return hit;
+  }
+  solidAt(i, y) { const k = this.k[i]; if (k === K.WALL) return y < this.top[i]; if (k === K.WIN) return y < .7 || y > 2.4 && y < WH; if (k === K.DOOR) return !this.doors[this.did[i]].opening && y < WH; if (k === K.LOW || k === K.TALL) return y < this.hgt[i]; return false; }
   ray(o, d, max = 90) {
     let cx = Math.floor(o[0] / CS), cz = Math.floor(o[2] / CS), t = 0; const sx = d[0] > 0 ? 1 : -1, sz = d[2] > 0 ? 1 : -1, ix = Math.abs(1 / (d[0] || 1e-9)), iz = Math.abs(1 / (d[2] || 1e-9)); let tx = ((sx > 0 ? (cx + 1) * CS - o[0] : o[0] - cx * CS)) * ix, tz = ((sz > 0 ? (cz + 1) * CS - o[2] : o[2] - cz * CS)) * iz, n = [0, 1, 0]; const fl = d[1] < 0 ? -o[1] / d[1] : 1e9;
     for (let s = 0; s < 120; s++) {
       const ex = Math.min(tx, tz), gx = cx + OFF, gz = cz + OFF; if (gx < 0 || gz < 0 || gx >= this.W || gz >= this.H) break; const i = gz * this.W + gx, k = this.k[i];
-      if (k >= K.WALL && k !== K.OUT && k !== K.POND) { if (this.solidAt(i, o[1] + d[1] * t) && t > 0) return t < max ? { t, n, k } : null; /* top or lintel hit inside the cell */ const h = k === K.WALL || k === K.DOOR ? WH : this.hgt[i]; if (d[1] < 0 && h && this.solidAt(i, h - .01)) { const q = (h - o[1]) / d[1]; if (q > t && q < ex && q < max) return { t: q, n: [0, 1, 0], k }; } if (k === K.WIN) { const y1 = o[1] + d[1] * ex; if (y1 < .7 || y1 > 2.4) return ex < max ? { t: ex, n: [0, 1, 0], k } : null; } }
+      if (k >= K.WALL && k !== K.OUT && k !== K.POND) { if (this.solidAt(i, o[1] + d[1] * t) && t > 0) return t < max ? { t, n, k } : null; /* top or lintel hit inside the cell */ const h = k === K.WALL ? this.top[i] : k === K.DOOR ? WH : this.hgt[i]; if (d[1] < 0 && h && this.solidAt(i, h - .01)) { const q = (h - o[1]) / d[1]; if (q > t && q < ex && q < max) return { t: q, n: [0, 1, 0], k }; } if (k === K.WIN) { const y1 = o[1] + d[1] * ex; if (y1 < .7 || y1 > 2.4) return ex < max ? { t: ex, n: [0, 1, 0], k } : null; } }
       if (fl < ex) return fl < max ? { t: fl, n: [0, 1, 0], k: 1 } : null; if (ex > max) return null;
       t = ex; if (tx < tz) { tx += CS * ix; cx += sx; n = [-sx, 0, 0]; } else { tz += CS * iz; cz += sz; n = [0, 0, -sz]; }
     }
@@ -124,8 +145,8 @@ class Level {
       const i = this.I(x, z), k = this.k[i], X0 = x * CS, Z0 = z * CS, mx = X0 + 1, mz = Z0 + 1; if (!k) continue;
       const f = this.fm.subarray(i * 4, i * 4 + 4), n = [at(x, z - 1), at(x + 1, z), at(x, z + 1), at(x - 1, z)], W = q => q === K.WALL || q === K.WIN;
       if (k === K.OUT) { this.litter(g, T, mx, mz, T === 0 ? 7 : 2, S); g.set(col(PAL.out), T === 0 ? 7 : T === 1 ? 14 : T >= 3 ? 7 : 2); g.poly([[X0, 0, Z0], [X0 + CS, 0, Z0], [X0 + CS, 0, Z0 + CS], [X0, 0, Z0 + CS]], mx, -1, mz); if (T === 2) for (let s = 0; s < 4; s++) if (!n[s]) { const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][s]; g.set(col('#3a3478'), 2); g.box(mx + d[0] * .95, -.6, mz + d[1] * .95, d[0] ? .1 : CS, 1.2, d[1] ? .1 : CS); } continue; }
-      if (k === K.POND) { const hot = this.hot && this.hot.has(i); g.set(hot ? [1.5, .5, .09] : C('#4ac0c8'), hot ? 12 : 13); const py = T >= 3 ? -.03 : -.22; g.poly([[X0, py, Z0], [X0 + CS, py, Z0], [X0 + CS, py, Z0 + CS], [X0, py, Z0 + CS]], mx, -1, mz); if (hot) { g.set(C('#3a1a10'), 7); for (let q = 0; q < 3; q++) { const a = S() * TAU, r = .1 + S() * .16, px = mx + S() * 1.4 - .7, pz = mz + S() * 1.4 - .7; g.poly([0, 1, 2, 3, 4].map(w => [px + Math.cos(a + w * 1.25) * r * (.7 + S() * .5), .0, pz + Math.sin(a + w * 1.25) * r]), px, -1, pz); } continue; } g.set(C('#b8aca0'), 0); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((d, s) => { if (n[s] !== K.POND) for (let q = 0; q < 3; q++) g.ball(mx + d[0] * .95 + (d[1] ? -.7 + q * .7 : 0), 0, mz + d[1] * .95 + (d[0] ? -.7 + q * .7 : 0), .38 + S() * .1, 8, .7); }); continue; }
-      g.set([f[1], f[2], f[3]], f[0]); g.poly([[X0, 0, Z0], [X0 + CS, 0, Z0], [X0 + CS, 0, Z0 + CS], [X0, 0, Z0 + CS]], mx, -1, mz);
+      if (k === K.POND) { const hot = this.hot && this.hot.has(i); g.set(hot ? [1.5, .5, .09] : C('#4ac0c8'), hot ? 12 : 13); const py = T >= 3 ? -.03 : -.22; g.poly([[X0, py, Z0], [X0 + CS, py, Z0], [X0 + CS, py, Z0 + CS], [X0, py, Z0 + CS]], mx, -1, mz); if (hot) { g.set(C('#3a1a10'), 7); for (let q = 0; q < 3; q++) { const a = S() * TAU, r = .1 + S() * .16, px = mx + S() * 1.4 - .7, pz = mz + S() * 1.4 - .7; g.poly([0, 1, 2, 3, 4].map(w => [px + Math.cos(a + w * 1.25) * r * (.7 + S() * .5), .0, pz + Math.sin(a + w * 1.25) * r]), px, -1, pz); } continue; } if (this.def.open) { g.set(C('#8f856e'), 2); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((d, s) => { if (n[s] !== K.POND) g.box(mx + d[0] * .9, .04, mz + d[1] * .9, d[0] ? .36 : 2, .3, d[1] ? .36 : 2); }); continue; } g.set(C('#b8aca0'), 0); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach((d, s) => { if (n[s] !== K.POND) for (let q = 0; q < 3; q++) g.ball(mx + d[0] * .95 + (d[1] ? -.7 + q * .7 : 0), 0, mz + d[1] * .95 + (d[0] ? -.7 + q * .7 : 0), .38 + S() * .1, 8, .7); }); continue; }
+      g.set([f[1], f[2], f[3]], f[0]); { const h = this.hill && k !== K.WALL ? (a, b) => this.hill(a, b) : () => 0; g.poly([[X0, h(X0, Z0), Z0], [X0 + CS, h(X0 + CS, Z0), Z0], [X0 + CS, h(X0 + CS, Z0 + CS), Z0 + CS], [X0, h(X0, Z0 + CS), Z0 + CS]], mx, -9, mz); }
       if (T >= 3 && (k === K.WALL || k === K.WIN)) TOWN.wall(this, g, x, z, k, n, mx, mz);
       else if (k === K.WALL || k === K.WIN) {
         const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]], face = (y0, y1, c, m, o = 0) => { g.set(col(c), m); sides.forEach((d, s) => { if (k === K.WALL && n[s] === K.WALL) return; const a = [mx + d[0] * (1 + o), mz + d[1] * (1 + o)], px = d[1] ? 1 : 0, pz = d[0] ? 1 : 0; g.poly([[a[0] - px, y0, a[1] - pz], [a[0] + px, y0, a[1] + pz], [a[0] + px, y1, a[1] + pz], [a[0] - px, y1, a[1] - pz]], mx, (y0 + y1) / 2, mz); }); };
@@ -141,7 +162,7 @@ class Level {
         else { g.set(col(PAL.roof), 0); g.box(mx, WH + .08, mz, 2.2, .2, 2.2); sides.forEach((d, s) => { if (W(n[s]) || !n[s] || n[s] === K.DOOR) return; g.set(col(PAL.roof2), 12); g.box(mx + d[0] * 1.06, 2.2, mz + d[1] * 1.06, d[0] ? .05 : 2, .07, d[1] ? .05 : 2); if ((x + z) % 3 === 0) { g.box(mx + d[0] * 1.06, 1.4, mz + d[1] * 1.06, d[0] ? .05 : .5, .5, d[1] ? .05 : .5); } }); if (k === K.WALL && S() < .3) { g.set(col('#8af0e0'), 8); g.at(mx, WH + .1, mz, 0, S() * 3, 0, () => { g.spike([0, 0, 0], [.1, 1, 0], [.1, 0, .1], 1 + S() * 1.7, .4, 1, 5); g.spike([.3, 0, .2], [.5, 1, .2], [.1, 0, .1], .8 + S(), .25, 1, 5); }); } }
       }
       if (k === K.WALL) for (const [d, q] of [[[0, -1], 0], [[1, 0], 1], [[0, 1], 2], [[-1, 0], 3]]) { const nk = n[q]; if (nk !== K.FLOOR && nk !== K.OUT) continue; const wx = mx + d[0], wz = mz + d[1]; if (this.guns.some(u => Math.hypot(u.x - wx, u.z - wz) < 1.3) || this.decos.some(u => Math.hypot(u.x - wx, u.z - wz) < 1.7)) continue; this.dress(g, T, wx, wz, d, S); }
-      if (k === K.FLOOR || k === K.OUT) this.litter(g, T, mx, mz, k === K.FLOOR ? f[0] : 7, S);
+      if (this.def.open) { if (k === K.FLOOR && S() < .4) g.at(0, this.hill(mx, mz), 0, 0, 0, 0, () => this.litter(g, T, mx, mz, f[0], S)); } else if (k === K.FLOOR || k === K.OUT) this.litter(g, T, mx, mz, k === K.FLOOR ? f[0] : 7, S);
       const isProp = this.props.some(p => p.x === mx && p.z === mz);
       if (k === K.LOW && !isProp) this.lowProp(g, T, mx, mz, S); if (k === K.TALL) this.tallProp(g, T, mx, mz, S);
       if (k === K.DOOR) { g.set(col(PAL.post), 0); g.box(mx, WH + .05, mz, 2.1, .4, 2.1); if (T === 0) { g.set(col(PAL.roof), 3); g.at(mx, WH + .22, mz, 0, PI / 4, 0, () => g.cyl(2.1, .3, .7, 4)); } }
@@ -150,7 +171,7 @@ class Level {
     for (const u of this.guns) { g.set(col(T === 0 ? '#5a2a24' : T === 1 ? '#1c1848' : T >= 3 ? '#2a221c' : '#241e5c'), 0); const s = u.d; g.box(u.x + s[0] * .05, 1.55, u.z + s[1] * .05, s[0] ? .06 : 1.7, .95, s[1] ? .06 : 1.7); g.set(C('#ffd22e'), 12); for (const y of [1.1, 2]) g.box(u.x + s[0] * .08, y, u.z + s[1] * .08, s[0] ? .06 : 1.7, .05, s[1] ? .06 : 1.7); }
     /* lantern cables over the harbour streets */
     if (T === 1) for (const [x0, x1, z] of [[13, 20, 12], [13, 20, 16], [13, 20, 20.5], [13, 20, 24.5], [22, 33, 17], [22, 33, 21], [22, 33, 24.5], [5, 18, 3.5], [5, 18, 7]]) { const N = 14, a = x0 * CS, b = (x1 + 1) * CS, Z = z * CS, y = t => 3.7 - 1.15 * 4 * t * (1 - t) * .55, P = t => [lerp(a, b, t), y(t), Z]; g.set(C('#0e0c20'), 0); for (let i = 0; i < N; i++) g.tube(P(i / N), P((i + 1) / N), .018, .018, 5); for (let i = 1; i < N; i += 2) { const p = P(i / N); g.set(C(i % 4 === 1 ? '#ff4a3a' : '#ff9a3a'), 12); g.ball(p[0], p[1] - .3, p[2], .17, 12, 1.2); g.set(C('#1a0c14'), 0); g.box(p[0], p[1] - .09, p[2], .13, .05, .13); g.box(p[0], p[1] - .51, p[2], .13, .05, .13); if (i % 6 === 1) this.lamps.push([p[0], p[1] - .5, p[2], 7, [1, .34, .16]]); } }
-    this.scenery(g, T, S); R.level(g); this.tris = g.f.length / 36; mreset();
+    this.scenery(g, T, S); R.level(g); this.tris = g.n / 36; mreset();
   }
   /* wall dressing. (x,z) is on the wall face, d points into the room */
   dress(g, T, x, z, d, S) {
@@ -173,7 +194,7 @@ class Level {
     }
   }
   litter(g, T, x, z, mat, S) {
-    if ((T === 0 || T >= 3) && mat === 7) for (let i = 0; i < 38; i++) { const px = x + S() * 2 - 1, pz = z + S() * 2 - 1, h = .09 + S() * .2, a = S() * TAU, w = .032, c = Math.cos(a) * w, q = Math.sin(a) * w, lx = (S() - .5) * .16, lz = (S() - .5) * .16; g.set(mixC(C('#76863c'), C('#c2a85a'), S()), 16); const n = [0, 1, 0]; for (const [vx, vy, vz, u] of [[px - c, 0, pz - q, 0], [px + c, 0, pz + q, 0], [px + lx, h, pz + lz, 1]]) g.v(vx, vy, vz, ...n, u, u); }
+    if ((T === 0 || T >= 3) && mat === 7) for (let i = 0; i < (this.def.open ? 20 : 38); i++) { const px = x + S() * 2 - 1, pz = z + S() * 2 - 1, h = .09 + S() * .2, a = S() * TAU, w = .032, c = Math.cos(a) * w, q = Math.sin(a) * w, lx = (S() - .5) * .16, lz = (S() - .5) * .16; g.set(mixC(C('#76863c'), C('#c2a85a'), S()), 16); const n = [0, 1, 0]; for (const [vx, vy, vz, u] of [[px - c, 0, pz - q, 0], [px + c, 0, pz + q, 0], [px + lx, h, pz + lz, 1]]) g.v(vx, vy, vz, ...n, u, u); }
     const k = S(); if ((T === 0 || T >= 3) && k < .5) for (let i = 0; i < 3; i++) { const px = x + S() * 1.8 - .9, pz = z + S() * 1.8 - .9, a = S() * TAU, e = .06; g.set(C(['#b8243a', '#d8502e', '#8e1c3a'][S() * 3 | 0]), 0); g.poly([[px + Math.cos(a) * e, .025, pz + Math.sin(a) * e], [px + Math.cos(a + 1.6) * e * .6, .015, pz + Math.sin(a + 1.6) * e * .6], [px - Math.cos(a) * e, .02, pz - Math.sin(a) * e], [px + Math.cos(a - 1.6) * e * .6, .03, pz + Math.sin(a - 1.6) * e * .6]], px, -1, pz); }
     else if (T === 1 && k < .16) { g.set(C(['#d8d4e4', '#c41c4a', '#2c7c98'][S() * 3 | 0]), 0); const px = x + S() - .5, pz = z + S() - .5; if (k < .08) g.at(px, .05, pz, 0, S() * 3, PI / 2, () => g.cyl(.045, .045, .16, 10)); else g.at(px, .012, pz, 0, S() * 3, 0, () => g.box(0, 0, 0, .3, .012, .22)); }
     else if (T === 2 && k < .4) for (let i = 0; i < 2; i++) { g.set(C('#3c3a70'), 2); const e = .05 + S() * .1; g.at(x + S() * 1.6 - .8, e * .5, z + S() * 1.6 - .8, S() * 3, S() * 3, 0, () => g.box(0, 0, 0, e * 1.6, e, e * 1.2, e * .2)); }

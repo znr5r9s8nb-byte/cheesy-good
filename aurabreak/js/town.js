@@ -35,6 +35,7 @@ const TOWN = {
   HON: '#cfae74', LIM: '#b7a688', PAL: '#d9d0bc', BRK: '#8a4234', BR2: '#6e3a34', CHU: '#a2947a',
   /* ---- who stands where ---- */
   layout(L) {
+    if (L.def.open) { this.stopped = STOPPED; this.houses = L.houses; return; }
     this.stopped = L.def.stopped || STOPPED; if (L.i === 4) return LBORO.layout();
     const H = this.houses = [], R0 = seeded(1884), add = (x0, z0, x1, z1, h, kind, col, mat, ax, f, o = {}) => H.push({ x0, z0, x1, z1, h, kind, col, mat, ax, f, id: H.length, ...o });
     const row = (ax, a0, a1, b0, b1, f, pick0) => { let a = a0, i = 0; while (a < a1 - .5) { let w = 5 + (R0() * 3 | 0); if (a1 - a - w < 4.5) w = a1 - a; const st = pick0[i++ % pick0.length], s = { st: ['shop', this.LIM, 22], ho: ['home', this.HON, 22], br: ['shop', this.BRK, 4], bh: ['home', this.BR2, 4], cr: ['shop', this.PAL, 0] }[st], h = 3.3 + (R0() < .55 ? 2 : 1) * 2.75 + .5; add(ax === 'x' ? a : b0, ax === 'x' ? b0 : a, ax === 'x' ? a + w : b1, ax === 'x' ? b1 : a + w, h, ...s, ax, f); a += w; } };
@@ -52,7 +53,7 @@ const TOWN = {
   /* ---- one cell of wall, and boarded openings ---- */
   wall(L, g, x, z, k, n, mx, mz) {
     if (L.i === 4 && LBORO.wall(L, g, x, z, k, n, mx, mz, this.at(mx, mz))) return;
-    const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]], W = q => q === K.WALL || q === K.WIN, st = this.at(mx, mz), c = C(st.col), tint = st.kind === 'sess' || st.kind === 'church' ? 1 : .94;
+    const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]], W = q => q === K.WALL || q === K.WIN, st = this.at(mx, mz); if (st.kind === 'mill' || st.kind === 'ruin') return; const c = C(st.col), tint = st.kind === 'sess' || st.kind === 'church' ? 1 : .94;
     if (k === K.WALL) sides.forEach((d, s) => { if (W(n[s]) || !n[s]) return; const a = mx + d[0], b = mz + d[1], px = d[1] ? 1 : 0, pz = d[0] ? 1 : 0; g.set(c.map(v => v * tint), st.mat); g.poly([[a - px, 0, b - pz], [a + px, 0, b + pz], [a + px, WH, b + pz], [a - px, WH, b - pz]], mx, 1, mz); g.set(C('#6a6252'), 0); g.box(a + d[0] * .03, .16, b + d[1] * .03, d[0] ? .1 : 2, .32, d[1] ? .1 : 2); if (st.kind === 'wall') { g.set(C('#a39880'), 0); g.box(a - d[0] * .2, WH + .06, b - d[1] * .2, d[0] ? .7 : 2, .16, d[1] ? .7 : 2); } });
     else {
       const w = L.wins.find(q => q.ci === L.I(x, z)), ax = w.dx, B = (y0, y1, e = 0) => ax ? g.b2(mx - 1 - e, y0, mz - 1, mx + 1 + e, y1, mz + 1) : g.b2(mx - 1, y0, mz - 1 - e, mx + 1, y1, mz + 1 + e); g.set(c, st.mat); B(0, .7); B(2.4, WH); g.set(C('#8f856e'), 0); B(.66, .76, .06); B(2.34, 2.5, .05); for (const s of [-1, 1]) ax ? g.box(mx, WH / 2, mz + s * .93, 2.08, WH, .16) : g.box(mx + s * .93, WH / 2, mz, .16, WH, 2.08);
@@ -78,7 +79,7 @@ const TOWN = {
   /* ---- upper storeys ---- */
   house(L, g, h, S) {
     const w = h.x1 - h.x0, d = h.z1 - h.z0, cx = (h.x0 + h.x1) / 2, cz = (h.z0 + h.z1) / 2, face = (s, fn) => { const q = { n: [cx, h.z0, PI, w], s: [cx, h.z1, 0, w], e: [h.x1, cz, -PI / 2, d], w: [h.x0, cz, PI / 2, d] }[s]; g.at(q[0], 0, q[1], 0, q[2], 0, () => fn(q[3])); };
-    if (L.i === 4 && LBORO.house(L, g, h, S, face)) return; if (h.kind === 'church') return this.church(g, S); if (h.kind === 'timber') return this.timber(g, h, face, S);
+    if (L.i === 4 && LBORO.house(L, g, h, S, face)) return; if (L.def.open && OPEN.house(L, g, h, S, face)) return; if (h.kind === 'church') return h.dx ? g.at(h.dx, 0, h.dz, 0, 0, 0, () => this.church(g, S)) : this.church(g, S); if (h.kind === 'timber') return this.timber(g, h, face, S);
     g.set(C(h.col), h.mat); g.box(cx, (WH + h.h) / 2, cz, w, h.h - WH, d);
     if (h.kind === 'sess') {
       for (const s of h.f) face(s, W2 => { const n = 3, b = W2 / n; for (let i = 0; i < n; i++) { const x = -W2 / 2 + b * (i + .5); this.gothic(g, x, 5.1, 1.7, 8, { m: 1, lit: s === 'e' && i === 1, glass: s === 'e' && i === 1 ? '#7a4c20' : 0 }); } g.set(C('#e0c48c'), 0); for (const y of [WH + .1, 4.6, 10.4]) g.box(0, y, .1, W2 + .2, .2, .24); for (let i = 0; i < W2 / 1.5; i++) g.box(-W2 / 2 + .4 + i * 1.5, 11.95, -.15, .85, .9, .4); });
@@ -86,8 +87,8 @@ const TOWN = {
       face('e', () => { this.clock(g, -3.33, 9.55, .78, '#f2ecd8', '#16130f'); }); face('s', () => this.clock(g, 0, 9.7, .78, '#f2ecd8', '#16130f')); g.set(C('#4a4c52'), 0); g.box(cx, 11.55, cz, w - .6, .1, d - .6); return;
     }
     const st = Math.max(1, Math.round((h.h - WH - .5) / 2.75));
-    for (const s of h.f) face(s, W2 => { const n = Math.max(1, Math.round(W2 / 2.5)), b = W2 / n; for (let j = 0; j < st; j++) for (let i = 0; i < n; i++) { const lit = S() < .13, bay = j === 0 && i === 0 && n > 1 && h.id % 4 === 1; this.sash(g, -W2 / 2 + b * (i + .5), WH + 1.55 + j * 2.75, 1.05, j ? 1.35 : 1.65, lit, h.mat === 4 ? '#c8bca0' : '#ddd2b8', bay); } g.set(C(h.mat === 4 ? '#b8a88c' : '#ddd0b0'), 0); g.box(0, WH + .1, .06, W2, .16, .16); g.box(0, h.h - .12, .16, W2, .24, .36); for (let i = 0; i < W2 / .55; i++) g.box(-W2 / 2 + .28 + i * .55, h.h - .32, .1, .16, .18, .2); g.set(C('#2a2c30'), 15); g.tube([W2 / 2 - .12, .3, .12], [W2 / 2 - .12, h.h - .3, .12], .05, .05, 6); });
-    if (h.kind === 'bank') { /* steep stone gables and a corner turret */ for (const s of 'ns') face(s, W2 => { for (const x of [-W2 / 4, W2 / 4]) { g.set(C(h.col), 22); g.poly([[x - 1.9, h.h, .05], [x + 1.9, h.h, .05], [x, h.h + 3.6, .05]], x, h.h, -5); g.box(x, h.h + .7, -.9, 2.6, 1.4, 1.8); this.gothic(g, x, h.h + .3, .9, h.h + 1.1, {}); for (const q of [-1, 1]) { g.set(C('#e0c48c'), 0); g.at(x + q * 1.9, h.h - .4, .05, 0, 0, 0, () => g.cyl(.2, .02, 2, 6)); } } }); g.set(C(h.col), 22); g.at(18.4, WH, 52.4, 0, 0, 0, () => { g.cyl(1.7, 1.7, 9, 12); g.set(C('#4e545c'), 3); g.cyl(2, .02, 4.6, 12, 9); }); }
+    for (const s of h.f) face(s, W2 => { const n = Math.max(1, Math.round(W2 / 2.5)), b = W2 / n; for (let j = 0; j < st; j++) for (let i = 0; i < n; i++) { const lit = S() < .13, bay = j === 0 && i === 0 && n > 1 && h.id % 4 === 1; this.sash(g, -W2 / 2 + b * (i + .5), WH + 1.55 + j * 2.75, 1.05, j ? 1.35 : 1.65, lit, h.mat === 4 ? '#c8bca0' : '#ddd2b8', bay); } g.set(C(h.mat === 4 ? '#b8a88c' : '#ddd0b0'), 0); g.box(0, WH + .1, .06, W2, .16, .16); g.box(0, h.h - .12, .16, W2, .24, .36); const dn = this.lite || .55; for (let i = 0; i < W2 / dn; i++) g.box(-W2 / 2 + dn / 2 + i * dn, h.h - .32, .1, .16, .18, .2); g.set(C('#2a2c30'), 15); g.tube([W2 / 2 - .12, .3, .12], [W2 / 2 - .12, h.h - .3, .12], .05, .05, 6); });
+    if (h.kind === 'bank') { /* steep stone gables and a corner turret */ for (const s of 'ns') face(s, W2 => { for (const x of [-W2 / 4, W2 / 4]) { g.set(C(h.col), 22); g.poly([[x - 1.9, h.h, .05], [x + 1.9, h.h, .05], [x, h.h + 3.6, .05]], x, h.h, -5); g.box(x, h.h + .7, -.9, 2.6, 1.4, 1.8); this.gothic(g, x, h.h + .3, .9, h.h + 1.1, {}); for (const q of [-1, 1]) { g.set(C('#e0c48c'), 0); g.at(x + q * 1.9, h.h - .4, .05, 0, 0, 0, () => g.cyl(.2, .02, 2, 6)); } } }); g.set(C(h.col), 22); g.at(h.x0 + .4, WH, h.z0 + .4, 0, 0, 0, () => { g.cyl(1.7, 1.7, 9, 12); g.set(C('#4e545c'), 3); g.cyl(2, .02, 4.6, 12, 9); }); }
     this.roof(g, h, Math.min(3, (h.ax === 'x' ? d : w) * .3), h.id % 3 ? '#4a4c54' : '#7a4636');
     const ry = h.h + Math.min(3, (h.ax === 'x' ? d : w) * .3) - .7; if (h.ax === 'x') this.chimney(g, h.x1 - .6, ry, cz, S); else this.chimney(g, cx, ry, h.z1 - .6, S, h.mat === 22 ? '#a89a7c' : '#7a4034');
   },
@@ -97,7 +98,7 @@ const TOWN = {
       if (o) { const n = Math.round(W2 / 2.7), b = W2 / n; for (let i = 0; i < n; i++) { const x = -W2 / 2 + b * (i + .5); g.set(C('#c8b8a8'), 0); g.at(x, 4.25, .1, 0, 0, 0, () => g.ball(0, 0, 0, .85, 12, .35, .55)); const lit = S() < .3; g.set(C(bk), 0); g.box(x, 5.15, .32, 1.76, 1.62, .5, .03); g.set(C(lit ? '#7e4e22' : '#26343e'), lit ? 12 : 15); g.box(x, 5.15, .575, 1.6, 1.44, .02); g.set(C('#efe9da'), 0); for (const u of [-.4, 0, .4]) g.box(x + u, 5.15, .6, .06, 1.44, .04); g.box(x, 5.5, .6, 1.6, .06, .04); }
         for (const x of [-W2 / 4, W2 / 4]) { const G2 = 2.5; g.set(C(h.col), 0); g.poly([[x - G2, y1 - .2, .12], [x + G2, y1 - .2, .12], [x, y1 + 2.7, .12]], x, y1, -5); g.set(C(bk), 0); for (const q of [-1, 1]) { g.tube([x + q * G2, y1 - .25, .2], [x, y1 + 2.75, .2], .13, .13, 5); for (let i = 0; i < 3; i++) g.box(x + q * (.35 + i * .7), y1 + 1.15 - i * .42, .16, .13, 2.5 - i * .84, .08); } g.box(x, y1 - .1, .16, G2 * 2, .18, .1); g.set(C('#6e4032'), 3); for (const q of [-1, 1]) g.poly([[x, y1 + 2.8, .45], [x + q * (G2 + .3), y1 - .4, .45], [x + q * (G2 + .3), y1 - .4, -3.6], [x, y1 + 2.8, -3.6]], x, y1 - 3, -1); } }
       else { g.set(C(h.col), 0); g.poly([[-W2 / 2 - .3, y1, .05], [W2 / 2 + .3, y1, .05], [0, y1 + 4.6, .05]], 0, y1, -5); g.set(C(bk), 0); for (let i = -5; i <= 5; i++) g.box(i * .85, y1 + (4.5 - Math.abs(i) * .78) / 2, .1, .13, 4.4 - Math.abs(i) * .78, .08); for (const q of [-1, 1]) g.tube([q * (W2 / 2 + .4), y1 - .1, .12], [0, y1 + 4.75, .12], .15, .15, 5); } }); });
-    this.roof(g, { ...h, x0: h.x0 - .3, x1: h.x1 + .3, h: y1, mat: 0 }, 4.7, '#6e4032', .5); g.set(C('#3a4048'), 15); g.at(17, y1 + 4.5, 30, 0, 0, 0, () => { g.cyl(.5, .45, 1.2, 10); g.cyl(.75, .75, .14, 10, 1.4); }); this.chimney(g, 17, y1 + 4, 37, S);
+    this.roof(g, { ...h, x0: h.x0 - .3, x1: h.x1 + .3, h: y1, mat: 0 }, 4.7, '#6e4032', .5); g.set(C('#3a4048'), 15); g.at((h.x0 + h.x1) / 2, y1 + 4.5, (h.z0 + h.z1) / 2, 0, 0, 0, () => { g.cyl(.5, .45, 1.2, 10); g.cyl(.75, .75, .14, 10, 1.4); }); this.chimney(g, (h.x0 + h.x1) / 2, y1 + 4, h.z1 - 1, S);
   },
   pinnacle(g, x, y, z, h, w = .8) { g.set(C('#b0a285'), 0); g.box(x, y + h * .2, z, w, h * .4, w); g.box(x, y + h * .4, z, w * 1.25, .16, w * 1.25); g.at(x, y + h * .42, z, 0, PI / 4, 0, () => g.cyl(w * .66, .03, h * .6, 4)); for (let i = 1; i < 4; i++) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) g.ball(x + a * w * .4 * (1 - i * .24), y + h * (.42 + i * .13), z + b * w * .4 * (1 - i * .24), .09, 5); g.ball(x, y + h * 1.03, z, .13, 6); },
   church(g, S) {
@@ -123,8 +124,8 @@ const TOWN = {
   /* ---- street level detail; (x,z) on the wall, d pointing out ---- */
   dress(L, g, x, z, d, S) {
     const h = this.at(x - d[0] * .5, z - d[1] * .5), i = Math.round((d[0] ? z : x) / 2); g.at(x, 0, z, 0, this.yaw(d), 0, () => {
-      if (L.i === 4 && LBORO.dress(L, g, h, S, i)) return;
-      if (h.kind === 'church') { if (Math.abs(x - 36) < 3) return; this.gothic(g, 0, .9, 1.1, 1.9, { glass: '#4a4234', t: .09 }); g.set(C(this.CHU), 22); if (i % 2) g.b2(.75, 0, 0, 1, WH, .3); return; }
+      if (L.i === 4 && LBORO.dress(L, g, h, S, i) || L.def.open && OPEN.dress(L, g, h, S, i)) return;
+      if (h.kind === 'church') { if (Math.abs(x - 36 - (h.dx || 0)) < 3 && d[1] > 0) return; this.gothic(g, 0, .9, 1.1, 1.9, { glass: '#4a4234', t: .09 }); g.set(C(this.CHU), 22); if (i % 2) g.b2(.75, 0, 0, 1, WH, .3); return; }
       if (h.kind === 'sess') { this.gothic(g, 0, .3, 1.55, 1.45, { t: .12, rim: '#e0c48c', glass: '#1e1a16', sill: 0 }); return; }
       if (h.kind === 'wall') { if (S() < .6) L.crown(g, S() - .5, 1.2 + S() * 1.6, .05, .55, '#2f4a30', S, 26); return; }
       if (h.kind === 'home' || h.kind === 'bh' || h.kind === 'bank') { if ((i + h.id) % 3 === 0) { g.set(C('#d0c4a4'), 0); g.box(0, 1.35, .05, 1.35, 2.7, .12); g.set(C(['#1c2a24', '#4a1c1c', '#1c2438', '#2a2a2c'][h.id % 4]), 0); g.box(0, 1.1, .12, 1, 2.1, .06); g.set(C('#7a4c20'), 12); g.box(0, 2.38, .12, .9, .26, .02); g.set(C('#141a18'), 0); for (const u of [-.22, .22]) for (const y of [.6, 1.5]) g.box(u, y, .155, .32, .65, .015); g.set(C('#d8b04a'), 15); g.ball(.36, 1.1, .18, .04, 8); g.set(C('#8f856e'), 0); g.box(0, .08, .25, 1.5, .16, .5); } else this.sash(g, 0, 1.6, 1.05, 1.6, S() < .15); return; }
@@ -151,7 +152,7 @@ const TOWN = {
   },
   mill(g, x, z) { /* Money's Mill: the tapering tower by the yard, sails long gone */ g.set(C('#7c5446'), 4); g.at(x, 0, z, 0, 0, 0, () => { g.lathe([[0, 5.2], [21, 3.2], [21.3, 3.5], [21.6, 3.5], [21.6, .001]], 24); g.set(C('#e6dfcc'), 0); g.lathe([[21.6, 3.6], [22.1, 3.7], [23.6, 3], [24.8, 1.7], [25.4, .4], [26.2, .1], [26.3, .001]], 18); }); for (let i = 0; i < 6; i++) { const y = 2 + i * 3.3, r = 5.2 - y * .095; for (const a of [PI / 2, PI / 2 + .9 * (i % 2 ? 1 : -1)]) g.at(x - Math.sin(a) * r, 0, z + Math.cos(a) * r, 0, a, 0, () => this.sash(g, 0, y, 1.1, 1.5, i === 4, '#d8ceb4')); } },
   scenery(L, g, S) {
-    if (L.i === 4) return LBORO.scenery(L, g, S);
+    if (L.i === 4) return LBORO.scenery(L, g, S); if (L.def.open) return OPEN.scenery(L, g, S);
     for (const h of this.houses) this.house(L, g, h, S); for (const t of L.things) this.thing(L, g, t, S); this.mill(g, 83, 47);
     g.set(C('#39402c'), 7); g.poly([[-300, -.14, -300], [380, -.14, -300], [380, -.14, 380], [-300, -.14, 380]], 0, -9, 0);
     /* rooftops out to the edge of town */
@@ -163,7 +164,7 @@ const TOWN = {
   },
   /* ---- lightning on the spire; returns the light for this frame ---- */
   bolt(L) {
-    let th = L.th; if (G.dark > 0) { const k = Math.min(1, G.dark) * .5; th = { ...th, amb: th.amb.map(v => v * (1 - k)), sunC: th.sunC.map(v => v * (1 - k * 1.1)) }; } if (!(G.bolt > 0) || !L.def.bolt) return th; const [bx, by, bz] = L.def.bolt, k = G.bolt * 2; if (G.bolt > .22) for (let i = 0, x = bx + 9, y = by + 49; i < 6; i++) { const nx = i === 5 ? bx : lerp(bx + 9, bx, (i + 1) / 6) + rnd(-3, 3), ny = lerp(by + 49, by, (i + 1) / 6); R.P('glow', x, y, bz, .7, nx, ny, bz, 5, C('#bfe8ff')); x = nx; y = ny; }
+    let th = L.def.open ? OPEN.theme() : L.th; if (G.dark > 0) { const k = Math.min(1, G.dark) * .5; th = { ...th, amb: th.amb.map(v => v * (1 - k)), sunC: th.sunC.map(v => v * (1 - k * 1.1)) }; } if (!(G.bolt > 0) || !L.def.bolt) return th; const [bx, by, bz] = L.def.bolt, k = G.bolt * 2; if (G.bolt > .22) for (let i = 0, x = bx + 9, y = by + 49; i < 6; i++) { const nx = i === 5 ? bx : lerp(bx + 9, bx, (i + 1) / 6) + rnd(-3, 3), ny = lerp(by + 49, by, (i + 1) / 6); R.P('glow', x, y, bz, .7, nx, ny, bz, 5, C('#bfe8ff')); x = nx; y = ny; }
     if (SET.flash) th = { ...th, amb: th.amb.map((v, i) => v + [.22, .28, .34][i] * k) }; return th;
   },
   /* ---- the market bell and the signal lever ---- */
@@ -180,7 +181,7 @@ const TOWN = {
   /* ---- extra meshes and signs ---- */
   signs(sign) { LBORO.signs(sign); sign('sNgate', 'NORTHGATE', '#e8e4d8', '#15181a', 0); sign('sSgate', 'SOUTHGATE', '#e8e4d8', '#15181a', 0); sign('sMkt', 'MARKET PLACE', '#e8e4d8', '#15181a', 0); sign('sBull', 'THE BLACK BULL', '#16110f', '#e0b04a', 0); sign('sTime', 'TIME & AGAIN', '#1c3a34', '#e8dcb8', 0); sign('sYard', 'MONEY’S YARD', '#e8e4d8', '#15181a', 0); },
   meshes(M) {
-    LBORO.meshes(M);
+    LBORO.meshes(M); OPEN.meshes(M);
     M('bellM', g => { g.set([1, 1, 1], 15); g.lathe([[0, .001], [0, .5], [.03, .56], [.09, .55], [.2, .43], [.42, .33], [.66, .29], [.78, .22], [.84, .1], [.85, .001]], 24); g.lathe([[.12, .54], [.14, .56], [.16, .52]], 24); g.box(0, .92, 0, .1, .18, .1, .02); g.ball(0, -.02, 0, .1, 10); });
     M('bellpost', g => { g.set(C('#8a7f6a'), 22); g.box(0, .15, 0, 1.5, .3, .9); g.set(C('#4a3424'), 1); for (const s of [-1, 1]) { g.box(s * .6, 1.25, 0, .16, 2.3, .16); g.tube([s * .6, 1.75, 0], [s * .22, 2.15, 0], .05, .05, 6); } g.box(0, 2.2, 0, 1.7, .16, .2); g.set(C('#6a4034'), 3); for (const s of [-1, 1]) g.poly([[-1, 2.8, 0], [1, 2.8, 0], [1, 2.32, s * .55], [-1, 2.32, s * .55]], 0, 2, 0); g.set(C('#c8b48a'), 0); g.tube([.1, 1.5, 0], [.12, .8, .02], .018, .018, 5); });
     M('sigbox', g => { g.set(C('#5a1c1c'), 0); g.box(0, .35, 0, .9, .7, .6, .04); g.set(C('#d8d0b8'), 0); g.box(0, .72, 0, 1, .06, .7, .02); g.set(C('#1a1816'), 15); for (const s of [-1, 1]) g.box(s * .3, 1, 0, .05, .7, .05); });
@@ -217,7 +218,7 @@ const ERA = {
   roll(n) { if (G.lvi === 4) return LBORO.roll(n); const e = G.eff, r = Math.random(), k = e >= 3 ? Math.min(.2, .07 + (e - 3) * .02) : 0, l = e >= 2 ? Math.min(.14, .06 + (e - 2) * .015) : 0, w = e >= 5 ? .07 : 0; if (r < k && n('knight') < 5) return 'knight'; if (r < k + l && n('lamp') < 4) return 'lamp'; if (r < k + l + w && n('warden') < 2) return 'warden'; return null; },
   /* one line the first time each turns up in a run */
   hello(t) { const M = G.lvi === 4 ? LBORO.met : this.met; G.met = G.met || {}; if (G.lvi < 3 || G.met[t] || !M[t]) return; G.met[t] = 1; G.hello = (G.hello || []); G.hello.push(M[t]); },
-  tick(dt) { if ((G.helloT = (G.helloT || 0) - dt) < 0 && G.hello && G.hello.length && G.state === 'fight') { G.helloT = 1; SAY.tip(...G.hello.shift()); } if (G.bolt > 0) G.bolt -= dt; if (G.lvi === 4) LBORO.tick(dt); },
+  tick(dt) { if ((G.helloT = (G.helloT || 0) - dt) < 0 && G.hello && G.hello.length && (G.state === 'fight' || G.open)) { G.helloT = 1; SAY.tip(...G.hello.shift()); } if (G.bolt > 0) G.bolt -= dt; if (G.lvi === 4) LBORO.tick(dt); },
   hit(e, d, crit, how) { /* returns damage left after armour */
     if (e.type !== 'knight' || how === 'boom2' || G.insta > 0) return d; if (crit && !e.bare) { if (how === 'boom') return d; e.bare = 1; A.hit('clang', { x: e.x, z: e.z, far: 12 }); const h = headOf(e); sparks(h[0], h[1], h[2], C('#ffe2a0'), 10, 8, .1); CASES.push && (e.helmT = 0); word('gan', h[0], h[1] + .5, h[2], .6); e.stag = .5; return d * .15; } return crit ? d * 1.25 : d * .5;
   },

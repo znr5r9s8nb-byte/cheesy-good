@@ -247,7 +247,7 @@ const settle = (o, p, dt, k = 13) => o.pz = o.pz ? lerpPose(o.pz, p, 1 - Math.ex
 function drawHuman(o, p, L) {
   const F = o.flash || 0, D = o.dis || 0, w = L.w || 1, dr = (n, m, c, mat = 11, gl = 0) => R.draw(n, m, c, mat, F, gl, 0, D);
   const cl = (n, m, c) => R.draw(n, m, c, 17, F, 0, 0, D);
-  const root = o.fall ? X(X(IDENT, o.x, o.y, o.z, 0, o.yaw, 0), 0, .1 * Math.abs(o.fall), 0, o.fall * 1.42, 0, 0, o.s) : X(IDENT, o.x, o.y, o.z, 0, o.yaw, 0, o.s), hip = X(root, 0, .92 + p.y, 0, 0, p.tw * .4, p.roll);
+  const root = o.fall ? X(X(IDENT, o.x, o.y, o.z, 0, o.yaw, 0), 0, .1 * Math.abs(o.fall), 0, o.fall * 1.42, 0, 0, o.s) : o.flip ? X(X(X(IDENT, o.x, o.y + .95, o.z, 0, o.yaw, 0), 0, 0, 0, -o.flip, 0, 0), 0, -.95, 0, 0, 0, 0, o.s) : X(IDENT, o.x, o.y, o.z, 0, o.yaw, 0, o.s), hip = X(root, 0, .92 + p.y, 0, 0, p.tw * .4, p.roll);
   cl('pelvis', X(hip, 0, 0, 0, 0, 0, 0, w, 1, w), L.pants); if (L.belt) cl('belt', X(hip, 0, .06, 0, 0, 0, 0, w, 1, w), L.belt);
   const tor = X(hip, 0, .06, 0, -p.lean, p.tw * .6, 0); const sk = (n, m, c) => R.draw(n, m, c, L.gaunt ? 20 : 11, F, 0, 0, D); if (L.bare) sk('torsoB', X(tor, 0, 0, 0, 0, 0, 0, w, 1, w), L.top); else cl('torso', X(tor, 0, 0, 0, 0, 0, 0, w, 1, w), L.top); if (L.rag && L.top !== L.skin || L.rag && L.bare) cl('rag', X(hip, 0, 0, 0, p.lean * .1 - .1 * (o.mv || 0) * Math.sin(G.time * 9 + o.x), 0, 0, w, 1, w), L.bare ? L.pants : L.top);
   if (L.chest && !L.bare) dr('chest', X(tor, 0, 0, 0, 0, 0, 0, w, 1, w), L.chest);

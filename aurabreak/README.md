@@ -1,6 +1,6 @@
 # Aurabreak
 
-A first-person survival shooter drawn like a late-night 90s anime, set in two English market towns where the market never closed. Hold out against rounds of the dead from every century, spend points on doors, weapons and tea, and beat the boss of each town. Hits leave wounds, spray and stains; **Settings > Blood** turns all of that off.
+A first-person survival shooter drawn like a late-night 90s anime, set in two English market towns where the market never closed. Roam all of central Sleaford by day and keep the last lantern alight by night, or play the story and endless modes against the dead of every century. Hits leave wounds, spray and stains; **Settings > Blood** turns all of that off.
 
 Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browsers with WebGL 2.
 
@@ -15,16 +15,28 @@ Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browser
 | | Touch | Keyboard and mouse | Controller |
 |---|---|---|---|
 | Move | Left thumb | WASD | Left stick |
+| Jump, double jump | Quick tap on the right | Space | A |
+| Climb | Push into walls and yellow ladders | Same | Same |
 | Aim | Right thumb, anywhere on the right | Mouse, right click to zoom | Right stick, LT |
 | Fire | Automatic when you are on target | Left click | RT |
 | Reload | Automatic, or tap the ammo card with one weapon | R | X |
 | Swap weapon | Tap the ammo card | Q or wheel | Y |
-| Dodge | Dodge button on the left | Space | A |
+| Dodge | Dodge button on the left | Shift | B |
+| Change view | Eye button, top right | V | – |
 | Buy, open | Yellow prompt | E | X |
 
 There are no buttons under the right thumb. If you would rather pull the trigger yourself, **Settings > Firing > Fire button** adds one. Windows repair themselves while you stand next to them, and the blade swings by itself if a Husk reaches you while you reload.
 
-## The loop
+## Open Town
+
+The main mode. One big map of central Sleaford, seen from behind or through your own eyes.
+
+- **By day:** find glowing coal and carry it to Wick, the lantern in the Market Place. Free eight trapped townsfolk, open chests, ride shopping trolleys, race parcels over the rooftops, and look for eighteen bronze roundels, each with a true fact about that spot.
+- **By night:** the dead come for Wick's light. If it goes out, the run ends. Freed townsfolk help: the Butcher throws cleavers, the Lollipop Lady stops traffic, the Bellringer buys you time.
+- **Getting about:** jump, double jump, pull yourself up, climb yellow ladders, bounce on striped awnings, slide down the bunting, and stomp on heads. Every roof can be walked on. Zombies can climb too.
+- If you go down, Wick pulls you back, at the cost of some of his light. Your run saves every dawn. Roundels and best times are kept for good, and roundels unlock outfits.
+
+## Story and Endless
 
 1. **Kill** Husks for points. Headshots pay the most.
 2. **Spend** points on doors, wall weapons, perks, the tombola and the weapon forge. The goal under your health bar, and its marker, always show the best next buy.
@@ -52,6 +64,8 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/game.js` | Player, weapons, enemies, bosses, rounds. Balance numbers are at the top |
 | `js/town.js` | Sleaford, its zombies, and the street-building tools both towns use |
 | `js/lboro.js` | Loughborough, its zombies, General Ludd and the train |
+| `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
+| `js/open.js` | The Open Town: map, townsfolk, day and night, climbing zombies |
 | `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
 | `js/story.js` | Dialogue and camera shots |
@@ -63,6 +77,7 @@ To run it locally, serve this folder with any web server, for example `python3 -
 
 Landmarks are modelled from public photographs and listed-building descriptions. Streets are shortened to play well and shop names are invented. No real people appear.
 
+- **Open Town:** Market Place, St Denys', Northgate, Eastgate, Westgate, Southgate, the River Slea, Navigation Wharf and the Hub, Money's Mill, Cogglesford Mill, the castle, the station and the Bass Maltings, pulled closer together than they really are. Roundel facts come from Wikipedia, Wikivoyage, the Lincolnshire Heritage Explorer and local history sites. The idea of roundels comes from the town's own "When in Sleaford" trail; ours are not in the same places.
 - **Sleaford:** the Market Place under St Denys' Church. Ring the church bell to stun every zombie that hears it.
 - **Loughborough:** the Market Place and Town Hall, Queen's Park, the bell foundry, The Rushes and the Great Central station. Pull the signal and a steam train clears the track. The Carillon is a war memorial, so it stands outside the fighting and cannot be damaged.
 
