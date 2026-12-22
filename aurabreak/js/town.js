@@ -6,7 +6,7 @@
 const STOPPED = [11, 57]; /* every clock in town stopped at the same moment */
 THEME.push({ style: 1, sun: nrm([-.5, .58, .42]), skySun: nrm([.5, .3, -.8]), sunC: [1.06, .95, .76], amb: [.46, .52, .62], rim: [.45, .9, .85], top: C('#050d18'), mid: C('#17394a'), hor: C('#b98a4e'), cl: C('#4c6a74'), cs: C('#12232e'), fog: C('#3c5a5e'), fogP: [24, .0095, .7], ink: C('#060a0c'), ray: .3, puddle: .8, air: 1.2 });
 LEVELS.push({
-  name: 'Sleaford', short: 'Sleaford', jp: '', blurb: 'The town that time forgot. Every clock stopped, and everyone it ever forgot came back.', start: [17, 24], yaw: 0, stage: [35, 40], real: 1,
+  name: 'Sleaford', short: 'Sleaford', jp: '', blurb: 'The town that time forgot. Every clock stopped, and everyone it ever forgot came back.', ch: 0, title: 'Closing time', start: [17, 24], yaw: 0, stage: [35, 40], real: 1, bolt: [36, 46, 19], thumb: [[16.4, 25, .02, .24], ['knight', 'husk', 'lamp', 'warden']],
   plan(L) {
     L.things = []; const ston = '#8a8478';
     L.room(11, 12, 24, 25, 21, '#77716c'); L.room(1, 12, 5, 33, 14, '#4c5054'); L.room(9, 29, 24, 34, 14, '#50545a'); L.room(29, 6, 36, 16, 7, '#5c6a3c'); L.room(29, 20, 36, 34, 21, '#6c6660');
@@ -16,14 +16,14 @@ LEVELS.push({
     for (const w of [[14, 11], [21, 11], [10, 14, 3], [10, 24, 3], [25, 20, 2], [0, 15], [0, 21], [0, 28], [3, 11], [3, 34], [12, 35], [20, 35], [23, 35], [37, 9], [37, 14], [31, 5], [35, 5], [37, 22], [37, 31], [31, 35], [35, 35]]) L.win(...w);
     const T = (k, x, z, o = {}) => { L[/tree|yew|lamp|fountain|cross|phone/.test(k) ? 'tall' : 'low'](x, z); if (!o.off) L.things.push({ k, x: L.world(x, z)[0], z: L.world(x, z)[1], ...o }); };
     /* market place */
-    T('fountain', 14, 16); T('stall', 21, 15, { c: 0 }); T('stall', 22, 15, { c: 1 }); T('stall', 21, 19, { c: 2 }); T('stall', 20, 19, { c: 0 }); T('car', 13, 21, { ry: PI / 2, c: '#7a2a2c' }); T('car', 14, 21, { off: 1 }); T('tree', 23, 12); T('tree', 12, 12); T('lamp', 16, 19); T('lamp', 20, 23); T('phone', 24, 25); T('post', 11, 25);
+    T('fountain', 14, 16); T('stall', 21, 15, { c: 0 }); T('stall', 22, 15, { c: 1 }); T('stall', 21, 19, { c: 2 }); T('stall', 20, 19, { c: 0 }); T('car', 13, 21, { ry: PI / 2, c: '#7a2a2c' }); T('car', 14, 21, { off: 1 }); T('tree', 23, 12); T('tree', 12, 12); T('lamp', 20, 13); T('lamp', 20, 23); T('phone', 24, 25); T('post', 11, 25);
     /* streets */
     T('car', 4, 16, { ry: 0, c: '#3a5a6a' }); T('car', 4, 17, { off: 1 }); T('lamp', 1, 18); T('lamp', 5, 24); T('lamp', 1, 31); T('post', 5, 12); T('barrel', 1, 23); T('barrel', 1, 13);
     T('cross', 16, 31, { dx: 1, dz: 1 }); for (const c of [[17, 31], [16, 32], [17, 32]]) T('cross', ...c, { off: 1 }); T('car', 20, 30, { ry: PI / 2, c: '#c8b88a' }); T('car', 21, 30, { off: 1 }); T('phone', 11, 29); T('lamp', 13, 33); T('lamp', 22, 33);
     /* churchyard and mill yard */
     for (const [x, z] of [[31, 8], [33, 8], [31, 11], [34, 12], [30, 13], [36, 11], [35, 14]]) T('grave', x, z); T('yew', 29, 7); T('yew', 36, 7); T('lamp', 34, 16);
     T('barrel', 30, 22); T('barrel', 31, 22); T('barrel', 34, 33); T('barrel', 29, 29); T('stall', 32, 29, { c: 1 }); T('lamp', 33, 21); for (const c of [[34, 25], [35, 25], [36, 25], [35, 24], [36, 24]]) L.pond(...c);
-    L.put('phoenix', 11, 22, 1); L.put('chai', 5, 28, 3); L.put('gacha', 1, 33, 1); L.put('oolong', 9, 34, 1); L.put('double', 24, 34, 3); L.put('forge', 33, 10, 0); L.put('matcha', 29, 16, 1); L.put('gen', 36, 28, 3);
+    L.put('phoenix', 11, 22, 1); L.put('bell', 19, 12, 2); L.put('chai', 5, 28, 3); L.put('gacha', 1, 33, 1); L.put('oolong', 9, 34, 1); L.put('double', 24, 34, 3); L.put('forge', 33, 10, 0); L.put('matcha', 29, 16, 1); L.put('gen', 36, 28, 3);
     L.gun('buzz', 10, 17, 1); L.gun('drum', 25, 23, 3); L.gun('comet', 0, 25, 1); L.gun('long', 21, 28, 2); L.gun('comet', 28, 9, 1); L.gun('star', 28, 25, 1);
     L.deco('sNgate', 0, 19, 1, 2.7); L.deco('sSgate', 13, 28, 2, 2.7); L.deco('sBull', 24, 28, 2, 2.7); L.deco('sMkt', 14, 26, 0, 2.7); L.deco('sTime', 25, 17, 3, 2.7); L.deco('sYard', 28, 22, 1, 2.7);
   }
@@ -34,7 +34,8 @@ const TOWN = {
   S0: null, houses: [],
   HON: '#cfae74', LIM: '#b7a688', PAL: '#d9d0bc', BRK: '#8a4234', BR2: '#6e3a34', CHU: '#a2947a',
   /* ---- who stands where ---- */
-  layout() {
+  layout(L) {
+    this.stopped = L.def.stopped || STOPPED; if (L.i === 4) return LBORO.layout();
     const H = this.houses = [], R0 = seeded(1884), add = (x0, z0, x1, z1, h, kind, col, mat, ax, f, o = {}) => H.push({ x0, z0, x1, z1, h, kind, col, mat, ax, f, id: H.length, ...o });
     const row = (ax, a0, a1, b0, b1, f, pick0) => { let a = a0, i = 0; while (a < a1 - .5) { let w = 5 + (R0() * 3 | 0); if (a1 - a - w < 4.5) w = a1 - a; const st = pick0[i++ % pick0.length], s = { st: ['shop', this.LIM, 22], ho: ['home', this.HON, 22], br: ['shop', this.BRK, 4], bh: ['home', this.BR2, 4], cr: ['shop', this.PAL, 0] }[st], h = 3.3 + (R0() < .55 ? 2 : 1) * 2.75 + .5; add(ax === 'x' ? a : b0, ax === 'x' ? b0 : a, ax === 'x' ? a + w : b1, ax === 'x' ? b1 : a + w, h, ...s, ax, f); a += w; } };
     add(22, -6, 50, 24, 0, 'church', this.CHU, 22, 'z', '');
@@ -50,6 +51,7 @@ const TOWN = {
   yaw: d => d[1] > 0 ? 0 : d[1] < 0 ? PI : d[0] > 0 ? -PI / 2 : PI / 2,
   /* ---- one cell of wall, and boarded openings ---- */
   wall(L, g, x, z, k, n, mx, mz) {
+    if (L.i === 4 && LBORO.wall(L, g, x, z, k, n, mx, mz, this.at(mx, mz))) return;
     const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]], W = q => q === K.WALL || q === K.WIN, st = this.at(mx, mz), c = C(st.col), tint = st.kind === 'sess' || st.kind === 'church' ? 1 : .94;
     if (k === K.WALL) sides.forEach((d, s) => { if (W(n[s]) || !n[s]) return; const a = mx + d[0], b = mz + d[1], px = d[1] ? 1 : 0, pz = d[0] ? 1 : 0; g.set(c.map(v => v * tint), st.mat); g.poly([[a - px, 0, b - pz], [a + px, 0, b + pz], [a + px, WH, b + pz], [a - px, WH, b - pz]], mx, 1, mz); g.set(C('#6a6252'), 0); g.box(a + d[0] * .03, .16, b + d[1] * .03, d[0] ? .1 : 2, .32, d[1] ? .1 : 2); if (st.kind === 'wall') { g.set(C('#a39880'), 0); g.box(a - d[0] * .2, WH + .06, b - d[1] * .2, d[0] ? .7 : 2, .16, d[1] ? .7 : 2); } });
     else {
@@ -70,13 +72,13 @@ const TOWN = {
     if (bay) { g.set(C('#e8e2d2'), 0); g.box(x, y, .3, w + .5, h + .3, .6, .05); g.set(C(lit ? '#7e4e22' : '#26343e'), lit ? 12 : 15); g.box(x, y, .605, w + .2, h, .02); g.set(C('#efe9da'), 0); for (let i = -1; i <= 1; i++) g.box(x + i * w * .38, y, .63, .06, h, .04); g.box(x, y, .63, w + .2, .06, .04); return; }
     g.set(C(stone), 0); g.box(x, y, .03, w + .26, h + .26, .08); g.box(x, y - h / 2 - .14, .09, w + .4, .1, .2); g.set(C(lit ? '#7a4c20' : '#26343e'), lit ? 12 : 15); g.box(x, y, .075, w, h, .02); g.set(C('#ece6d6'), 0); g.box(x, y, .1, w, .07, .04); g.box(x, y, .1, .045, h, .035); for (const s of [-1, 1]) g.box(x, y + s * h / 4, .1, w, .035, .03);
   },
-  clock(g, x, y, r, face, mark, z = .1) { g.at(x, y, z, PI / 2, 0, 0, () => { g.set(C('#2a2620'), 0); g.cyl(r * 1.12, r * 1.12, .1, 24, -.05); g.set(C(face), 0); g.cyl(r, r, .06, 24, .03); }); g.set(C(mark), 0); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.at(x + Math.sin(a) * r * .84, y + Math.cos(a) * r * .84, z + .1, 0, 0, -a, () => g.box(0, 0, 0, r * (i % 3 ? .05 : .1), r * .2, .03)); } const [H, M] = STOPPED; for (const [a, l, w] of [[(H % 12 + M / 60) / 12 * TAU, .5, .09], [M / 60 * TAU, .76, .06]]) g.at(x, y, z + .13, 0, 0, -a, () => g.box(0, r * l / 2, 0, r * w, r * l, .03)); },
+  clock(g, x, y, r, face, mark, z = .1) { g.at(x, y, z, PI / 2, 0, 0, () => { g.set(C('#2a2620'), 0); g.cyl(r * 1.12, r * 1.12, .1, 24, -.05); g.set(C(face), 0); g.cyl(r, r, .06, 24, .03); }); g.set(C(mark), 0); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.at(x + Math.sin(a) * r * .84, y + Math.cos(a) * r * .84, z + .1, 0, 0, -a, () => g.box(0, 0, 0, r * (i % 3 ? .05 : .1), r * .2, .03)); } const [H, M] = this.stopped || STOPPED; for (const [a, l, w] of [[(H % 12 + M / 60) / 12 * TAU, .5, .09], [M / 60 * TAU, .76, .06]]) g.at(x, y, z + .13, 0, 0, -a, () => g.box(0, r * l / 2, 0, r * w, r * l, .03)); },
   roof(g, h, rh, col, over = .35) { const x = h.ax === 'x', a0 = x ? h.x0 : h.z0, a1 = x ? h.x1 : h.z1, b0 = (x ? h.z0 : h.x0) - over, b1 = (x ? h.z1 : h.x1) + over, m = (b0 + b1) / 2, y = h.h, P = (a, Y, b) => x ? [a, Y, b] : [b, Y, a], c = P((a0 + a1) / 2, y - 3, m); g.set(C(col), 3); for (const b of [b0, b1]) g.poly([P(a0, y - .1, b), P(a1, y - .1, b), P(a1, y + rh, m), P(a0, y + rh, m)], ...c); g.set(C(h.col), h.mat); for (const a of [a0, a1]) g.poly([P(a, y - .1, b0 + over), P(a, y - .1, b1 - over), P(a, y + rh - .05, m)], ...c); g.set(C('#3a3230'), 0); const p = P((a0 + a1) / 2, y + rh, m); g.box(p[0], p[1], p[2], x ? a1 - a0 : .22, .18, x ? .22 : a1 - a0); },
   chimney(g, x, y, z, S, col = '#7a4034') { const h = 1.5 + S() * .7; g.set(C(col), 4); g.box(x, y + h / 2, z, 1, h, .7); g.set(C('#a89a80'), 0); g.box(x, y + h, z, 1.16, .14, .86); g.set(C('#b0623e'), 0); for (const s of [-.28, .28]) g.at(x + s, y + h, z, 0, 0, 0, () => g.cyl(.12, .1, .5, 8)); },
   /* ---- upper storeys ---- */
   house(L, g, h, S) {
     const w = h.x1 - h.x0, d = h.z1 - h.z0, cx = (h.x0 + h.x1) / 2, cz = (h.z0 + h.z1) / 2, face = (s, fn) => { const q = { n: [cx, h.z0, PI, w], s: [cx, h.z1, 0, w], e: [h.x1, cz, -PI / 2, d], w: [h.x0, cz, PI / 2, d] }[s]; g.at(q[0], 0, q[1], 0, q[2], 0, () => fn(q[3])); };
-    if (h.kind === 'church') return this.church(g, S); if (h.kind === 'timber') return this.timber(g, h, face, S);
+    if (L.i === 4 && LBORO.house(L, g, h, S, face)) return; if (h.kind === 'church') return this.church(g, S); if (h.kind === 'timber') return this.timber(g, h, face, S);
     g.set(C(h.col), h.mat); g.box(cx, (WH + h.h) / 2, cz, w, h.h - WH, d);
     if (h.kind === 'sess') {
       for (const s of h.f) face(s, W2 => { const n = 3, b = W2 / n; for (let i = 0; i < n; i++) { const x = -W2 / 2 + b * (i + .5); this.gothic(g, x, 5.1, 1.7, 8, { m: 1, lit: s === 'e' && i === 1, glass: s === 'e' && i === 1 ? '#7a4c20' : 0 }); } g.set(C('#e0c48c'), 0); for (const y of [WH + .1, 4.6, 10.4]) g.box(0, y, .1, W2 + .2, .2, .24); for (let i = 0; i < W2 / 1.5; i++) g.box(-W2 / 2 + .4 + i * 1.5, 11.95, -.15, .85, .9, .4); });
@@ -121,6 +123,7 @@ const TOWN = {
   /* ---- street level detail; (x,z) on the wall, d pointing out ---- */
   dress(L, g, x, z, d, S) {
     const h = this.at(x - d[0] * .5, z - d[1] * .5), i = Math.round((d[0] ? z : x) / 2); g.at(x, 0, z, 0, this.yaw(d), 0, () => {
+      if (L.i === 4 && LBORO.dress(L, g, h, S, i)) return;
       if (h.kind === 'church') { if (Math.abs(x - 36) < 3) return; this.gothic(g, 0, .9, 1.1, 1.9, { glass: '#4a4234', t: .09 }); g.set(C(this.CHU), 22); if (i % 2) g.b2(.75, 0, 0, 1, WH, .3); return; }
       if (h.kind === 'sess') { this.gothic(g, 0, .3, 1.55, 1.45, { t: .12, rim: '#e0c48c', glass: '#1e1a16', sill: 0 }); return; }
       if (h.kind === 'wall') { if (S() < .6) L.crown(g, S() - .5, 1.2 + S() * 1.6, .05, .55, '#2f4a30', S, 26); return; }
@@ -133,7 +136,8 @@ const TOWN = {
   /* ---- things standing about ---- */
   thing(L, g, t, S) {
     const { x, z } = t; g.at(x, 0, z, 0, t.ry || 0, 0, () => {
-      if (t.k === 'stall') { const c = ['#a8222c', '#1f5a4a', '#24487a'][t.c || 0]; g.set(C('#6a4a30'), 1); g.box(0, .9, 0, 1.9, .1, 1.5); g.box(0, .5, -.6, 1.8, .8, .05); for (const a of [-.88, .88]) for (const b of [-.68, .68]) g.tube([a, 0, b], [a, 2.5 + (b < 0 ? .25 : 0), b], .035, .035, 6); for (let i = 0; i < 8; i++) { g.set(C(i % 2 ? '#e6dcc4' : c), 17); const u = -1.05 + i * .2625; g.poly([[u, 2.8, -.85], [u + .2625, 2.8, -.85], [u + .2625, 2.4, .95], [u, 2.4, .95]], 0, 0, 0); g.poly([[u, 2.4, .95], [u + .2625, 2.4, .95], [u + .2625, 2.18, .97], [u, 2.18, .97]], 0, 2.3, 0); } for (let i = 0; i < 9; i++) { g.set(C(['#8a9a3a', '#b8542a', '#c89a3a', '#7a2a3a'][i % 4]), 0); g.ball(-.75 + (i % 5) * .37, 1.05, -.3 + (i / 5 | 0) * .5, .13, 7); } }
+      if (L.i === 4 && LBORO.thing(L, g, t, S)) return;
+      if (t.k === 'stall') { const c = t.y ? '#d8a02a' : ['#b8242e', '#1f6a54', '#2a5490'][t.c || 0]; g.set(C('#6a4a30'), 1); g.box(0, .9, 0, 1.9, .1, 1.5); g.box(0, .5, -.6, 1.8, .8, .05); for (const a of [-.88, .88]) for (const b of [-.68, .68]) g.tube([a, 0, b], [a, 2.5 + (b < 0 ? .25 : 0), b], .035, .035, 6); for (let i = 0; i < 8; i++) { g.set(C(i % 2 ? '#e6dcc4' : c), 17); const u = -1.05 + i * .2625; g.poly([[u, 2.8, -.85], [u + .2625, 2.8, -.85], [u + .2625, 2.4, .95], [u, 2.4, .95]], 0, 0, 0); g.poly([[u, 2.4, .95], [u + .2625, 2.4, .95], [u + .2625, 2.18, .97], [u, 2.18, .97]], 0, 2.3, 0); } for (let i = 0; i < 9; i++) { g.set(C(['#8a9a3a', '#b8542a', '#c89a3a', '#7a2a3a'][i % 4]), 0); g.ball(-.75 + (i % 5) * .37, 1.05, -.3 + (i / 5 | 0) * .5, .13, 7); } }
       else if (t.k === 'car') { /* a tired old saloon, two cells long */ g.at(0, 0, -(t.ry ? 1 : -1), 0, 0, 0, () => { const c = C(t.c); g.set(c, 6); g.box(0, .62, 0, 1.62, .52, 3.8, .1); g.set(c.map(v => v * .92), 6); g.box(0, 1.12, .15, 1.4, .5, 1.9, .16); g.set(C('#1a242a'), 15); g.box(0, 1.12, .15, 1.43, .34, 1.6, .05); g.box(0, 1.12, .15, 1.2, .34, 1.95, .05); g.set(C('#c8c4b8'), 15); for (const s of [-1, 1]) g.box(0, .48, s * 1.92, 1.6, .12, .08); for (const a of [-.78, .78]) for (const b of [-1.2, 1.2]) g.at(a, .32, b, 0, 0, PI / 2, () => { g.set(C('#14120f'), 0); g.cyl(.32, .32, .2, 12, -.1); g.set(C('#a8a49a'), 15); g.cyl(.16, .16, .22, 10, -.11); }); g.set(C('#e8dcb0'), 0); for (const s of [-.55, .55]) g.box(s, .68, -1.91, .3, .18, .04); g.set(C('#7a1410'), 0); for (const s of [-.6, .6]) g.box(s, .7, 1.91, .24, .16, .04); g.set(C('#4a3a28'), 7); }); }
       else if (t.k === 'post') { g.set(C('#a81c20'), 0); g.cyl(.36, .36, 1.35, 14); g.cyl(.42, .3, .16, 14, 1.35); g.set(C('#141210'), 0); g.cyl(.4, .4, .18, 14); g.box(0, 1.15, -.35, .3, .05, .06); }
       else if (t.k === 'phone') { g.set(C('#a01a1e'), 0); g.box(0, 1.2, 0, .95, 2.4, .95, .04); g.box(0, 2.5, 0, 1, .2, 1, .06); g.set(C('#caa05a'), 12); g.box(0, 2.28, 0, .7, .16, .97); g.box(0, 2.28, 0, .97, .16, .7); g.set(C('#5a7078'), 15); g.box(0, 1.2, 0, .74, 1.7, .97); g.box(0, 1.2, 0, .97, 1.7, .74); g.set(C('#a01a1e'), 0); for (let i = 0; i < 7; i++) { g.box(0, .45 + i * .25, 0, .98, .04, .98); } for (const a of [-.18, .18]) { g.box(a, 1.2, 0, .04, 1.7, .985); g.box(0, 1.2, a, .985, 1.7, .04); } L.lamps.push([x, 1.8, z, 4, [.8, .5, .24]]); }
@@ -147,8 +151,9 @@ const TOWN = {
   },
   mill(g, x, z) { /* Money's Mill: the tapering tower by the yard, sails long gone */ g.set(C('#7c5446'), 4); g.at(x, 0, z, 0, 0, 0, () => { g.lathe([[0, 5.2], [21, 3.2], [21.3, 3.5], [21.6, 3.5], [21.6, .001]], 24); g.set(C('#e6dfcc'), 0); g.lathe([[21.6, 3.6], [22.1, 3.7], [23.6, 3], [24.8, 1.7], [25.4, .4], [26.2, .1], [26.3, .001]], 18); }); for (let i = 0; i < 6; i++) { const y = 2 + i * 3.3, r = 5.2 - y * .095; for (const a of [PI / 2, PI / 2 + .9 * (i % 2 ? 1 : -1)]) g.at(x - Math.sin(a) * r, 0, z + Math.cos(a) * r, 0, a, 0, () => this.sash(g, 0, y, 1.1, 1.5, i === 4, '#d8ceb4')); } },
   scenery(L, g, S) {
+    if (L.i === 4) return LBORO.scenery(L, g, S);
     for (const h of this.houses) this.house(L, g, h, S); for (const t of L.things) this.thing(L, g, t, S); this.mill(g, 83, 47);
-    g.set(C('#39402c'), 7); g.poly([[-300, -.05, -300], [380, -.05, -300], [380, -.05, 380], [-300, -.05, 380]], 0, -9, 0);
+    g.set(C('#39402c'), 7); g.poly([[-300, -.14, -300], [380, -.14, -300], [380, -.14, 380], [-300, -.14, 380]], 0, -9, 0);
     /* rooftops out to the edge of town */
     for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + S() * .1, r = 74 + S() * 70, x = 36 + Math.cos(a) * r, z = 34 + Math.sin(a) * r, w = 7 + S() * 6, d = 7 + S() * 4, h = 5 + S() * 4; g.at(x, 0, z, 0, S() * 3, 0, () => { g.set(C(['#5e3e36', '#6e6452', '#56504a'][i % 3]), 0); g.box(0, h / 2, 0, w, h, d); g.set(C(i % 2 ? '#34383e' : '#4a302a'), 3); for (const s of [-1, 1]) g.poly([[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [w / 2, h + 3, 0], [-w / 2, h + 3, 0]], 0, 0, 0); g.set(C('#5e3e36'), 0); g.box(w / 2 - 1, h + 3, 0, .8, 2, .8); if (S() < .4) { g.set(C('#7a5024'), 12); g.box((S() - .5) * w * .6, h * .6, d / 2 + .02, .9, 1.2, .04); g.box((S() - .5) * w * .6, h * .6, -d / 2 - .02, .9, 1.2, .04); } }); }
     for (let i = 0; i < 26; i++) { const a = S() * TAU, r = 66 + S() * 40, x = 36 + Math.cos(a) * r, z = 34 + Math.sin(a) * r, k = 1.4 + S(); g.set(C('#3a3228'), 0); g.at(x, 0, z, 0, 0, 0, () => { g.cyl(.3 * k, .15 * k, 4 * k, 7); for (let j = 0; j < 3; j++) L.crown(g, (S() - .5) * 3 * k, (4 + S() * 1.4) * k, (S() - .5) * 3 * k, 1.5 * k, ['#5a4a22', '#46502a', '#5e3a1e'][i % 3], S, 40); }); }
@@ -156,9 +161,33 @@ const TOWN = {
     for (let i = 0; i < 8; i++) { const x = -40 + i * 21 + (i > 3 ? 14 : 0), z = 205; g.set(C('#54342e'), 0); g.box(x, 13, z, 17, 26, 30); g.set(C('#2e3238'), 0); for (const s of [-1, 1]) g.poly([[x, 35, z - 15], [x + s * 9, 25.5, z - 15], [x + s * 9, 25.5, z + 15], [x, 35, z + 15]], x, 0, z); g.set(C('#54342e'), 0); g.poly([[x - 8.5, 26, z - 15.02], [x + 8.5, 26, z - 15.02], [x, 34.6, z - 15.02]], x, 26, z); g.set(C('#17110f'), 0); for (let j = 0; j < 4; j++) for (let k = 0; k < 6; k++) g.box(x - 6 + j * 4, 3.5 + k * 3.8, z - 15.05, 1.3, 1.9, .1); }
     g.set(C('#4c302a'), 0); g.box(43, 24, 203, 11, 48, 11); g.box(43, 49, 203, 12.4, 2, 12.4);
   },
+  /* ---- lightning on the spire; returns the light for this frame ---- */
+  bolt(L) {
+    let th = L.th; if (G.dark > 0) { const k = Math.min(1, G.dark) * .5; th = { ...th, amb: th.amb.map(v => v * (1 - k)), sunC: th.sunC.map(v => v * (1 - k * 1.1)) }; } if (!(G.bolt > 0) || !L.def.bolt) return th; const [bx, by, bz] = L.def.bolt, k = G.bolt * 2; if (G.bolt > .22) for (let i = 0, x = bx + 9, y = by + 49; i < 6; i++) { const nx = i === 5 ? bx : lerp(bx + 9, bx, (i + 1) / 6) + rnd(-3, 3), ny = lerp(by + 49, by, (i + 1) / 6); R.P('glow', x, y, bz, .7, nx, ny, bz, 5, C('#bfe8ff')); x = nx; y = ny; }
+    if (SET.flash) th = { ...th, amb: th.amb.map((v, i) => v + [.22, .28, .34][i] * k) }; return th;
+  },
+  /* ---- the market bell and the signal lever ---- */
+  machine(p, m, t) {
+    p.cd = Math.max(0, (p.cd || 0) - G.dt); p.sw = Math.max(0, (p.sw || 0) - G.dt);
+    if (p.type === 'bell') { R.draw('bellpost', m, [1, 1, 1], -1); const a = Math.sin(t * 9) * .7 * Math.min(1, p.sw); R.draw('bellM', X(X(m, 0, 2.02, 0, 0, 0, a), 0, -.52, 0, 0, 0, 0, .62), p.cd > 0 ? C('#6a5636') : C('#e0a83a'), 15); if (!p.cd) R.P('glow', p.x, 1.75, p.z, .7, 0, 0, 0, 16, C('#ffc85a'), .16 + .06 * Math.sin(t * 3)); }
+    else { R.draw('sigbox', m, [1, 1, 1], -1); R.draw('lever', X(m, 0, .72, 0, p.cd > 0 ? .7 : -.5, 0, 0, 1.7), [1, 1, 1], -1); }
+  },
+  useMachine(p, C2) {
+    if (p.type === 'bell') C2(p.x, p.z, 2.8, { t: 'Ring the market bell', d: 'Stops every zombie for 7 seconds', cost: 1000, no: p.cd > 0 ? 'Ready in ' + Math.ceil(p.cd) : 0, go() { p.cd = 70; p.sw = 4; TOWN.ring(p.x, p.z, 7); SAY.on('bell'); } });
+    else LBORO.useSignal(p, C2);
+  },
+  ring(x, z, s) { A.hit('bell', { top: 1, duck: .3, dt: 1 }) || A.play('gong'); G.shake = .5; for (let i = 0; i < 3; i++) ring(x, .3 + i * .7, z, C('#ffd87a'), .5, 26 - i * 5, .9 + i * .15, 7); for (const e of G.en) if (!e.dead && e.rise <= 0) { if (e.boss) { if (e.st === 'walk') { e.stun = Math.max(e.stun, 2); } } else e.daze = s + rnd(.6); } UI.call('The bell! They can’t move'); },
   /* ---- extra meshes and signs ---- */
-  signs(sign) { sign('sNgate', 'NORTHGATE', '#e8e4d8', '#15181a', 0); sign('sSgate', 'SOUTHGATE', '#e8e4d8', '#15181a', 0); sign('sMkt', 'MARKET PLACE', '#e8e4d8', '#15181a', 0); sign('sBull', 'THE BLACK BULL', '#16110f', '#e0b04a', 0); sign('sTime', 'TIME & AGAIN', '#1c3a34', '#e8dcb8', 0); sign('sYard', 'MONEY’S YARD', '#e8e4d8', '#15181a', 0); },
+  signs(sign) { LBORO.signs(sign); sign('sNgate', 'NORTHGATE', '#e8e4d8', '#15181a', 0); sign('sSgate', 'SOUTHGATE', '#e8e4d8', '#15181a', 0); sign('sMkt', 'MARKET PLACE', '#e8e4d8', '#15181a', 0); sign('sBull', 'THE BLACK BULL', '#16110f', '#e0b04a', 0); sign('sTime', 'TIME & AGAIN', '#1c3a34', '#e8dcb8', 0); sign('sYard', 'MONEY’S YARD', '#e8e4d8', '#15181a', 0); },
   meshes(M) {
+    LBORO.meshes(M);
+    M('bellM', g => { g.set([1, 1, 1], 15); g.lathe([[0, .001], [0, .5], [.03, .56], [.09, .55], [.2, .43], [.42, .33], [.66, .29], [.78, .22], [.84, .1], [.85, .001]], 24); g.lathe([[.12, .54], [.14, .56], [.16, .52]], 24); g.box(0, .92, 0, .1, .18, .1, .02); g.ball(0, -.02, 0, .1, 10); });
+    M('bellpost', g => { g.set(C('#8a7f6a'), 22); g.box(0, .15, 0, 1.5, .3, .9); g.set(C('#4a3424'), 1); for (const s of [-1, 1]) { g.box(s * .6, 1.25, 0, .16, 2.3, .16); g.tube([s * .6, 1.75, 0], [s * .22, 2.15, 0], .05, .05, 6); } g.box(0, 2.2, 0, 1.7, .16, .2); g.set(C('#6a4034'), 3); for (const s of [-1, 1]) g.poly([[-1, 2.8, 0], [1, 2.8, 0], [1, 2.32, s * .55], [-1, 2.32, s * .55]], 0, 2, 0); g.set(C('#c8b48a'), 0); g.tube([.1, 1.5, 0], [.12, .8, .02], .018, .018, 5); });
+    M('sigbox', g => { g.set(C('#5a1c1c'), 0); g.box(0, .35, 0, .9, .7, .6, .04); g.set(C('#d8d0b8'), 0); g.box(0, .72, 0, 1, .06, .7, .02); g.set(C('#1a1816'), 15); for (const s of [-1, 1]) g.box(s * .3, 1, 0, .05, .7, .05); });
+    M('anvil', g => { g.set(C('#7a7266'), 22); g.cyl(.95, .85, .4, 8); g.set(C('#5a3a24'), 1); g.cyl(.42, .46, .5, 12, .4); g.set(C('#4a4a50'), 15); g.box(0, 1, 0, .5, .16, .34, .03); g.box(0, 1.16, 0, .34, .2, .26, .03); g.box(.05, 1.32, 0, .95, .17, .38, .03); g.at(-.42, 1.32, 0, 0, 0, PI / 2, () => g.cyl(.1, .01, .4, 10)); g.set(C('#ff7a2a'), 12); g.box(0, .41, .6, .7, .04, .3); });
+    M('sledge', g => { g.set(C('#6a4226'), 1); g.tube([0, 0, .28], [0, 0, -1.1], .032, .03, 8); g.set(C('#4a4a50'), 15); g.box(0, 0, -1.1, .22, .46, .24, .03); g.set(C('#8a8680'), 15); for (const s of [-1, 1]) g.box(0, s * .23, -1.1, .25, .05, .27, .01); }); M('hammer', g => { g.set(C('#6a4226'), 1); g.tube([0, 0, .14], [0, 0, -.62], .024, .022, 7); g.set(C('#4a4a50'), 15); g.box(0, 0, -.62, .13, .28, .14, .02); });
+    M('tricorn', g => { g.lathe([[.42, 1.12], [.6, 1.1], [.95, .98], [1.12, .6], [1.16, .001]], 18, 1.05); for (let i = 0; i < 3; i++) g.at(0, 0, 0, 0, i / 3 * TAU + PI, 0, () => { const q = [[-1.5, .42, .1], [1.5, .42, .1], [1.15, 1.05, -.95], [0, 1.0, -1.35], [-1.15, 1.05, -.95]]; g.poly(q, 0, -4, 6); g.poly(q.map(v => [v[0], v[1] - .05, v[2] + .05]), 0, 9, -9); }); });
+    M('hAda', g => { cap(g, .42); for (let i = 0; i < 16; i++) { const a = -PI + TAU * i / 16; if (Math.abs(a) < .55) continue; lock(g, a, -.1 + (i % 3) * .22, 0, -.5, .5, .3, [0, -.2, .1]); } for (const s of [-.45, 0, .4]) lock(g, s, .72, s * .4, -.9, .5, .26, [0, -.1, -.1]); g.ball(0, .2, 1.05, .42, 10); });
     M('helm', g => { g.lathe([[-.55, 1.16], [.1, 1.2], [.55, 1.16], [.9, .95], [1.22, .45], [1.34, .001]], 18, 1.06); g.box(0, .06, -1.24, 1.5, .1, .14); g.box(0, -.2, -1.26, .16, 1.1, .12); g.lathe([[-.58, 1.17], [-.5, 1.27], [-.42, 1.18]], 18, 1.06); });
     M('tin', g => g.lathe([[.32, 1.85], [.38, 1.9], [.5, 1.35], [.72, 1.12], [1.05, .8], [1.24, .35], [1.27, .001]], 20, 1.05)); M('cap', g => { g.lathe([[.38, 1.08], [.5, 1.22], [.72, 1.2], [.9, .8], [.98, .001]], 16, 1.1); g.box(0, .42, -1.2, 1.5, .1, .8, .05); });
     M('afro', g => { for (let i = 0; i < 70; i++) { const a = i * 2.399, e = -.15 + 1.6 * (i / 70), r = 1.22; if (Math.cos(a) > .45 && e < .55) continue; g.ball(Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r + .2, -Math.cos(a) * Math.cos(e) * r, .46, 7); } });
@@ -185,16 +214,17 @@ const ERA = {
     if (r < .72) return { ...b, top: C(pick(['#c8bca0', '#8a8272'])), chest: C(pick(['#3a342e', '#4a3a2e', '#2e3438'])), sleeve: Math.random() < .5 ? sk : C('#c8bca0'), pants: C('#34302a'), rag: 1, hatM: 'cap', hatC: C(pick(['#3a3430', '#5a4c38'])) };
     return { ...b, top: C('#c8d23a'), chest: C('#d8862a'), sleeve: C('#2a3040'), pants: C('#2a3040'), rag: Math.random() < .5, hair: 'hHusk', hairC: C(pick(['#2a2018', '#4a3a28', '#15101f'])) };
   },
-  roll(n) { const e = G.eff, r = Math.random(), k = e >= 3 ? Math.min(.2, .07 + (e - 3) * .02) : 0, l = e >= 2 ? Math.min(.14, .06 + (e - 2) * .015) : 0, w = e >= 5 ? .07 : 0; if (r < k && n('knight') < 5) return 'knight'; if (r < k + l && n('lamp') < 4) return 'lamp'; if (r < k + l + w && n('warden') < 2) return 'warden'; return null; },
+  roll(n) { if (G.lvi === 4) return LBORO.roll(n); const e = G.eff, r = Math.random(), k = e >= 3 ? Math.min(.2, .07 + (e - 3) * .02) : 0, l = e >= 2 ? Math.min(.14, .06 + (e - 2) * .015) : 0, w = e >= 5 ? .07 : 0; if (r < k && n('knight') < 5) return 'knight'; if (r < k + l && n('lamp') < 4) return 'lamp'; if (r < k + l + w && n('warden') < 2) return 'warden'; return null; },
   /* one line the first time each turns up in a run */
-  hello(t) { G.met = G.met || {}; if (G.lvi !== 3 || G.met[t] || !this.met[t]) return; G.met[t] = 1; G.hello = (G.hello || []); G.hello.push(this.met[t]); },
-  tick(dt) { if ((G.helloT = (G.helloT || 0) - dt) < 0 && G.hello && G.hello.length && G.state === 'fight') { G.helloT = 4.5; UI.banner(...G.hello.shift()); } if (G.bolt > 0) G.bolt -= dt; },
+  hello(t) { const M = G.lvi === 4 ? LBORO.met : this.met; G.met = G.met || {}; if (G.lvi < 3 || G.met[t] || !M[t]) return; G.met[t] = 1; G.hello = (G.hello || []); G.hello.push(M[t]); },
+  tick(dt) { if ((G.helloT = (G.helloT || 0) - dt) < 0 && G.hello && G.hello.length && G.state === 'fight') { G.helloT = 1; SAY.tip(...G.hello.shift()); } if (G.bolt > 0) G.bolt -= dt; if (G.lvi === 4) LBORO.tick(dt); },
   hit(e, d, crit, how) { /* returns damage left after armour */
     if (e.type !== 'knight' || how === 'boom2' || G.insta > 0) return d; if (crit && !e.bare) { if (how === 'boom') return d; e.bare = 1; A.hit('clang', { x: e.x, z: e.z, far: 12 }); const h = headOf(e); sparks(h[0], h[1], h[2], C('#ffe2a0'), 10, 8, .1); CASES.push && (e.helmT = 0); word('gan', h[0], h[1] + .5, h[2], .6); e.stag = .5; return d * .15; } return crit ? d * 1.25 : d * .5;
   },
-  die(e, how) { if (e.type === 'lamp' && how !== 'boom2') G.later.push({ t: how === 'boom' ? .12 : .28, x: e.x, z: e.z, lamp: 1 }); },
+  die(e, how) { if (G.lvi === 4) return LBORO.die(e); if (e.type === 'lamp' && how !== 'boom2') G.later.push({ t: how === 'boom' ? .12 : .28, x: e.x, z: e.z, lamp: 1 }); },
   boom(q) { blast(q.x, .8, q.z, 3, hpFor(G.eff) * 1.6, 'boom'); if (Math.hypot(P.x - q.x, P.z - q.z) < 2.5) hurtPlayer(26, q.x, q.z); },
   step(e, dt, d) { /* returns speed scale; may nudge the heading */
+    if (G.lvi === 4) return LBORO.step(e, dt, d);
     e.rush = Math.max(0, (e.rush || 0) - dt); if (e.type === 'warden' && !e.dead) { e.wh = (e.wh ?? rnd(2, 4)) - dt; if (e.wh < 0 && d < 22) { e.wh = rnd(7, 9); A.hit('whistle', { x: e.x, z: e.z, far: 12 }); const h = headOf(e); ring(h[0], h[1], h[2], C('#ffe27a'), .3, 3, .4); for (const o of G.en) if (o !== e && !o.dead && !o.boss && Math.hypot(o.x - e.x, o.z - e.z) < 11) o.rush = 4; } } return e.rush > 0 ? 1.45 : 1;
   }
 };

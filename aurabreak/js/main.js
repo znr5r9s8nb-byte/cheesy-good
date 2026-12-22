@@ -56,16 +56,14 @@ const INPUT = {
 function drawTitle() {
   R.reset(); const L = G.lv, [sx, sz] = L.def.stage, t = G.time; L.draw(t);
   if (TITLE.gun) return drawLoadout(L, sx, sz, t);
-  if (G.lvi === 0) {
-    drawActor('kai', sx + .95, 0, sz + 1.1, 3.3, 'power', t, false); drawActor('nana', sx + 2.45, 0, sz + 1.5, 3.75, 'cross', t, false); drawActor('pip', sx - .45, .55, sz + .3, 3.3, 'idle', t, false); TITLE.h = TITLE.h || [0, 1, 2, 3, 4, 5, 6].map(() => huskLook('husk', 0)); TITLE.h.forEach((l, i) => drawHuman({ x: sx - 4.6 + i * 1.6, y: 0, z: sz - 2.6 - (i % 3) * 1.5, yaw: PI - .1 + i * .06, s: 1, face: i % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(t * 2 + i * 1.9, .5, 'z'), l));
-    for (let i = 0; i < 3; i++) R.P('glow', sx + .95, 1.25, sz + .5, 1.8 - i * .2, 0, i * .37, 0, 10, C('#3a6cff'), .5); if (Math.random() < .3) part({ x: sx + rnd(-5, 5), y: rnd(2.5, 4), z: sz + rnd(-3, 3), vx: -.8, vy: -.5, s0: .09, l: 4, ty: 0, k: 'soft', spin: 2, c: C('#c41c2e') });
-  }
-  drawParts(G.dt); air({ x: sx, z: sz + 2 }); const cam = { x: sx + .1 + Math.sin(t * .2) * .22, y: 1.05, z: sz + 4.7, yaw: .06 + Math.sin(t * .2) * -.03, pitch: .12, roll: -.035, fov: .86 }; lamps(cam); R.render(cam, G.lvi === 0 ? TITLE.th = TITLE.th || { ...L.th, skySun: nrm([.17, .27, -.95]) } : L.th, t, G.fx);
+  drawActor('kai', sx + 2.15, 0, sz + 1.7, 3.45, 'fight', t, false); drawActor('nana', sx + 3.3, 0, sz + 2, 3.7, 'cross', t, false); drawActor('pip', sx + 1.35, .5, sz + 1.9, 3.4, 'idle', t, false);
+  TITLE.h = TITLE.h || L.def.thumb[1].concat(L.def.thumb[1], ['runner', 'husk']).map(k => huskLook(k, G.lvi)); TITLE.h.forEach((l, i) => drawHuman({ x: sx - 6.4 + i * 1.42, y: 0, z: sz - 3.4 - (i * 7 % 4) * 1.5, yaw: PI - .1 + i * .04, s: 1, face: i % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(t * 2 + i * 1.9, .5, 'z', { S: .5, gait: { limp: i % 3 ? 0 : .7, hunch: (i * .37) % 1, arm: i % 2 ? .9 : .2, tilt: Math.sin(i * 5) * .25, sway: 1 } }), l));
+  drawParts(G.dt); air({ x: sx, z: sz + 2 }); if (Math.random() < .0009) { G.bolt = .5; } G.bolt = Math.max(0, (G.bolt || 0) - G.dt); const q = L.def.look || [.29, 0], cam = { x: sx + .5 + Math.sin(t * .2) * .25, y: 1.15, z: sz + 5.6, yaw: q[1] + Math.sin(t * .2) * -.03, pitch: q[0], roll: -.02, fov: 1.02 }; const th = TOWN.bolt(L); lamps(cam); R.render(cam, th, t, G.fx);
 }
 const TITLE = {};
 /* the chosen weapon and finish, turning slowly in front of the courtyard */
 function drawLoadout(L, sx, sz, t) { const cam = { x: sx, y: 1.5, z: sz + 4, yaw: 0, pitch: .02, roll: 0, fov: .8 }; R.draw('g_' + TITLE.gun, X(IDENT, sx + .5, 1.42 + Math.sin(t * 1.4) * .012, sz + 2.75, .1, -1.35 + Math.sin(t * .5) * .5, .06, 1.15), [1, 1, 1], -1, 0, .1, SAVE.d.fin); R.light(sx + .3, 2, sz + 3.6, 5, [1.1, 1, 1]);  lamps(cam); R.render(cam, L.th, t, G.fx); }
-function thumbs() { const cams = [[17, 24, 0, .1], [16.5, 25, .12, .14], [17.5, 21.5, .25, .16], [16.4, 25, .02, .24]]; R.resize(420, 300, 1); for (let i = 0; i < 4; i++) { const L = new Level(i), c = cams[i], w = L.world(c[0], c[1]); G.lv = L; G.lvi = i; R.reset(); L.draw(3); if (i === 3) ['knight', 'husk', 'lamp', 'warden'].forEach((k, j) => drawHuman({ x: w[0] - 2.6 + j * 1.9, y: 0, z: w[1] - 5 - (j % 2) * 2.4, yaw: PI, s: 1, face: j % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(j * 1.7, .5, 'z'), huskLook(k, 3))); const cam = { x: w[0], y: 1.9, z: w[1], yaw: c[2], pitch: c[3], roll: 0, fov: 1.15 }; if (i < 3) drawActor(['brack', 'static', 'nox'][i], w[0] + Math.sin(c[2]) * 5.4 + .8, 0, w[1] - Math.cos(c[2]) * 5.4, PI + c[2], ['power', 'cheer', 'cross'][i], 2, false); lamps(cam); R.render(cam, L.th, 3, { fade: 1 }); THUMB[i] = el('c').toDataURL('image/jpeg', .8); } G.lv = null; }
+function thumbs() { R.resize(420, 300, 1); for (const i of TOWNS) { const L = new Level(i), [c, cast] = L.def.thumb, w = L.world(c[0], c[1]); G.lv = L; G.lvi = i; R.reset(); L.draw(3); const cam = { x: w[0], y: 1.9, z: w[1], yaw: c[2], pitch: c[3], roll: 0, fov: 1.15 }, s = Math.sin(c[2]), k = Math.cos(c[2]); cast.forEach((n, j) => { const f = 5 + (j % 2) * 2.4, r = -2.6 + j * 1.9; drawHuman({ x: w[0] + s * f + k * r, y: 0, z: w[1] - k * f + s * r, yaw: PI + c[2], s: 1, face: j % 2 ? 'husk1' : 'husk2', mv: 1 }, walkPose(j * 1.7, .5, 'z'), huskLook(n, i)); }); lamps(cam); R.render(cam, L.th, 3, { fade: 1 }); THUMB[i] = el('c').toDataURL('image/jpeg', .8); } G.lv = null; }
 
 let last = 0;
 function frame(now) {
@@ -94,4 +92,5 @@ function boot() {
   UI.title(); el('load').classList.add('off'); setTimeout(() => el('load').remove(), 500); if (!window.__manual) requestAnimationFrame(t => { last = t; frame(t); });
   if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
-setTimeout(boot, 30);
+/* the sound words are painted once, so give the lettering font a moment to arrive */
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load("90px 'Dela Gothic One'"), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve()).then(() => setTimeout(boot, 30), () => setTimeout(boot, 30));

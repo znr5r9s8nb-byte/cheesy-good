@@ -68,7 +68,7 @@ Object.assign(A, {
     const here = () => { if (slow) return; slow = true; if (w) w.terminate(); const q = [...left.values()], run = () => { const j = q.shift(); if (!j) return; got(j[0], j[1], TAKES[j[0]][1](j[2])); if (G.mode === 'play') setTimeout(run, 120); else setTimeout(run, 20); }; run(); };
     /* off to a second thread if we can, so the menus stay smooth */
     try {
-      const src = `const PI=Math.PI,TAU=PI*2,SR=${SR},lerp=(a,b,t)=>a+(b-a)*t,seeded=${seeded},sat=${sat},norm=${norm},G0=${JSON.stringify(G0)};${Svf}\n${bite}\n${clack}\n${gunshot}\n${voice}\n${impact}\n${bell}\n${clang}\n${whistle}\nconst T={${Object.keys(TAKES).map(k => k + ':' + TAKES[k][1])}};onmessage=e=>{for(const [k,i,s] of e.data){const y=T[k](s);postMessage([k,i,y],[y.buffer]);}}`;
+      const src = `const PI=Math.PI,TAU=PI*2,SR=${SR},lerp=(a,b,t)=>a+(b-a)*t,seeded=${seeded},sat=${sat},norm=${norm},G0=${JSON.stringify(G0)};${Svf}\n${bite}\n${clack}\n${gunshot}\n${voice}\n${impact}\n${bell}\n${clang}\n${whistle}\n${chant}\n${trainS}\nconst T={${Object.keys(TAKES).map(k => k + ':' + TAKES[k][1])}};onmessage=e=>{for(const [k,i,s] of e.data){const y=T[k](s);postMessage([k,i,y],[y.buffer]);}}`;
       w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); w.onerror = here; w.onmessage = e => { if (slow) return; const [k, i, y] = e.data; left.delete(k + i); got(k, i, y); if (!left.size) w.terminate(); }; w.postMessage(jobs); setTimeout(() => { if (left.size === jobs.length) here(); }, 5000);
     } catch (e) { here(); }
   },
@@ -76,7 +76,7 @@ Object.assign(A, {
   /* the room: a synthetic echo for each arena */
   room(i) {
     if (!this.cx || this.rm === i && this.rmc === this.cx) return; this.rm = i; this.rmc = this.cx; const c = this.cx; if (!this.xg || this.xgc !== c) { this.xgc = c; this.xg = c.createGain(); this.xs = c.createGain(); this.cv = c.createConvolver(); this.xl = c.createDynamicsCompressor(); this.xl.threshold.value = -10; this.xl.ratio.value = 4; this.xl.attack.value = .002; this.xl.release.value = .12; this.xg.connect(this.xl); this.xs.connect(this.cv); this.cv.connect(this.xl); this.xl.connect(this.comp); this.setVol(); }
-    const [len, d, lp] = [[1.1, .22, 2600], [1.5, .38, 3400], [2.6, .8, 2200], [2, .5, 2800]][i], sr = c.sampleRate, n = sr * len | 0, b = c.createBuffer(2, n, sr); for (let q = 0; q < 2; q++) { const y = b.getChannelData(q), R = seeded(9 + q), f = new Svf(); for (let k = 0; k < n; k++) { const t = k / sr; y[k] = f.run(R() * 2 - 1, lp * Math.exp(-t * .8) + 300, .7).l * Math.exp(-t / d) * (t < .012 ? 0 : .5); } for (const [t, g] of [[.021, .9], [.037, .7], [.058, .55], [.083, .4]]) y[(t + q * .004) * sr | 0] += g; } this.cv.buffer = b;
+    const [len, d, lp] = [[1.1, .22, 2600], [1.5, .38, 3400], [2.6, .8, 2200], [2, .5, 2800], [1.7, .42, 3000]][i], sr = c.sampleRate, n = sr * len | 0, b = c.createBuffer(2, n, sr); for (let q = 0; q < 2; q++) { const y = b.getChannelData(q), R = seeded(9 + q), f = new Svf(); for (let k = 0; k < n; k++) { const t = k / sr; y[k] = f.run(R() * 2 - 1, lp * Math.exp(-t * .8) + 300, .7).l * Math.exp(-t / d) * (t < .012 ? 0 : .5); } for (const [t, g] of [[.021, .9], [.037, .7], [.058, .55], [.083, .4]]) y[(t + q * .004) * sr | 0] += g; } this.cv.buffer = b;
   },
   duck(a, t) { if (!this.dk) return; const n = this.cx.currentTime; this.dk.gain.cancelScheduledValues(n); this.dk.gain.setTargetAtTime(a, n, .012); this.dk.gain.setTargetAtTime(1, n + t, .35); },
   /* play a baked sound. x,z: where in the world; left out means on you */
