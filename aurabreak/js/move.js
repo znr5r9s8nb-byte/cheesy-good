@@ -1,11 +1,12 @@
 /* Aurabreak – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
 'use strict';
-Object.assign(SET, { vo: 1, vs: 0 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
+Object.assign(SET, { vo: 1, vs: 0, aj: 1 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
 const tpOn = () => !!(G.open ? SET.vo : SET.vs) && !G.clash && !G.rail;
 const JUMP = { up: 9.5, two: 9, gUp: 25, gDown: 31, reach: 2.35 };
 
 function stepMove(dt) {
   const L = G.lv, open = G.open, aiming = IN.aim && !P.relT; P.aim = damp(P.aim, aiming ? 1 : 0, 15, dt); if (IN.tap.view) { const k = open ? 'vo' : 'vs'; SET[k] = SET[k] ? 0 : 1; P.by = P.yaw; SAVE.put(); }
+  P.lookT = Math.abs(P.lookX || 0) > .002 || P.fT > 0 || G.tgt ? 0 : (P.lookT || 0) + dt; if (G.tp && !P.zip && !P.climb && !P.mant && !P.ride && P.lookT > .45 && IN.my > .15) P.yaw += IN.mx * Math.min(1, IN.my * 1.4) * 2.1 * dt;
   const m = Math.hypot(IN.mx, IN.my), mm = Math.min(1, m), fast = IN.my > .72 || G.tp && m > .92, run = fast && !IN.fire && !aiming ? (open ? 1.5 : 1.38) : 1, c = Math.cos(P.yaw), s = Math.sin(P.yaw), ix = m ? IN.mx / m * mm : 0, iy = m ? IN.my / m * mm : 0;
   const sp = (open ? 5.5 : 4.9) * run * (P.perks.chai ? 1.16 : 1) * (1 + .08 * U('spd')) * lerp(1, .62, P.aim), tx = (c * ix + s * iy) * sp, tz = (s * ix - c * iy) * sp;
   P.jb = IN.tap.jump ? .17 : Math.max(0, P.jb - dt); P.run = damp(P.run || 0, run > 1 && mm > .5 && !P.air ? 1 : 0, 8, dt); P.flip = Math.max(0, P.flip - dt); const wx = m ? tx / sp / mm : 0, wz = m ? tz / sp / mm : 0; /* where the stick points in the world */
@@ -18,12 +19,13 @@ function stepMove(dt) {
   /* ladders: just push into one */
   P.climb = 0; if (L.lads.length && m > .4) for (const q of L.lads) { if (P.y > q.y1 - .2 || P.y < (q.y0 || 0) - .6) continue; const dx = P.x - q.x, dz = P.z - q.z; if (dx * dx + dz * dz > 1.3 || -(wx * q.nx + wz * q.nz) < .45) continue; P.climb = 1; P.air = 0; P.vy = 0; P.dj = 1; P.x = damp(P.x, q.x + q.nx * .5, 14, dt); P.z = damp(P.z, q.z + q.nz * .5, 14, dt); P.vx = P.vz = 0; P.y += 5.2 * dt; if ((P.clT = (P.clT || 0) + dt) > .22) { P.clT = 0; A.play('plank'); } if (P.jb > 0) { P.jb = 0; P.climb = 0; P.air = 1; P.vy = 8; P.vx = q.nx * 7; P.vz = q.nz * 7; } else if (P.y >= q.y1 - .25) mantle(q.x - q.nx * .8, q.z - q.nz * .8, q.y1); return; }
   /* pull yourself up onto anything your hands can reach */
-  P.vt = hit && m > .5 && -(wx * hit.nx + wz * hit.nz) > .55 ? (P.vt || 0) + dt : 0; if (P.vt > 0) { const r = hit.T - P.y; if (r > .5 && r < JUMP.reach && (P.air && P.vy < 6 || r < 1.5 && P.vt > .13)) { if (mantle(hit.x - hit.nx * .55, hit.z - hit.nz * .55, hit.T)) return; } }
+  P.vt = hit && m > .5 && -(wx * hit.nx + wz * hit.nz) > .55 ? (P.vt || 0) + dt : 0; if (P.vt > 0) { const r = hit.T - P.y; if (r > .5 && r < JUMP.reach && (P.air && P.vy < 6 || r < 1.5 && P.vt > .13)) { if (mantle(hit.x - hit.nx * .55, hit.z - hit.nz * .55, hit.T)) return; } else if (SET.aj && !P.air && r >= 1.5 && r < 3.6 && P.vt > .12) P.jb = .1; }
   if (P.air && P.vy < 4 && m > .5) { const b = L.pb.get(L.cell(P.x + wx * .8, P.z + wz * .8)); if (b) for (const p of b) { const r = p.y - P.y, x = P.x + wx * .9, z = P.z + wz * .9; if (r > .5 && r < 2.1 && x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && !(P.x > p.x0 && P.x < p.x1 && P.z > p.z0 && P.z < p.z1)) { mantle(x, z, p.y); return; } } }
   /* zip lines: jump at one and you catch it */
   P.zipT = Math.max(0, (P.zipT || 0) - dt); if (P.air && !P.zipT) for (const z of L.zips) { const a = z.a, b = z.b, X1 = b[0] - a[0], Z1 = b[2] - a[2], u = clamp(((P.x - a[0]) * X1 + (P.z - a[2]) * Z1) / (X1 * X1 + Z1 * Z1), 0, 1); if (u > .82) continue; const dx = P.x - a[0] - X1 * u, dz = P.z - a[2] - Z1 * u, y = lerp(a[1], b[1], u) - Math.sin(u * PI) * z.sag; if (dx * dx + dz * dz < 1.7 && P.y + 2.6 > y && P.y + 1.1 < y) { P.zip = { z, d: u * z.l, v: 6 }; A.play('rel2'); P.dashT = 0; G.zips = (G.zips || 0) + 1; return; } }
   /* jump, land, bounce */
   const gy = L.ground(P.x, P.z, P.y); P.coy = Math.max(0, P.coy - dt);
+  if (SET.aj) autoJump(L, m, mm, wx, wz);
   if (!P.air) { if (P.y - gy > .62) { P.air = 1; P.vy = 0; P.coy = .13; } else { P.y = gy; if (L.kindAt(P.x, P.z) === K.FLOOR && Math.random() < dt * 3) P.safe = [P.x, P.z]; } }
   if (P.jb > 0) { if (!P.air || P.coy > 0) { P.vy = JUMP.up; P.air = 1; P.coy = 0; P.jb = 0; P.dj = 1; P.jumps++; A.play('jump'); } else if (P.dj > 0) { P.dj--; P.vy = JUMP.two; P.jb = 0; P.flip = .5; P.jumps++; A.play('dash'); ring(P.x, P.y + .1, P.z, C('#fff6e0'), .2, 1.1, .25, 7); } }
   if (P.air) {
@@ -36,13 +38,21 @@ function stepMove(dt) {
     if (P.y < -.7) { const hot = L.hot && L.hot.has(L.cell(P.x, P.z)); for (let i = 0; i < 14; i++) part({ x: P.x + rnd(-.4, .4), y: .1, z: P.z + rnd(-.4, .4), vx: rnd(-2, 2), vy: rnd(3, 6), vz: rnd(-2, 2), g: 12, s0: rnd(.06, .16), l: .7, ty: 0, k: 'soft', c: C(hot ? '#ff8a2a' : '#bfe8ea') }); A.play('splash'); P.hp = Math.max(1, P.hp - (hot ? 40 : 8)); P.hurtT = 0; [P.x, P.z] = P.safe; P.y = L.ground(P.x, P.z, 3, 3); P.air = 0; P.vx = P.vz = P.vy = 0; P.inv = 1.6; UI.toast(hot ? 'Hot. Very hot' : 'Out you get'); }
   }
 }
+/* Auto jump: run at the edge of a roof or the river and, if there is somewhere to land, you leap for it. A second kick
+   comes by itself if the first would fall short. Tapping still works for everything else. */
+function autoJump(L, m, mm, wx, wz) {
+  if (!P.air) {
+    P.aj = null; if (mm < .75 || !m || P.jb > 0 || P.dashT > 0) return; const edge = L.ground(P.x + wx * .75, P.z + wz * .75, P.y, .55); if (edge > P.y - 1.1) return; /* no drop ahead */
+    for (let d = 2.2; d <= 5.6; d += .4) { const y = L.ground(P.x + wx * d, P.z + wz * d, P.y + 1.2, .3); if (y > P.y - 1.3 && y > -1 && !(y < .5 && P.y > 2.5)) { P.jb = .1; P.aj = { y }; return; } }
+  } else if (P.aj && P.dj > 0 && P.vy < -1 && P.y < P.aj.y + .5 && L.ground(P.x, P.z, P.y + .1, .1) < P.aj.y - .9) P.jb = .1;
+}
 function mantle(x, z, T) { const L = G.lv, y = L.ground(x, z, T + .5, .9); if (y < T - .6) return false; P.mant = { t: 0, l: .2 + clamp((y - P.y) * .07, 0, .2), x0: P.x, y0: P.y, z0: P.z, x1: x, y1: y, z1: z }; P.climb = 0; P.vt = 0; A.play('swap'); return true; }
 
 /* ---------- the view from behind: over the right shoulder, pulled in by walls ---------- */
 function camBehind(dt) {
-  const c = G.cam, B = R.basis({ yaw: P.yaw, pitch: P.pitch, roll: 0 }), fire = P.fT > 0 || P.aim > .3, back = P.ride ? 6 : fire ? 3 : 4.1, side = (SET.lefty ? -1 : 1) * (fire ? .75 : .5), hy = P.cy + (P.ride ? 1.9 : 1.72) - P.down; P.fT = P.firing ? .7 : Math.max(0, (P.fT || 0) - dt);
+  const c = G.cam, B = R.basis({ yaw: P.yaw, pitch: P.pitch, roll: 0 }), fire = P.fT > 0 || P.aim > .3, back = P.ride ? 6 : fire ? 3 : 4.6, side = (SET.lefty ? -1 : 1) * (fire ? .75 : .5), hy = P.cy + (P.ride ? 1.9 : 1.72) - P.down; P.fT = P.firing ? .7 : Math.max(0, (P.fT || 0) - dt);
   const o = [P.x, hy, P.z], d = [0, 1, 2].map(i => B.r[i] * side - B.f[i] * back + (i === 1 ? .18 : 0)), l = Math.hypot(...d), n = d.map(v => v / l); G.lv.thin = 1; /* lamp posts and stalls don't shove the camera about */ const w = G.lv.ray(o, n, l + .4); G.lv.thin = 0; let t = w ? Math.max(.5, w.t - .35) : l; { const was = isFinite(G.cT) ? G.cT : t; G.cT = damp(was, t, t < was ? 26 : 6, dt); } t = Math.min(G.cT, w ? Math.max(.4, w.t - .15) : 99);
-  const s = [c.x - P.x, 0, c.z - P.z]; c.x = o[0] + n[0] * t + s[0]; c.y = Math.max(.25, o[1] + n[1] * t); c.z = o[2] + n[2] * t + s[2]; G.boom = back * t / l; G.close = t; c.fov = damp(c.fov, c.fov, 1, dt); if (P.ride) c.fov = 1.12;
+  const s = [c.x - P.x, 0, c.z - P.z]; c.x = o[0] + n[0] * t + s[0]; c.y = Math.max(.25, o[1] + n[1] * t + Math.max(0, 2.6 - t) * (fire ? .15 : .42)); c.z = o[2] + n[2] * t + s[2]; G.boom = back * t / l; G.close = t; c.fov = damp(c.fov, c.fov, 1, dt); if (P.ride) c.fov = 1.12;
 }
 const HERO = {};
 function heroLook() { const h = OPEN.hats[SAVE.d.hat || 0]; if (HERO.h !== h) { HERO.h = h; HERO.L = { ...LOOK.kai, ...(h && h.look || {}) }; } return HERO.L; }

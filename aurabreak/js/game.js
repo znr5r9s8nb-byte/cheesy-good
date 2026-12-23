@@ -245,7 +245,7 @@ function stepPlayer(dt) {
   if (P.hurtT > 4.2 && P.hp < P.max) P.hp = Math.min(P.max, P.hp + dt * 42);
   /* look */
   const z = lerp(1, 1 / g.zoom, P.aim * .8) * lerp(1, .85, P.zm); let lx = IN.lx * SET.sens * z, ly = IN.ly * SET.sens * z * (SET.invert ? -1 : 1); IN.lx = IN.ly = 0;
-  [lx, ly] = aimAssist(dt, lx, ly);
+  P.lookX = lx; [lx, ly] = aimAssist(dt, lx, ly);
   P.yaw += lx; P.pitch = clamp(P.pitch + ly, -1.35, 1.35); P.swayX = damp(P.swayX, clamp(-lx * 1.6, -.09, .09), 12, dt); P.swayY = damp(P.swayY, clamp(-ly * 1.6, -.07, .07), 12, dt);
   const rk = P.rec * (1 - Math.exp(-dt * 26)); P.pitch += rk; P.rec -= rk; P.back = (P.back || 0) + rk; const rb = P.back * (1 - Math.exp(-dt * 5)); P.pitch -= rb * .75; P.back -= rb; P.yaw += P.recY * dt * 14; P.recY = damp(P.recY, 0, 14, dt);
   if (Math.hypot(IN.mx, IN.my) > .3) { P.dirX = IN.mx; P.dirY = IN.my; P.dirT = G.time; }

@@ -27,6 +27,10 @@ Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browser
 
 There are no buttons under the right thumb. If you would rather pull the trigger yourself, **Settings > Firing > Fire button** adds one. Windows repair themselves while you stand next to them, and the blade swings by itself if a Husk reaches you while you reload.
 
+## Running about
+
+Auto jump (on by default, in Settings) leaps roof gaps and drops when there is somewhere to land. The camera swings with you when you run at an angle and your right thumb is still. The map shows Wick, your current job and what is close by.
+
 ## Night Walk
 
 A light-gun game, like the arcade ones. The town walks you through itself and you tap what you want to shoot.
