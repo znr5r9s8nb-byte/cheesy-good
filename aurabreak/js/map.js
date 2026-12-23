@@ -11,6 +11,7 @@ const MAP = {
   },
   init() { const c = this.cv = el('map'), d = Math.min(3, devicePixelRatio || 1); this.sz = 118; c.width = c.height = this.sz * d; this.g = c.getContext('2d'); this.d = d; },
   draw() {
+    this.R = G.open ? 38 : 23;
     const L = G.lv; if (!this.cv) this.init(); if (this.lv !== L) this.base(L); const g = this.g, z = this.sz, h = z / 2, k = (h - 3) / this.R, t = G.time;
     g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, z, z); g.save(); g.beginPath(); g.arc(h, h, h - 2, 0, TAU); g.clip(); g.fillStyle = '#0c0810b8'; g.fillRect(0, 0, z, z);
     g.translate(h, h); g.rotate(-P.yaw); g.scale(k, k); g.translate(-P.x, -P.z); const u = CS / this.s; g.drawImage(this.img, -OFF * CS, -OFF * CS, this.img.width * u, this.img.height * u);
@@ -19,6 +20,7 @@ const MAP = {
     for (const d of L.doors) if (!d.opening) for (const [x, y] of d.cells) { const w = L.world(x, y); g.fillStyle = P.pts >= d.cost ? '#f5d90a' : '#a8501e'; g.fillRect(w[0] - 1, w[1] - 1, 2, 2); }
     /* things worth walking to, kept upright */
     const tag = (x, y, s, c) => { if (!near(x, y)) return; g.save(); g.translate(x, y); g.rotate(P.yaw); g.fillStyle = '#0c0810'; g.beginPath(); g.arc(0, 0, 1.75, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 1.4, 0, TAU); g.fill(); if (s) { g.fillStyle = '#0c0810'; g.font = '900 2.3px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, .12); } g.restore(); };
+    if (G.open) OPEN.tags((x, y, s, c, r) => { if (!near(x, y)) { if (s !== 'W') return; const dx = x - P.x, dz = y - P.z, l = Math.hypot(dx, dz), f = (this.R - 2.5) / l; x = P.x + dx * f; y = P.z + dz * f; } const k = (r || 1) * 1.5; g.save(); g.translate(x, y); g.rotate(P.yaw); g.fillStyle = '#0c0810'; g.beginPath(); g.arc(0, 0, 1.75 * k, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 1.35 * k, 0, TAU); g.fill(); if (s) { g.fillStyle = '#0c0810'; g.font = '900 3.6px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 0, .15); } g.restore(); });
     for (const p of L.props) { const q = PERK[p.type]; if (q) { if (!P.perks[p.type] && (L.power || p.type === 'phoenix')) tag(p.x, p.z, '+', `rgb(${q.c.map(v => v * 255 | 0)})`); } else if (p.type === 'gen') { if (!L.power) tag(p.x, p.z, 'P', '#7dfff0'); } else if (p.type === 'gacha') tag(p.x, p.z, '?', '#efe6da'); else if (p.type === 'forge' && L.power) tag(p.x, p.z, 'F', '#f5d90a'); }
     for (const d of G.drops) if (d.t > 5 || Math.sin(d.t * 14) < .2) dot(d.x, d.z, 1.3, '#6dff4a');
     for (const e of G.en) { if (e.dead || e.rise > .6) continue; const dx = e.x - P.x, dz = e.z - P.z, l = Math.hypot(dx, dz), m = this.R - 1.3; if (l > m && !e.boss) { if (l < m + 12) dot(P.x + dx / l * m, P.z + dz / l * m, .7, '#ff2f45'); continue; } const f = l > m ? m / l : 1; dot(P.x + dx * f, P.z + dz * f, e.boss ? 2.3 : e.type === 'brute' ? 1.7 : 1.15, e.boss ? (Math.sin(t * 8) > 0 ? '#ff2f45' : '#fff') : '#ff2f45'); }
