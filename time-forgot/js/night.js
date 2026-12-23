@@ -5,7 +5,7 @@
 const NIGHT = {
   SPEED: 6.2,
   PACE: { husk: 1.7, runner: 3.8, fox: 5.6, brute: 1.4, knight: 1.5, lamp: 2.1, hexer: 1.7, warden: 1.8, ludd: 1.7, monk: 1.5, annis: 2.6 }, /* how fast each kind walks at you */
-  WIND: { husk: 1.25, runner: .95, fox: .8, brute: 1.7, knight: 1.45, lamp: 1.3, hexer: 1.1, warden: 1.3, ludd: 1.4, monk: 1.35, annis: 1.05 }, /* warning before it lands a blow */
+  WIND: { husk: 1.25, runner: .95, fox: 1.05, brute: 1.7, knight: 1.45, lamp: 1.3, hexer: 1.1, warden: 1.3, ludd: 1.4, monk: 1.35, annis: 1.05 }, /* warning before it lands a blow */
   steps: [], objs: [], lives: 6, max: 6, mult: 1, low: 0, cover: 1, flow: 0, dim: 0, spin: 0, stage: 0, perch: null,
   full() { return [7, 6, 5][SET.diff] + (EXTRA.has('heart') ? 1 : 0); },
 
@@ -41,6 +41,13 @@ const NIGHT = {
     const cells = []; for (let c = id(...b); c !== id(...a); c = prev[c]) cells.push([c % N * 2 + 1, (c / N | 0) * 2 + 1]); cells.reverse(); if (!cells.length) return [to];
     const out = []; let at = from, i = 0; while (i < cells.length) { let j = cells.length - 1; while (j > i && !L.clearWalk(at[0], at[1], cells[j][0], cells[j][1], .7)) j--; at = cells[j]; out.push(at); i = j + 1; }
     return out;
+  },
+  /* keep whatever is close, or about to hit you, on the part of the screen you can tap: not off the edge, and not down in the
+     corners behind the Duck button and your own hands. Turns the smallest amount that does it, nearest danger first */
+  frame(want, pitch) {
+    const V = Math.tan(G.cam.fov / 2), T = []; for (const e of G.en) { if (e.dead || e.vic || e.rise > .3 || e.fake) continue; const d = Math.hypot(e.x - P.x, e.z - P.z), dive = e.type === 'crow'; if (dive ? e.st !== 'dive' : d > 9 && !(e.wind > 0)) continue; T.push({ d, b: Math.atan2(e.x - P.x, -(e.z - P.z)), y: e.y + (dive ? 0 : e.type === 'fox' ? .6 : e.crawl ? .3 : 1), k: e.wind > 0 ? e.wind : 3 + d }); }
+    if (!T.length) return [want, pitch]; T.sort((a, b) => b.k - a.k); const A = .5; for (const q of T) { const off = angDiff(want, q.b); if (Math.abs(off) > A) want += off - Math.sign(off) * A; }
+    const eye = P.y + 1.62 - this.low * .9 + (this.st && this.st.seat && !this.arrived ? this.st.seat : 0), drop = Math.atan(V * .4); for (const q of T) pitch = Math.min(pitch, Math.atan2(q.y - eye, Math.max(1.2, q.d)) + drop); return [want, clamp(pitch, -.42, .4)];
   },
   yawTo(q) { return Math.atan2(q[0] - P.x, -(q[1] - P.z)); },
   lookYaw() { return this.st && this.st.look ? this.yawTo(this.st.look) : P.yaw; },
@@ -99,15 +106,16 @@ const NIGHT = {
       if (!(s.sp > 7.5) && !s.lad) P.bob += w * this.SPEED * 1.6;
       if (!this.arrived) {
         const a = this.path[this.pi], far = Math.hypot(a[0] - P.x, a[1] - P.z), b = far < 5 && this.path[this.pi + 1] || a, move = Math.atan2(b[0] - P.x, -(b[1] - P.z)); want = s.face ? this.yawTo(s.face) : s.back ? move + PI : Math.hypot(b[0] - P.x, b[1] - P.z) < .2 ? P.yaw : move; pitch = s.face && s.face[2] !== undefined ? Math.atan2(s.face[2] - P.y - 1.6, Math.hypot(s.face[0] - P.x, s.face[1] - P.z)) : s.back ? -.06 : a.length > 2 && !s.lad ? clamp((a[2] - P.y) / Math.max(3, far), -.35, .35) * .6 : 0;
+        if (s.back || !s.lad && s.sp === undefined) { const y0 = want; [want, pitch] = this.frame(want, pitch); if (!s.back) want = y0; }
         const v = angDiff(P.yaw, want); if (!s.back) this.side = clamp(v * .12, -.09, .09); if (s.sp > 7.5) turn = 3;
       }
       if (this.path[Math.min(this.pi, this.path.length - 1)].length < 3) P.y = damp(P.y, L.ground(P.x, P.z, P.y + .5, 1.5), 12, w);
       if (this.chase) { const T = this.chase.trail, l = T[T.length - 1]; if (Math.hypot(l[0] - P.x, l[2] - P.z) > .8) { T.push([P.x, P.y, P.z]); if (T.length > 60) T.shift(); } }
     } else {
       want = this.lookYaw(); let sum = 0, n = 0; for (const e of G.en) if (!e.dead && !(e.type === 'crow')) { sum += angDiff(want, Math.atan2(e.x - P.x, -(e.z - P.z))); n++; } if (n) want += clamp(sum / n * .5, -.32, .32);
-      let worst = null; for (const e of G.en) if (!e.dead && e.wind > 0 && !e.vic && (!worst || e.wind < worst.wind)) worst = e; if (worst) { const b = Math.atan2(worst.x - P.x, -(worst.z - P.z)), off = angDiff(want, b); if (Math.abs(off) > .42) want += off - Math.sign(off) * .42; } /* swing to face whoever is about to land one */
       const cr = this.crate || this.objs.find(o => o.k === 'signal' && !o.gone); if (cr && !G.boss) { const off = angDiff(want, Math.atan2(cr.x - P.x, -(cr.z - P.z))); if (Math.abs(off) > .5) want += off - Math.sign(off) * .5; }
       pitch = s.up ?? -.035; if (G.boss) pitch = clamp(Math.atan2(G.boss.y + 1.15 * G.boss.T.s - P.y - 1.62, Math.hypot(G.boss.x - P.x, G.boss.z - P.z)), -.1, .4);
+      [want, pitch] = this.frame(want, pitch);
       if (s.path && s.path[s.path.length - 1].length > 2) P.y = s.path[s.path.length - 1][2]; else P.y = damp(P.y, L.ground(P.x, P.z, P.y + .5, 1.5), 12, w); turn = 3;
     }
     if (this.glance && this.glance.t > 0) { this.glance.t -= w; const g = this.glance; want = Math.atan2(g.x - P.x, -(g.z - P.z)); pitch = Math.atan2(g.y - P.y - 1.6, Math.hypot(g.x - P.x, g.z - P.z)); turn = g.k || 5; }
@@ -132,7 +140,7 @@ const NIGHT = {
       const gy = e.y0 || 0;
       if (e.fake) { e.y = damp(e.y, gy + .5 + Math.sin(G.time * 2 + e.id * 9) * .15, 5, w); e.yaw += angDiff(e.yaw, Math.atan2(P.x - e.x, -(P.z - e.z))) * Math.min(1, w * 8); e.ph += w; continue; }
       if (e.rise > 0) { e.rise -= w * (e.quick ? 4 : 1.7); e.climb = e.air ? 1 : 0; e.y = gy - 1.9 * T.s * Math.max(0, e.rise); if (Math.random() < w * 9) puff(e.x, gy + .1, e.z, C('#3a1a5a'), 1, .5); if (e.rise <= 0) { e.climb = 0; e.y = gy; A.say(e, 'groan'); } continue; }
-      const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, reach = e.type === 'brute' ? 3 : e.crawl ? 1.9 : 2.3, base = this.WIND[e.type] * [1.25, 1, .8][SET.diff];
+      const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, reach = e.type === 'brute' ? 3 : e.type === 'fox' ? 4.3 : e.crawl ? 2.7 : 2.5, base = this.WIND[e.type] * [1.25, 1, .8][SET.diff];
       if (e.hp < e.lhp) {
         e.lhp = e.hp; const rel = ((e.hy ?? e.y + 1.2) - e.y) / T.s, k = e.hc ? 5 : 3.2, big = e.type === 'brute' ? .35 : 1;
         e.kx -= dx / d * k * big; e.kz -= dz / d * k * big; e.stag = e.hc ? .55 : .35; if (e.wind > 0 && !e.vic) e.wind = Math.min(base, e.wind + .4);
@@ -154,21 +162,22 @@ const NIGHT = {
       if (e.type === 'hexer' && d < 14) { go = false; if (!(e.wind > 0) && (e.orbT -= w) <= 0) { e.wind = base; e.wmax = base; A.play('orb'); } }
       if (e.wind > 0) { go = false; e.wind -= w * (e.stag > 0 ? .25 : 1); if (e.wind <= 0) { e.wind = 0; e.hitA = .22; if (e.throwing) { e.throwing = 0; const h = headOf(e); FOE.lob([h[0], h[1], h[2]], e.type === 'lamp' ? 'bottleM' : e.type === 'ludd' ? 'ironM' : pick(['brickM', 'bottleM'])); if (!this.toldL) { this.toldL = 1; UI.call('Duck, or shoot it down'); } } else if (e.type === 'hexer') { const h = headOf(e); FOE.lob([h[0], h[1] - .3, h[2]], 'bottleM', { T: 1.5 }); e.orbT = rnd(2.4, 3.6); } else { this.hurt(e.x, e.z); e.cool = 1.6; if (e.type === 'fox') { e.kx = -dx / d * 9; e.kz = -dz / d * 9; } } } }
       else if (e.type !== 'hexer' && !(e.kneel > 0) && d <= reach && e.cool <= 0 && winding < 2 && !P.dead) { e.wind = e.wmax = base; winding++; A.say(e, 'attack', 1.1); }
-      let vx = 0, vz = 0; if (go) { let sp = this.PACE[e.type] * sp0 * (e.crawl ? .55 : 1) * (e.stag > 0 ? .25 : 1) * (d < 4 ? .7 : 1), tx = dx, tz = dz; if (/runner|fox|annis/.test(e.type) && d > 5) { const q = Math.sin(G.time * 2.4 + e.id * 9) * .7; tx = dx - dz * q; tz = dz + dx * q; } const l = Math.hypot(tx, tz) || 1; vx = tx / l * sp; vz = tz / l * sp; }
+      let vx = 0, vz = 0; if (go) { let sp = this.PACE[e.type] * sp0 * (e.crawl ? .55 : 1) * (e.stag > 0 ? .25 : 1) * (d < 4 ? .7 : 1), tx = dx, tz = dz; if (/runner|fox|annis/.test(e.type) && d > 5) { const q = Math.sin(G.time * 2.4 + e.id * 9) * clamp((d - 4) / 8, .1, .7); tx = dx - dz * q; tz = dz + dx * q; } { const b = Math.atan2(-dx, dz), off = angDiff(P.yaw, b); if (d < 12 && Math.abs(off) > .36) { const k = Math.min(1.3, (Math.abs(off) - .36) * 4) * d * Math.sign(off); tx -= Math.cos(b) * k; tz -= Math.sin(b) * k; } } /* nobody creeps up the edge of the screen */ const l = Math.hypot(tx, tz) || 1; vx = tx / l * sp; vz = tz / l * sp; }
       for (const o of G.en) { if (o === e || o.dead || o.rise > .3 || o.type === 'crow') continue; const ax = e.x - o.x, az = e.z - o.z, q = Math.hypot(ax, az), m = (T.r + o.T.r) * 1.25; if (q < m && q > .001) { const f = (m - q) / m * 4; vx += ax / q * f; vz += az / q * f; } }
       const v = Math.hypot(vx, vz); e.mv = damp(e.mv, clamp(v / 2.2, 0, 1), 8, w); e.x += (vx + e.kx) * w; e.z += (vz + e.kz) * w; e.kx = damp(e.kx, 0, 7, w); e.kz = damp(e.kz, 0, 7, w); if (!e.air) L.slide(e, T.r, 1);
       e.yaw += angDiff(e.yaw, Math.atan2(dx, -dz)) * Math.min(1, w * 7); e.S = damp(e.S || strideOf(v), strideOf(v) * T.s, 6, w); e.ph += e.type === 'fox' ? w * 15 * Math.max(.3, e.mv) : w * TAU * v / e.S;
       if (!e.air) e.y0 = damp(gy, Math.max(0, L.ground(e.x, e.z, gy + .5, 1)), 10, w); e.y = e.y0;
+      if (e.type === 'fox' && e.wind > 0 && e.wind < .42 && d > 1.5) { const u = 1 - e.wind / .42, m = Math.min(d - 1.4, w * 7); e.x += dx / d * m; e.z += dz / d * m; e.y = e.y0 + .95 * Math.sin(u * PI * .62); } /* a dog springs at you, up into plain view */
     }
   },
   /* running after the trolley: each keeps to the road you have just come down */
   chased(e, w, d, base) {
     const c = e.ch, T = this.chase ? this.chase.trail : null; if (!T) { e.ch = 0; return; } const sp = this.st.sp;
-    if (e.kneel > 0 || e.stag > .3) c.d += w * sp * .55; else if (e.wind > 0) c.d = damp(c.d, 2.2, 3, w); else c.d -= w * c.v;
-    if (e.wind > 0) { e.wind -= w; if (e.wind <= 0) { e.wind = 0; e.hitA = .22; this.hurt(e.x, e.z); c.d = 6.5; e.cool = 1; } } else if (c.d < 2.6 && e.cool <= 0) { c.d = 2.6; e.wind = e.wmax = base; A.say(e, 'attack', 1.1); }
+    if (e.kneel > 0 || e.stag > .3) c.d += w * sp * .55; else if (e.wind > 0) c.d = damp(c.d, e.type === 'fox' ? 3.1 : 2.7, 3, w); else c.d -= w * c.v;
+    if (e.wind > 0) { e.wind -= w; if (e.wind <= 0) { e.wind = 0; e.hitA = .22; this.hurt(e.x, e.z); c.d = 6.5; e.cool = 1; } } else if (c.d < 3.5 && e.cool <= 0) { c.d = 3.5; e.wind = e.wmax = base; A.say(e, 'attack', 1.1); }
     if (c.d > 26) { e.gone = 1; return; }
-    let left = c.d, i = T.length - 1, a = [P.x, P.y, P.z]; while (i > 0) { const b = T[i], l = Math.hypot(a[0] - b[0], a[2] - b[2]); if (l >= left || i === 0) break; left -= l; a = b; i--; } const b = T[i], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l; let x = a[0] + ux * left, z = a[2] + uz * left; x += -uz * c.o; z += ux * c.o; if (G.lv.walk(x, z)) { e.x = x; e.z = z; } else { e.x = x + uz * c.o; e.z = z - ux * c.o; }
-    e.y = e.y0 = Math.max(0, G.lv.ground(e.x, e.z, 1, 1)); e.yaw += angDiff(e.yaw, Math.atan2(P.x - e.x, -(P.z - e.z))) * Math.min(1, w * 9); e.mv = 1; e.S = strideOf(sp) * e.T.s; e.ph += e.type === 'fox' ? w * 17 : w * TAU * sp / e.S;
+    let left = c.d, i = T.length - 1, a = [P.x, P.y, P.z]; while (i > 0) { const b = T[i], l = Math.hypot(a[0] - b[0], a[2] - b[2]); if (l >= left || i === 0) break; left -= l; a = b; i--; } const b = T[i], l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l; const co = c.o * clamp((c.d - 2) / 7, .3, 1); let x = a[0] + ux * left, z = a[2] + uz * left; x += -uz * co; z += ux * co; if (G.lv.walk(x, z)) { e.x = x; e.z = z; } else { e.x = x + uz * co; e.z = z - ux * co; }
+    e.y = e.y0 = Math.max(0, G.lv.ground(e.x, e.z, 1, 1)); if (e.type === 'fox' && e.wind > 0 && e.wind < .42) e.y += .95 * Math.sin((1 - e.wind / .42) * PI * .62); e.yaw += angDiff(e.yaw, Math.atan2(P.x - e.x, -(P.z - e.z))) * Math.min(1, w * 9); e.mv = 1; e.S = strideOf(sp) * e.T.s; e.ph += e.type === 'fox' ? w * 17 : w * TAU * sp / e.S;
   },
   /* waves, crates and townsfolk at a stop */
   extras(w) {
@@ -256,10 +265,10 @@ const NIGHT = {
   target(sx, sy) {
     let best = null, bs = 1e9; const at = (x, y, z) => { const q = UI.proj(x, y, z); return q && q[2] > 0 ? q : null; }, seg = (a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], u = clamp(((sx - a[0]) * vx + (sy - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(sx - a[0] - vx * u, sy - a[1] - vy * u); };
     for (const e of G.en) {
-      if (e.dead || e.rise > .5) continue; const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + (e.type === 'fox' ? .3 : .35), e.z), depth = Math.hypot(e.x - P.x, e.z - P.z); if (!a || !f) continue;
+      if (e.dead || e.rise > .5) continue; const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .5 : .3) : .35), e.z), depth = Math.hypot(e.x - P.x, e.z - P.z); if (!a || !f) continue;
       if (e.type === 'crow') { const r = Math.max(36, 520 / Math.max(2, a[2])), d = Math.hypot(sx - a[0], sy - a[1]); if (d < r) { const k = d / r * .5; if (k < bs) { bs = k; best = { p: h.slice(0, 3), depth }; } } continue; }
-      const size = Math.abs(f[1] - a[1]), hr = Math.max(17, size * .17), br = Math.max(30, size * .28), dh = Math.hypot(sx - a[0], sy - a[1]), db = seg(a, f);
-      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { p: [h[0], h[1], h[2]], depth }; } } else if (db < br) { const k = .6 + db / br + depth * .02, low = (sy - a[1]) / (f[1] - a[1] || 1) > .68; if (k < bs) { bs = k; best = { p: [e.x, e.y + (e.crawl ? .35 : low ? .55 : 1.15) * e.T.s - (low || e.crawl ? 0 : e.drop || 0), e.z], depth }; } }
+      const size = Math.abs(f[1] - a[1]), dog = e.type === 'fox', hr = Math.max(17, size * (dog ? .5 : .17)), br = Math.max(30, size * (dog ? 1 : .28)), dh = Math.hypot(sx - a[0], sy - a[1]), db = seg(a, f);
+      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { p: [h[0], h[1], h[2]], depth }; } } else if (db < br) { const k = .6 + db / br + depth * .02, low = (sy - a[1]) / (f[1] - a[1] || 1) > .68; if (k < bs) { bs = k; best = { p: [e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .8 : .55) : e.crawl ? .35 : low ? .55 : 1.15) * e.T.s - (low || e.crawl ? 0 : e.drop || 0), e.z], depth }; } }
     }
     const px = (o, r) => { const a = at(o.x, o.y, o.z); if (!a) return; const q = Math.max(r, o.r * VIEW.h / Math.max(1, a[2]) * 1.1), d = Math.hypot(sx - a[0], sy - a[1]); if (d < q) { const k = d / q * .55 - .08; if (k < bs) { bs = k; best = { p: [o.x, o.y, o.z], depth: 0, o }; } } };
     for (const o of this.objs) if (!o.gone && !(o.k === 'bell' && !G.boss)) px(o, o.k === 'cog' ? 26 : 30);
@@ -348,7 +357,7 @@ const NIGHT = {
     { const c = this.civ, q = c && !c.cheer && UI.proj(c.x, c.y + 1.9, c.z), tag = el('rfriend'); tag.hidden = !(q && q[2] > 0 && q[0] > 0 && q[0] < VIEW.w); if (!tag.hidden) tag.style.transform = `translate(${q[0].toFixed(1)}px,${clamp(q[1], 20, VIEW.h - 20).toFixed(1)}px) translate(-50%,-100%)`; }
     /* a closing ring on anything about to hit you, or about to take one of the townsfolk */
     const box = el('rwarn'); if (!this.pool || this.pool[0].parentNode !== box) { box.innerHTML = ''; this.pool = Array.from({ length: 5 }, () => box.appendChild(document.createElement('i'))); }
-    let n = 0; for (const e of G.en) { if (n >= 5 || e.dead || !(e.wind > 0) || e.boss && (e.k === 'toll' || e.stun > 0)) continue; const h = headOf(e), q = UI.proj(h[0], h[1] - (e.type === 'crow' ? 0 : .25), h[2]); if (!q || q[2] < 0) continue; const u = clamp(e.wind / (e.wmax || 1), 0, 1), r = this.pool[n++]; r.hidden = false; r.style.transform = `translate(${clamp(q[0], 30, VIEW.w - 30).toFixed(1)}px,${clamp(q[1], 30, VIEW.h - 30).toFixed(1)}px) scale(${(.55 + u * 1.3).toFixed(2)})`; r.classList.toggle('now', u < .35); r.classList.toggle('duck', !!e.throwing); r.classList.toggle('vic', !!e.vic); }
+    let n = 0; for (const e of G.en) { if (n >= 5 || e.dead || !(e.wind > 0) || e.boss && (e.k === 'toll' || e.stun > 0)) continue; const h = headOf(e), q = UI.proj(h[0], h[1] - (e.type === 'crow' ? 0 : e.type === 'fox' ? .12 : .25), h[2]); if (!q || q[2] < 0) continue; const u = clamp(e.wind / (e.wmax || 1), 0, 1), r = this.pool[n++]; r.hidden = false; r.style.transform = `translate(${clamp(q[0], 30, VIEW.w - 30).toFixed(1)}px,${clamp(q[1], 30, VIEW.h - 30).toFixed(1)}px) scale(${(.55 + u * 1.3).toFixed(2)})`; r.classList.toggle('now', u < .35); r.classList.toggle('duck', !!e.throwing); r.classList.toggle('vic', !!e.vic); }
     for (; n < 5; n++) this.pool[n].hidden = true;
   },
   /* how the stage went */
