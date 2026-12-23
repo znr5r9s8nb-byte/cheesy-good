@@ -14,7 +14,7 @@ const NIGHT = {
     const S = STAGES[i]; this.stage = i; this.S = S; this.run = run;
     const lvi = S.town; if (G.lv && G.lv.i === lvi) G.lvUsed = false; G.railNext = 1; newRun(lvi, false); G.story = true; G.lvUsed = false; OPEN.load(G.lv); OPEN.nt = 1; OPEN.W = { x: -999, z: -999 }; G.lv.props.length = 0;
     el('hud').classList.add('rail'); P.guns = [blankGun('pop')]; P.gi = 0; P.guns[0].res = 999; G.dropGap = 1e9; G.state = 'fight'; G.cine = null; G.met = {}; G.hello = []; G.helloT = 6; G.burns = []; G.quakes = []; G.train = null;
-    Object.assign(this, { i: 0, st: null, path: null, pi: 0, max: this.full(), lives: this.full(), combo: 0, best: 0, mult: 1, saved: 0, folk: 0, lost: 0, cogs: 0, dodges: 0, conts: 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, done: 0, civAt: 0, arrived: 0, objs: [], perch: null, low: 0, cover: 1, spent: 0, duckId: null, keyDuck: 0, throwT: 5, dim: S.dim || 0, dimNow: S.dim || 0, flow: 0, flowTo: 0, fall: 0, spin: 0, mins: i * 10, minsTo: i * 10, won: 0, ended: 0, side: 0, glance: null, chase: null, gone: 0, t0: G.time, wipe: 1 });
+    Object.assign(this, { i: 0, st: null, path: null, pi: 0, max: this.full(), lives: this.full(), combo: 0, best: 0, mult: 1, saved: 0, folk: 0, lost: 0, cogs: 0, dodges: 0, conts: 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, done: 0, civAt: 0, arrived: 0, objs: [], perch: null, low: 0, cover: 1, spent: 0, buf: null, calm: 0, yv: 0, duckId: null, keyDuck: 0, throwT: 5, dim: S.dim || 0, dimNow: S.dim || 0, flow: 0, flowTo: 0, fall: 0, spin: 0, mins: i * 10, minsTo: i * 10, won: 0, ended: 0, side: 0, glance: null, chase: null, gone: 0, t0: G.time, wipe: 1 });
     SAVE.d.fin = EXTRA.has('gold') ? 4 : 0; if (EXTRA.has('comet')) this.give('comet'); else if (EXTRA.has('drum')) this.give('drum');
     P.score = run.score; this.s0 = run.score; G.eff = 1 + i * .16;
     const at = S.at(); [P.x, P.z] = at; P.y = P.cy = at.length > 2 ? at[2] : G.lv.ground(P.x, P.z, 1, 3); this.steps = S.steps(); this.dial = S.clock(); this.total = this.steps.length;
@@ -69,20 +69,20 @@ const NIGHT = {
 
   /* ---------- every frame ---------- */
   step(dt) {
-    G.time += dt; if (G.hitstop > 0) { G.hitstop -= dt; dt *= .12; }
+    const real = dt; G.time += dt; if (G.hitstop > 0) { G.hitstop -= dt; dt *= .12; } /* real: the gun and the thumb never wait for slow motion */
     if (G.slow > 0) G.slow -= dt; G.ts = damp(G.ts ?? 1, G.slow > 0 ? .32 : 1, 10, dt); const w = dt * G.ts; G.dt = w; G.fx.slow = damp(G.fx.slow || 0, G.slow > 0 && !P.dead ? 1 : 0, 9, dt);
     if (G.fx.impact > 0) { G.impactT -= dt; if (G.impactT <= 0) G.fx.impact = 0; } if (G.flash && (G.flash[5] -= dt) <= 0) G.flash = null;
-    this.inv -= w; P.hurtT += w; P.cool = Math.max(0, P.cool - w); P.kick = damp(P.kick, 0, 16, w); P.flash = Math.max(0, (P.flash || 0) - w); P.swap = Math.max(0, P.swap - w); P.rec = 0; P.back = 0; if (this.wipe > 0) this.wipe = Math.max(0, this.wipe - dt * 1.6); G.fx.fade = 1 - this.wipe;
+    this.inv -= w; P.hurtT += w; P.cool = Math.max(0, P.cool - real); P.kick = damp(P.kick, 0, 16, w); P.flash = Math.max(0, (P.flash || 0) - w); P.swap = Math.max(0, P.swap - real); P.rec = 0; P.back = 0; if (this.wipe > 0) this.wipe = Math.max(0, this.wipe - dt * 1.6); G.fx.fade = 1 - this.wipe;
     this.dimNow = damp(this.dimNow, this.dim, 2.5, dt); this.flow = damp(this.flow, this.flowTo, 1.2, dt); this.fall += this.flow * w * 9; if (!this.cine) this.mins = damp(this.mins, this.minsTo + .02, 1.5, dt); if (this.spin > 0) this.spin -= dt;
     if (this.lives < 3 && this.lives > 0 && !this.cine && (this.hb = (this.hb || 0) - dt) < 0) { this.hb = this.lives < 2 ? .72 : .98; A.play('beat'); }
-    this.duck(w); this.gun(w);
+    this.clock = (this.clock || 0) + dt; this.calm = Math.max(0, (this.calm || 0) - real); this.duck(w); this.gun(w, real); A.place = this.S.echo || 'tStreet'; A.bed(this.S.wx === 'rain' && !this.cine ? this.flow : 0, this.S.air ?? .5);
     for (let i = G.later.length - 1; i >= 0; i--) if ((G.later[i].t -= w) <= 0) { const q = G.later.splice(i, 1)[0]; if (q.fn) q.fn(); else if (q.lamp) { blast(q.x, .8 + (q.y || 0), q.z, 3, hpFor(G.eff) * 1.6, 'boom'); if (Math.hypot(P.x - q.x, P.z - q.z) < 2.3) this.hurt(q.x, q.z); } }
     ERA.tick(w); SAY.tick(dt);
     if (this.cine) this.cineStep(dt); else { this.walk(w); this.enemies(w); this.extras(w); this.things(w); stepShots(w); }
     if (this.fork && (this.fork.t -= dt) <= 0) this.choose(Math.random() < .5 ? 0 : 1);
     G.fx.hurt = damp(G.fx.hurt || 0, P.dead ? 1 : 0, P.dead ? 8 : 3, dt); if (!(G.boss && G.boss.st === 'rewind')) G.fx.speed = damp(G.fx.speed || 0, this.st && !this.arrived && this.st.sp > 7.5 ? .32 : 0, 4, dt); G.fx.line = [1, 1, 1];
     if (P.dead) { P.down = Math.min(1, P.down + dt); if ((this.overT += dt) > 1.3 && G.mode === 'play') UI.cont(); } else P.down = Math.max(0, P.down - dt * 2.5);
-    IN.tap = {}; this.camera(dt);
+    IN.tap = {}; this.camera(dt); this.trail();
   },
   camera(dt) {
     cameraFollow(dt); const c = G.cam, s = this.st, ride = s && !this.arrived && s.sp > 7.5; c.y -= this.low * .9; c.pitch -= this.low * .1; c.roll += this.side; this.side = damp(this.side, 0, 3, dt);
@@ -95,7 +95,7 @@ const NIGHT = {
     const held = this.duckId !== null || this.keyDuck; if (!held) this.spent = 0;
     const want = held && !this.spent && this.cover > 0 && !P.dead && !this.fork && !this.cine;
     this.cover = clamp(this.cover + (want ? -w / 2.6 : w / 1.8), 0, 1); if (want && this.cover <= 0) this.spent = 1;
-    this.low = damp(this.low, want ? 1 : 0, 16, w); if (this.low > .1) P.swap = Math.max(P.swap, this.low * .22);
+    this.low = damp(this.low, want ? 1 : 0, want ? 16 : 22, w); if (this.low > .1) P.swap = Math.max(P.swap, this.low * .12);
   },
   walk(w) {
     const L = G.lv, s = this.st; P.vx = P.vz = 0; if (!s || P.dead) return;
@@ -119,7 +119,8 @@ const NIGHT = {
       if (s.path && s.path[s.path.length - 1].length > 2) P.y = s.path[s.path.length - 1][2]; else P.y = damp(P.y, L.ground(P.x, P.z, P.y + .5, 1.5), 12, w); turn = 3;
     }
     if (this.glance && this.glance.t > 0) { this.glance.t -= w; const g = this.glance; want = Math.atan2(g.x - P.x, -(g.z - P.z)); pitch = Math.atan2(g.y - P.y - 1.6, Math.hypot(g.x - P.x, g.z - P.z)); turn = g.k || 5; }
-    P.yaw += angDiff(P.yaw, want) * Math.min(1, w * turn); P.pitch = damp(P.pitch, pitch, 5, w);
+    { /* while you are shooting, hold the picture still; it catches up when you stop, or if something is about to leave the edge */
+      const v = angDiff(P.yaw, want), far = clamp((Math.abs(v) - .3) / .3, 0, 1), k = this.arrived && !(this.glance && this.glance.t > 0) ? lerp(1, lerp(.3, 1, far), clamp(this.calm / .15, 0, 1)) : 1; this.yv = damp(this.yv || 0, v * turn * k, 14, w); P.yaw += clamp(this.yv * w, -Math.abs(v), Math.abs(v)); P.pitch = damp(P.pitch, pitch, 5 * lerp(.5, 1, k), w); }
   },
   arrive() {
     const s = this.st; this.chase = null; for (const e of G.en) if (e.ch) { e.ch = 0; e.y0 = Math.max(0, G.lv.ground(e.x, e.z, 1, 2)); }
@@ -148,7 +149,7 @@ const NIGHT = {
         else if (rel < .85 && !e.crawl && /husk|lamp|ludd|warden|monk|runner/.test(e.type)) { e.legs = (e.legs || 0) + 1; e.wind = e.vic ? e.wind : 0; e.cool = Math.max(e.cool, 1.6); if (e.legs > 1 && !e.ch) { e.crawl = 1; e.kneel = 0; } else e.kneel = 1.3; } /* two in the legs and he has to crawl */
       }
       e.kneel = Math.max(0, (e.kneel || 0) - w); e.drop = damp(e.drop || 0, e.crawl ? 1.18 * T.s : e.kneel > 0 ? .48 * T.s : 0, 14, w);
-      if ((e.vT = (e.vT ?? rnd(2)) - w) < 0) { e.vT = rnd(2.5, 6); A.say(e, d < 8 ? 'snarl' : 'groan'); }
+      if ((e.vT = (e.vT ?? rnd(2)) - w) < 0) { e.vT = rnd(2.2, 6.5) * (1 + G.en.length * .08); A.say(e, d < 5 ? 'snarl' : d < 9 && Math.random() < .5 ? 'snarl' : 'groan', d < 9 ? 1 : rnd(.6, 1)); }
       e.cool -= w; e.hitA = Math.max(0, (e.hitA || 0) - w);
       if (e.type === 'monk') { for (const o of G.en) if (o !== e && !o.dead && !o.boss && o.type !== 'monk' && Math.hypot(o.x - e.x, o.z - e.z) < 8) { o.ward = .3; o.by = e; } if ((e.ct = (e.ct ?? rnd(1)) - w) < 0) { e.ct = 3.4; A.hit('chant', { x: e.x, z: e.z, far: 9 }); } }
       if (e.type === 'warden' && (e.wh = (e.wh ?? rnd(1.5, 3)) - w) < 0) { e.wh = rnd(5, 7); A.hit('whistle', { x: e.x, z: e.z, far: 12 }); const h = headOf(e); ring(h[0], h[1], h[2], C('#ffe27a'), .3, 3, .4); for (const o of G.en) if (o !== e && !o.dead && !o.boss) o.rush = 3.5; }
@@ -165,7 +166,8 @@ const NIGHT = {
       let vx = 0, vz = 0; if (go) { let sp = this.PACE[e.type] * sp0 * (e.crawl ? .55 : 1) * (e.stag > 0 ? .25 : 1) * (d < 4 ? .7 : 1), tx = dx, tz = dz; if (/runner|fox|annis/.test(e.type) && d > 5) { const q = Math.sin(G.time * 2.4 + e.id * 9) * clamp((d - 4) / 8, .1, .7); tx = dx - dz * q; tz = dz + dx * q; } { const b = Math.atan2(-dx, dz), off = angDiff(P.yaw, b); if (d < 12 && Math.abs(off) > .36) { const k = Math.min(1.3, (Math.abs(off) - .36) * 4) * d * Math.sign(off); tx -= Math.cos(b) * k; tz -= Math.sin(b) * k; } } /* nobody creeps up the edge of the screen */ const l = Math.hypot(tx, tz) || 1; vx = tx / l * sp; vz = tz / l * sp; }
       for (const o of G.en) { if (o === e || o.dead || o.rise > .3 || o.type === 'crow') continue; const ax = e.x - o.x, az = e.z - o.z, q = Math.hypot(ax, az), m = (T.r + o.T.r) * 1.25; if (q < m && q > .001) { const f = (m - q) / m * 4; vx += ax / q * f; vz += az / q * f; } }
       const v = Math.hypot(vx, vz); e.mv = damp(e.mv, clamp(v / 2.2, 0, 1), 8, w); e.x += (vx + e.kx) * w; e.z += (vz + e.kz) * w; e.kx = damp(e.kx, 0, 7, w); e.kz = damp(e.kz, 0, 7, w); if (!e.air) L.slide(e, T.r, 1);
-      e.yaw += angDiff(e.yaw, Math.atan2(dx, -dz)) * Math.min(1, w * 7); e.S = damp(e.S || strideOf(v), strideOf(v) * T.s, 6, w); e.ph += e.type === 'fox' ? w * 15 * Math.max(.3, e.mv) : w * TAU * v / e.S;
+      e.yaw += angDiff(e.yaw, Math.atan2(dx, -dz)) * Math.min(1, w * 7); e.S = damp(e.S || strideOf(v), strideOf(v) * T.s, 6, w); const ph0 = e.ph; e.ph += e.type === 'fox' ? w * 15 * Math.max(.3, e.mv) : w * TAU * v / e.S;
+      if (d < 11 && !e.air && Math.floor(ph0 / PI) !== Math.floor(e.ph / PI) && e.mv > .15 && e.type !== 'hexer') A.foot(e, d);
       if (!e.air) e.y0 = damp(gy, Math.max(0, L.ground(e.x, e.z, gy + .5, 1)), 10, w); e.y = e.y0;
       if (e.type === 'fox' && e.wind > 0 && e.wind < .42 && d > 1.5) { const u = 1 - e.wind / .42, m = Math.min(d - 1.4, w * 7); e.x += dx / d * m; e.z += dz / d * m; e.y = e.y0 + .95 * Math.sin(u * PI * .62); } /* a dog springs at you, up into plain view */
     }
@@ -248,48 +250,63 @@ const NIGHT = {
     const b = e.target.closest('[data-b]'), f = e.target.closest('[data-fork]'); if (e.pointerType === 'mouse') IN.touch = false;
     if (f) return this.choose(+f.dataset.fork); if (this.cine) { if (this.cine.t > 4.4 && !this.cine.end) this.cine.t = 7; return; }
     const [x, y] = inp.xy(e); if (b) { inp.setBtn(b, true); inp.p.set(e.pointerId, { b, x, y, t: 0 }); if (b.dataset.b === 'duck') { this.duckId = e.pointerId; this.hold = null; } return; }
-    this.hold = { id: e.pointerId, x, y, t: 0 }; this.shoot(x, y, true);
+    this.hold = { id: e.pointerId, x, y, t: 0, lock: null }; this.shoot(x, y, true);
   },
-  move(e, inp) { const h = this.hold; if (h && e.pointerId === h.id) [h.x, h.y] = inp.xy(e); },
+  move(e, inp) { const h = this.hold; if (h && e.pointerId === h.id) { const o = [h.x, h.y]; [h.x, h.y] = inp.xy(e); h.dx = (h.dx || 0) + h.x - o[0]; h.dy = (h.dy || 0) + h.y - o[1]; if (Math.hypot(h.dx, h.dy) > 16) { h.lock = null; h.dx = h.dy = 0; } } }, /* slide the thumb and it lets go of the last one */
   up(e, inp) { if (this.hold && e.pointerId === this.hold.id) this.hold = null; const o = inp.p.get(e.pointerId); if (o) { inp.p.delete(e.pointerId); if (o.b) inp.setBtn(o.b, false); } },
-  gun(w) {
+  gun(w, real = w) {
     const g = P.guns[P.gi], s = gstat(g), down = this.low > .5; P.autoRel = 0;
     if (!P.gi && down && !P.relT && g.mag < s.mag) { P.swap = 0; reload(); P.swap = this.low * .22; }
     if (P.relT > 0 && !down) P.relT = 0; /* up too soon: start again */
     if (P.relT > 0) { const o = P.relT; P.relT -= w * 1.8; if (o > P.relD * .35 && P.relT <= P.relD * .35) A.play('rel2'); if (P.relT <= 0) { P.relT = 0; const n = Math.min(s.mag - g.mag, g.res); g.mag += n; g.res -= n; } }
     if (P.gi && g.mag <= 0) { P.guns.length = 1; P.gi = 0; P.swap = .2; P.relT = 0; P.guns[0].mag = gstat(P.guns[0]).mag; UI.toast('Back to the pistol'); }
-    const h = this.hold; if (h && !down) { h.t += w; if (h.t > (s.rate > 7 ? .1 : .34) && P.cool <= 0 && g.mag > 0) this.shoot(h.x, h.y, false); }
+    const h = this.hold; if (h && !down) { h.t += real; if (h.t > (s.rate > 7 ? .1 : .3)) { this.calm = Math.max(this.calm, .15); if (P.cool <= 0 && P.swap <= 0 && g.mag > 0) this.shoot(h.x, h.y, false); } }
+    const q = this.buf; if (q) { if ((q.t -= real) <= 0 || P.dead) this.buf = null; else if (P.cool <= 0 && P.swap <= 0 && !(this.low > .35) && !(P.relT > 0)) { this.buf = null; if (!q.m || !q.m.e.dead) this.shoot(q.x, q.y, true, q.m); } }
     P.swayX = damp(P.swayX, this.aimX || 0, 14, w); P.swayY = damp(P.swayY, this.aimY || 0, 14, w);
   },
-  /* what did you mean to hit? heads first, then bodies, then anything floating: generous, but a head still needs aiming at */
-  target(sx, sy) {
-    let best = null, bs = 1e9; const at = (x, y, z) => { const q = UI.proj(x, y, z); return q && q[2] > 0 ? q : null; }, seg = (a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], u = clamp(((sx - a[0]) * vx + (sy - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(sx - a[0] - vx * u, sy - a[1] - vy * u); };
+  /* where everything was on the glass over the last tenth of a second. A thumb lands on what the eye saw, not on what has moved since */
+  trail() {
+    const at = (x, y, z) => { const q = UI.proj(x, y, z); return q && q[2] > 0 ? q : null; }, t = this.clock;
+    for (const e of G.en) { if (e.dead || e.rise > .5) { e.seen = null; continue; } const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .5 : .3) : .35), e.z); if (!a || !f) { e.seen = null; continue; } const S = e.seen = e.seen || []; S.push([t, a[0], a[1], f[0], f[1], a[2]]); while (S.length > 1 && t - S[0][0] > .13) S.shift(); }
+  },
+  /* what did you mean to hit? heads first, then bodies, then anything floating: generous, but a head still needs aiming at.
+     loose: how far outside a body still counts, for second looks */
+  target(sx, sy, loose = 1) {
+    let best = null, bs = 1e9; const at = (x, y, z) => { const q = UI.proj(x, y, z); return q && q[2] > 0 ? q : null; }, seg = (a, b, c, d) => { const vx = c - a, vy = d - b, u = clamp(((sx - a) * vx + (sy - b) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(sx - a - vx * u, sy - b - vy * u); };
     for (const e of G.en) {
-      if (e.dead || e.rise > .5) continue; const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .5 : .3) : .35), e.z), depth = Math.hypot(e.x - P.x, e.z - P.z); if (!a || !f) continue;
-      if (e.type === 'crow') { const r = Math.max(36, 520 / Math.max(2, a[2])), d = Math.hypot(sx - a[0], sy - a[1]); if (d < r) { const k = d / r * .5; if (k < bs) { bs = k; best = { p: h.slice(0, 3), depth }; } } continue; }
-      const size = Math.abs(f[1] - a[1]), dog = e.type === 'fox', hr = Math.max(17, size * (dog ? .5 : .17)), br = Math.max(30, size * (dog ? 1 : .28)), dh = Math.hypot(sx - a[0], sy - a[1]), db = seg(a, f);
-      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { p: [h[0], h[1], h[2]], depth }; } } else if (db < br) { const k = .6 + db / br + depth * .02, low = (sy - a[1]) / (f[1] - a[1] || 1) > .68; if (k < bs) { bs = k; best = { p: [e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .8 : .55) : e.crawl ? .35 : low ? .55 : 1.15) * e.T.s - (low || e.crawl ? 0 : e.drop || 0), e.z], depth }; } }
+      if (e.dead || e.rise > .5) continue; const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .5 : .3) : .35), e.z), depth = Math.hypot(e.x - P.x, e.z - P.z); if (!a || !f) continue; const past = [[0, a[0], a[1], f[0], f[1]]].concat(e.seen || []);
+      if (e.type === 'crow') { const r = Math.max(38, 520 / Math.max(2, a[2])) * loose; let d = 1e9; for (const q of past) d = Math.min(d, Math.hypot(sx - q[1], sy - q[2])); if (d < r) { const k = d / r * .5; if (k < bs) { bs = k; best = { p: h.slice(0, 3), depth, e, part: 'head' }; } } continue; }
+      const size = Math.abs(f[1] - a[1]), dog = e.type === 'fox', hr = Math.max(19, size * (dog ? .5 : .18)), br = Math.max(32, size * (dog ? 1 : .3)) * loose; let dh = 1e9, db = 1e9, low = 0; for (const q of past) { dh = Math.min(dh, Math.hypot(sx - q[1], sy - q[2])); const d = seg(q[1], q[2], q[3], q[4]); if (d < db) { db = d; low = (sy - q[2]) / (q[4] - q[2] || 1) > .68; } }
+      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { depth, e, part: 'head' }; } } else if (db < br) { const k = .6 + db / br + depth * .02; if (k < bs) { bs = k; best = { depth, e, part: low ? 'legs' : 'body' }; } }
     }
     const px = (o, r) => { const a = at(o.x, o.y, o.z); if (!a) return; const q = Math.max(r, o.r * VIEW.h / Math.max(1, a[2]) * 1.1), d = Math.hypot(sx - a[0], sy - a[1]); if (d < q) { const k = d / q * .55 - .08; if (k < bs) { bs = k; best = { p: [o.x, o.y, o.z], depth: 0, o }; } } };
     for (const o of this.objs) if (!o.gone && !(o.k === 'bell' && !G.boss)) px(o, o.k === 'cog' ? 26 : 30);
     const e = G.boss, wk = e && !e.dead && FOE.weak(e); if (wk) px({ k: 'weak', e, x: wk[0], y: wk[1], z: wk[2], r: wk[3] }, 34);
     for (const s of G.shots) if (!s.own) { const a = at(s.x, s.y, s.z); if (a && Math.hypot(sx - a[0], sy - a[1]) < 46) { bs = -1; best = { p: [s.x, s.y, s.z], depth: 0, s }; } }
     if (this.crate) px({ k: 'crate', ...this.crate, r: .6 }, 30);
-    return best;
+    if (best && best.e && !best.p) best.p = this.spotOn(best.e, best.part); return best || (loose < 1.5 ? this.target(sx, sy, 1.7) : null);
   },
-  shoot(sx, sy, tap) {
-    if (P.dead || G.mode !== 'play' || this.fork || this.won || this.cine || this.low > .35) return; const g = P.guns[P.gi];
+  /* where that part of him is right now */
+  spotOn(e, part) { if (part === 'head' || e.type === 'crow') return headOf(e).slice(0, 3); const low = part === 'legs'; return [e.x, e.y + (e.type === 'fox' ? (e.wind > 0 ? .8 : .55) : e.crawl ? .35 : low ? .55 : 1.15) * e.T.s - (low || e.crawl ? 0 : e.drop || 0), e.z]; },
+  /* a tap that came a moment too soon is kept, not lost: it goes off the instant it can, at whatever it was meant for */
+  early(sx, sy, tap, t) { if (tap) this.buf = { x: sx, y: sy, t: .32, m: t && t.e ? { e: t.e, part: t.part } : null }; },
+  /* a small mark where the thumb came down: white for a miss, gold for a hit, red for a kill */
+  dot(x, y, k) { const B = this.dots = this.dots || Array.from({ length: 6 }, () => { const i = document.createElement('i'); i.className = 'tapm'; return el('hud').appendChild(i); }), d = B[this.dotI = ((this.dotI || 0) + 1) % 6]; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.borderColor = ['#ffffffb0', '#ffd23a', '#ff4a3a'][k]; if (d.animate) d.animate([{ opacity: 1, transform: `translate(-50%,-50%) scale(${k ? .5 : .7})` }, { opacity: 0, transform: `translate(-50%,-50%) scale(${k > 1 ? 1.5 : 1.05})` }], { duration: k > 1 ? 340 : 240, easing: 'ease-out' }); },
+  shoot(sx, sy, tap, mark) {
+    if (P.dead || G.mode !== 'play' || this.fork || this.won || this.cine) return; if (this.low > .35 || P.swap > 0) return this.early(sx, sy, tap, tap && this.target(sx, sy)); const g = P.guns[P.gi];
     if (P.relT > 0) return; if (g.mag <= 0) { A.play('empty'); return; }
-    if (tap) { if (P.cool > 1 / gstat(g).rate - .07) return; P.cool = 0; } else if (P.cool > 0) return;
-    const c = G.cam, t = this.target(sx, sy), B = R.basis(c), k = Math.tan(c.fov / 2), nx = sx / VIEW.w * 2 - 1, ny = 1 - sy / VIEW.h * 2; this.aimX = -nx * .05; this.aimY = ny * .03;
+    if (tap) { if (P.cool > 1 / gstat(g).rate - .06) return this.early(sx, sy, tap, this.target(sx, sy)); P.cool = 0; } else if (P.cool > 0) return;
+    const lk = mark || (!tap && this.hold && this.hold.lock); let t = null; if (lk && lk.e && !lk.e.dead && !lk.e.gone) { const p = this.spotOn(lk.e, lk.part), q = UI.proj(...p); if (q && q[2] > 0 && q[0] > -20 && q[0] < VIEW.w + 20) t = { p, depth: Math.hypot(lk.e.x - P.x, lk.e.z - P.z), e: lk.e, part: lk.part }; } if (!t) t = this.target(sx, sy) || (tap ? null : this.target(sx, sy, 2.6)); if (!t && !tap && !P.gi) return; /* a thumb left resting does not waste the pistol */
+    if (this.hold) this.hold.lock = t && t.e ? { e: t.e, part: t.part } : null; this.calm = .3;
+    const c = G.cam, B = R.basis(c), k = Math.tan(c.fov / 2), nx = sx / VIEW.w * 2 - 1, ny = 1 - sy / VIEW.h * 2; this.aimX = -nx * .05; this.aimY = ny * .03;
     let d = t ? [t.p[0] - c.x, t.p[1] - c.y, t.p[2] - c.z] : [0, 1, 2].map(i => B.f[i] + B.r[i] * nx * k * (R.w / R.h) + B.u[i] * ny * k); const l = Math.hypot(...d); d = d.map(v => v / l);
     const through = (x, y0, y1, z, r) => { const u = (x - c.x) * d[0] + (z - c.z) * d[2], h = d[0] * d[0] + d[2] * d[2]; if (u <= 0 || !h) return 0; const s = u / h, qx = c.x + d[0] * s - x, qz = c.z + d[2] * s - z, y = c.y + d[1] * s; return qx * qx + qz * qz < r * r && y > y0 && y < y1 ? Math.hypot(x - c.x, z - c.z) : 0; };
     const civ = this.civ && !this.civ.cheer && !(t && t.o) && through(this.civ.x, this.civ.y, this.civ.y + 1.9, this.civ.z, .3), sc = P.score, hits = G.shotsH, kills = G.kills;
     if (civ && !(t && t.depth < civ + .3)) { this.shot(d, l); const q = this.civ; word('gan', q.x, q.y + 2.2, q.z, .8); this.inv = 0; const low = this.low; this.low = 0; this.hurt(q.x, q.z, 1); this.low = low; UI.toast('Careful! That was ' + q.f.n.replace(/^The/, 'the')); return; }
     if (t && t.o) { this.shot(d, l); G.shotsH++; if (t.o.k === 'crate') this.open(); else this.touch(t.o, d); }
-    else { const yaw = c.yaw, pitch = c.pitch, aim = P.aim; c.yaw = Math.atan2(d[0], -d[2]); c.pitch = Math.asin(clamp(d[1], -1, 1)); P.aim = 1; G.lv.thin = 1; fire(); G.lv.thin = 0; c.yaw = yaw; c.pitch = pitch; P.aim = aim; }
-    P.kick = 1.35; P.pitch += P.gi && P.guns[P.gi] && P.guns[P.gi].id === 'drum' ? .035 : .011;
-    if (G.shotsH > hits) { this.combo++; this.best = Math.max(this.best, this.combo); } else this.combo = 0;
+    else { const yaw = c.yaw, pitch = c.pitch, aim = P.aim; c.yaw = Math.atan2(d[0], -d[2]); c.pitch = Math.asin(clamp(d[1], -1, 1)); P.aim = 1; G.lv.thin = 1; G.sure = t && t.e ? tap ? .12 : .5 : 1; fire(); G.sure = 1; G.lv.thin = 0; c.yaw = yaw; c.pitch = pitch; P.aim = aim; }
+    P.kick = 1.35; P.pitch += P.guns[P.gi] && P.guns[P.gi].id === 'drum' ? .014 : tap ? .004 : .0015; if (!tap) G.shake = Math.min(G.shake, .05); this.dot(sx, sy, G.kills > kills ? 2 : G.shotsH > hits ? 1 : 0);
+    if (G.shotsH > hits) { this.combo++; this.best = Math.max(this.best, this.combo); } else if (tap) this.combo = 0;
     const m = Math.min(5, 1 + (this.combo / 5 | 0)); if (m > this.mult) { UI.call('×' + m); A.play('perfect'); } this.mult = m; P.score += (P.score - sc) * (m - 1); if (G.kills > kills) this.lastKill();
   },
   /* the last one at a stop goes down slowly */
