@@ -1,7 +1,7 @@
 /* Aurabreak – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
 'use strict';
 Object.assign(SET, { vo: 1, vs: 0 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
-const tpOn = () => !!(G.open ? SET.vo : SET.vs) && !G.clash;
+const tpOn = () => !!(G.open ? SET.vo : SET.vs) && !G.clash && !G.rail;
 const JUMP = { up: 9.5, two: 9, gUp: 25, gDown: 31, reach: 2.35 };
 
 function stepMove(dt) {

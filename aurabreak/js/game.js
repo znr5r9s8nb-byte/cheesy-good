@@ -81,7 +81,8 @@ const blankGun = (id, up = false) => { const g = gstat({ id, up }); return { id,
 function newRun(lvi, story, cp) {
   if (!G.lv || G.lvi !== lvi || G.lvUsed) { G.lv = new Level(lvi); G.lvi = lvi; } G.lvUsed = true;
   const L = G.lv, [x, z] = L.world(...L.def.start);
-  Object.assign(G, { open: !!LEVELS[lvi].open, story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, later: [], stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0, met: null, hello: null, helloT: 0, bolt: 0, burns: [], quakes: [], dark: 0, train: null });
+  const rail = G.railNext || 0; G.railNext = 0; el('hud').classList.toggle('rail', !!rail);
+  Object.assign(G, { rail, open: !!LEVELS[lvi].open && !rail, story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, later: [], stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0, met: null, hello: null, helloT: 0, bolt: 0, burns: [], quakes: [], dark: 0, train: null });
   MARKS.length = 0; CASES.length = 0;
   Object.assign(P, { x, z, y: 0, yaw: L.def.yaw, pitch: 0, vx: 0, vz: 0, hp: 100, max: 100, pts: [500, 1500, 2500, 3000][story ? chOf(lvi) : 0], score: 0, guns: [blankGun('pop')], gi: 0, cool: 0, relT: 0, relD: 1, aim: 0, dashT: 0, dashCd: 0, inv: 0, up: {}, slots: 2, shotN: 0, zm: 0, adsT: 0, idleT: 0, melT: 0, dirT: 0, perks: {}, rec: 0, recY: 0, bob: 0, hurtT: 9, swap: 0, kick: 0, dead: false, swayX: 0, swayY: 0, down: 0, run: 0, lr: 0, back: 0, perf: 0, drink: 0, autoRel: 0, flash: 0, vy: 0, air: 0, dj: 1, jb: 0, coy: 0, mant: null, zip: null, ride: null, climb: 0, flip: 0, cy: 0, by: L.def.yaw, ph: 0, land: 0, jumps: 0, bounces: 0, safe: [x, z], pz: null, muz: null }); G.boom = 0; G.cam.fov = 1; G.ts = 1;
   { const s = SAVE.d.start; if (s !== 'pop' && unlocked('g', s)) { P.guns.push(blankGun(s)); P.gi = 1; } else if (story && chOf(lvi) > 0) { P.guns.push(blankGun('buzz')); P.gi = 1; } P.pts += perk('pts'); P.max = P.hp = 100 + perk('hp'); if (perk('life')) P.perks.phoenix = 1; }
@@ -144,6 +145,7 @@ const RANK = [[4, 'Vicious', 50], [7, 'Savage', 100], [11, 'Merciless', 200], [1
 function streak(how) { if (how === 'boom2') return; G.stk = G.time - (G.stkT || -9) < 2.8 ? (G.stk || 0) + 1 : 1; G.stkT = G.time; const r = RANK.find(q => q[0] === G.stk); if (r) { if (G.stk === 7) tally('streak'); UI.call(r[1] + '!'); award(r[2]); A.play('perfect'); if (r[2] > 100) shock(.05, [1, .12, .2]); } }
 function dropAt(x, z, ty) { if (G.open) { const y = G.lv.ground(x, z, 60); G.roundDrops++; G.dropGap = 12; G.drops.push({ x, z, y: y > 0 ? y : 0, ty: ty || pick(['pAmmo', 'pX2', 'pStar', 'pBoom']), t: 20 }); return; } if (!G.lv.walk(x, z)) { const w = G.lv.wins.reduce((a, b) => Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b); x = w.x - w.dx * 1.8; z = w.z - w.dz * 1.8; } G.roundDrops++; G.dropGap = 12; G.drops.push({ x, z, ty: ty || pick(['pAmmo', 'pX2', 'pStar', 'pBoom', 'pFix']), t: 20 }); }
 function hurtPlayer(d, x, z, kind) {
+  if (G.rail) return RAIL.hurt(x, z);
   if (P.dead || G.mode !== 'play' || G.clash) return; if (P.dashT > 0 || P.perf > 0) { if (!(P.perf > 0)) perfect(); return; } if (P.inv > 0) return;
   P.hp -= d * DIFF[SET.diff].d; P.hurtT = 0; P.inv = .28; G.hitR = 1; G.shake = Math.max(G.shake, .5); A.play('hurt'); UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
   if (P.hp <= 0) { if (P.perks.phoenix) { delete P.perks.phoenix; P.hp = P.max; P.inv = 3; UI.banner('Second Life', 'Back on your feet'); A.play('blast'); shock(.08, [1, .7, .3]); blast(P.x, 1, P.z, 7, 1e6, 'boom'); return; } P.hp = 0; P.dead = true; P.zip = P.mant = P.ride = null; G.endT = 0; A.play('down'); A.music('calm'); G.slow = 2; }
@@ -265,16 +267,19 @@ function stepPlayer(dt) {
 }
 
 /* ---------- husks ---------- */
+function stepDead(e, i, dt) {
+  const L = G.lv, T = e.T;
+  e.dead += dt; const fox = e.type === 'fox', end = e.boss ? 2.4 : fox ? .62 : 1.8; if (!e.boss) { e.x += e.kx * dt; e.z += e.kz * dt; e.kx = damp(e.kx, 0, 5, dt); e.kz = damp(e.kz, 0, 5, dt); e.y = damp(e.y, G.open ? e.gy || 0 : G.rail ? e.y0 || 0 : 0, 8, dt); if (G.open) L.slideY(e, T.r, e.y, 1); else L.slide(e, T.r, 1); }
+  if (!fox && !e.boss && !e.pool && e.dead > (e.dv > .62 ? .8 : .42)) { e.pool = 1; A.hit('fall', { x: e.x, z: e.z }); const f = -e.fd * 1.05 * T.s; if (SET.gore) mark(e.x + Math.sin(e.yaw + (e.spin || 0)) * f, .004, e.z - Math.cos(e.yaw + (e.spin || 0)) * f, [0, 1, 0], rnd(.8, 1.05) * T.s, 13, BLOOD); puff(e.x + Math.sin(e.yaw + (e.spin || 0)) * f, .05, e.z - Math.cos(e.yaw + (e.spin || 0)) * f, C('#5a4c50'), 2, .14, 1.4); }
+  if (!e.freed && e.dead > (fox || e.boss ? 0 : 1.25)) { e.freed = 1; const f = fox || e.boss ? 0 : -e.fd * .8 * T.s; part({ x: e.x + Math.sin(e.yaw + (e.spin || 0)) * f, y: .4, z: e.z - Math.cos(e.yaw + (e.spin || 0)) * f, vy: 2.6, s0: .3, s1: .5, l: .9, ty: 10, a: rnd(), rot: 0, c: e.wisp }); }
+  if (e.dead > end) G.en.splice(i, 1);
+}
 function stepEnemies(dt) {
   ERA.tick(dt); SAY.tick(dt); if (P.hp < P.max * .35 && !P.dead) SAY.on('low');
   const L = G.lv; G.flowT -= dt; if (G.flowT <= 0) { G.flowT = .22; L.flow(P.x, P.z); }
   for (let i = G.en.length - 1; i >= 0; i--) {
     const e = G.en[i], T = e.T; e.fl = Math.max(0, e.fl - dt); e.hr = Math.max(0, (e.hr || 0) - dt * 4.5); e.stag = Math.max(0, e.stag - dt); e.cool -= dt;
-    if (e.dead) {
-      e.dead += dt; const fox = e.type === 'fox', end = e.boss ? 2.4 : fox ? .62 : 1.8; if (!e.boss) { e.x += e.kx * dt; e.z += e.kz * dt; e.kx = damp(e.kx, 0, 5, dt); e.kz = damp(e.kz, 0, 5, dt); e.y = damp(e.y, G.open ? e.gy || 0 : 0, 8, dt); if (G.open) L.slideY(e, T.r, e.y, 1); else L.slide(e, T.r, 1); }
-      if (!fox && !e.boss && !e.pool && e.dead > (e.dv > .62 ? .8 : .42)) { e.pool = 1; A.hit('fall', { x: e.x, z: e.z }); const f = -e.fd * 1.05 * T.s; if (SET.gore) mark(e.x + Math.sin(e.yaw + (e.spin || 0)) * f, .004, e.z - Math.cos(e.yaw + (e.spin || 0)) * f, [0, 1, 0], rnd(.8, 1.05) * T.s, 13, BLOOD); puff(e.x + Math.sin(e.yaw + (e.spin || 0)) * f, .05, e.z - Math.cos(e.yaw + (e.spin || 0)) * f, C('#5a4c50'), 2, .14, 1.4); }
-      if (!e.freed && e.dead > (fox || e.boss ? 0 : 1.25)) { e.freed = 1; const f = fox || e.boss ? 0 : -e.fd * .8 * T.s; part({ x: e.x + Math.sin(e.yaw + (e.spin || 0)) * f, y: .4, z: e.z - Math.cos(e.yaw + (e.spin || 0)) * f, vy: 2.6, s0: .3, s1: .5, l: .9, ty: 10, a: rnd(), rot: 0, c: e.wisp }); }
-      if (e.dead > end) G.en.splice(i, 1); continue; }
+    if (e.dead) { stepDead(e, i, dt); continue; }
     if (e.rise > 0) { e.rise -= dt * 1.25; e.y = -1.9 * T.s * Math.max(0, e.rise); if (Math.random() < dt * 9) puff(e.x, .1, e.z, C('#3a1a5a'), 1, .5); if (e.rise <= 0) { e.y = 0; A.say(e, Math.random() < .4 ? 'snarl' : 'groan'); e.vT = rnd(1.5, 5); } continue; }
     if (e.boss) { stepBoss(e, dt); continue; } if (G.open) { OPEN.ai(e, dt); if (e.gone) G.en.splice(i, 1); continue; }
     if (e.daze > 0) { e.daze -= dt; e.mv = damp(e.mv, 0, 9, dt); e.wind = 0; e.kx = damp(e.kx, 0, 7, dt); e.kz = damp(e.kz, 0, 7, dt); e.x += e.kx * dt; e.z += e.kz * dt; L.slide(e, T.r, 1); continue; }
@@ -360,6 +365,7 @@ function stepClash(dt) {
 
 /* ---------- main step ---------- */
 function step(dt) {
+  if (G.rail) return RAIL.step(dt);
   G.time += dt; if (G.hitstop > 0) { G.hitstop -= dt; dt *= .08; }
   if (G.slow > 0) { G.slow -= dt; } G.ts = damp(G.ts ?? 1, G.slow > 0 ? .3 : 1, 10, dt); const w = dt * G.ts; G.dt = w; G.fx.slow = damp(G.fx.slow || 0, G.slow > 0 && !P.dead ? 1 : 0, 9, dt);
   G.x2 = Math.max(0, G.x2 - w); G.insta = Math.max(0, G.insta - w); G.dropGap -= w; if (G.fx.impact > 0) { G.impactT -= dt; if (G.impactT <= 0) G.fx.impact = 0; } if (G.flash && (G.flash[5] -= dt) <= 0) G.flash = null;
@@ -431,7 +437,7 @@ function drawPlay() {
   for (const s of G.strikes) { R.P('glow', s.x, .07, s.z, s.r, 0, 0, 0, 11, C('#ff4a5a'), .8); R.P('glow', s.x, .08, s.z, s.r * (1 - s.t / s.t0), 0, .12, 0, 7, C('#fff04a')); }
   for (const d of G.drops) { if (d.t < 5 && Math.sin(d.t * 14) > .2) continue; const y = (d.y || 0) + 1.15 + Math.sin(G.time * 3) * .1; R.P('soft', d.x, y, d.z, .95, G.time, 11, 0, 4, C('#3fbf2a')); R.P('soft', d.x, y, d.z, .6, 0, CELL[d.ty], 0, 6, [1, 1, 1]); R.P('glow', d.x, .06, d.z, .9, 0, .15, 0, 7, C('#7dff5a')); R.P('glow', d.x, 0, d.z, .16, d.x, 9, d.z, 9, C('#7dff5a'), .75); }
   if (G.clash) { const e = G.clash.e, B = R.basis(c), a = [c.x + B.f[0] * .9 - B.u[0] * .16, c.y - .16 + B.f[1] * .9, c.z + B.f[2] * .9], b = [e.x + Math.sin(e.yaw) * .9, 1.5 + e.y, e.z - Math.cos(e.yaw) * .9], u = .15 + G.clash.v * .75, m = [0, 1, 2].map(i => lerp(a[i], b[i], u)); R.P('glow', ...a, .7, ...m, 9, C('#2f62ff')); R.P('glow', ...b, .8, ...m, 9, C('#ff3a6a')); R.P('glow', ...m, 1.7 + Math.sin(G.time * 45) * .25, G.time * 11, 6, 1, 4, C('#ffffff')); R.P('glow', ...m, 2.4 + rnd(.4), -G.time * 7, 4.5, 2, 4, C('#ffb03a'), .5); R.light(...m, 16, [1, .7, .5]); if (Math.random() < .6) sparks(...m, C('#ffe27a'), 3, 10, .2); }
-  if (G.lvi === 4) LBORO.drawFx(G.time); if (G.open) OPEN.draw(G.time); const th = TOWN.bolt(L);
+  if (G.lvi === 4) LBORO.drawFx(G.time); if (G.open) OPEN.draw(G.time); if (G.rail) RAIL.draw(G.time); const th = TOWN.bolt(L);
   if (G.flash) R.light(...G.flash.slice(0, 5)); lamps(c); R.render(c, th, G.time, G.fx);
 }
 function rain(c) { const t = G.time; for (let i = 0; i < 70; i++) { const a = i * 2.399, r = 1.6 + (i * 7 % 23) * .55, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, y = 7 - ((t * 15 + i * 1.7) % 7.4); R.P('soft', x, y, z, .009, x + .1, y + .75, z, 5, C('#9ab0e8'), .5); if (i < 16 && ((t * 5 + i * .7) % 1) < .4) R.P('soft', c.x + Math.cos(a * 3) * r * .8, .05, c.z + Math.sin(a * 3) * r * .8, .13, 0, .25, 0, 7, C('#aebcf0'), .5); } }

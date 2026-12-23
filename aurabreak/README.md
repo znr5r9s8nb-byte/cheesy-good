@@ -27,6 +27,16 @@ Built for iPhone 16 and later (iOS 18+, Safari). It also runs on desktop browser
 
 There are no buttons under the right thumb. If you would rather pull the trigger yourself, **Settings > Firing > Fire button** adds one. Windows repair themselves while you stand next to them, and the blade swings by itself if a Husk reaches you while you reload.
 
+## Night Walk
+
+A light-gun game, like the arcade ones. The town walks you through itself and you tap what you want to shoot.
+
+- **Tap** a zombie to shoot it. Aim at the head. **Hold** to keep firing.
+- A closing ring means something is about to hit you. Shoot it first.
+- **Townsfolk** run across your path with a green "Friend" tag. Don't shoot them.
+- **Crates** hold better guns or extra lives. Shoot them open.
+- The road forks once, and the Black Bull waits in the Market Place.
+
 ## Open Town
 
 The main mode. One big map of central Sleaford, seen from behind or through your own eyes.
@@ -65,6 +75,7 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/town.js` | Sleaford, its zombies, and the street-building tools both towns use |
 | `js/lboro.js` | Loughborough, its zombies, General Ludd and the train |
 | `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
+| `js/rail.js` | The Night Walk: route, camera, tap-to-shoot and the finale |
 | `js/open.js` | The Open Town: map, townsfolk, day and night, climbing zombies |
 | `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
