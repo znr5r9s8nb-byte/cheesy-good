@@ -93,3 +93,4 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 #line.nar { border-left-color: var(--cream); }
 @media (prefers-reduced-motion: reduce) { .grade, .rows li { animation-duration: .01s; } }
 .short .set { gap: 0 22px; } .short .set label, .short .set .f { font-size: 16.5px; gap: 8px; } .short .seg button { padding-left: 8px !important; padding-right: 8px !important; font-size: 15px; min-width: 0; }
+.tapm { position: absolute; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; opacity: 0; pointer-events: none; }

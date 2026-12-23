@@ -43,7 +43,7 @@ const STAGES = [
       { clock: 1 } ]
   },
   { /* ================= 2 ================= */
-    name: 'Money’s Mill', sub: 'Sleaford, 12:10', town: 5, look: 'mill', wx: 'rain', music: 'battle3', boss: 'The Black Bull', down: 'The Bull is down', end: '12:20',
+    name: 'Money’s Mill', sub: 'Sleaford, 12:10', town: 5, look: 'mill', wx: 'rain', air: .7, music: 'battle3', boss: 'The Black Bull', down: 'The Bull is down', end: '12:20',
     at: () => SL(938, 655), clock: () => { const h = house('sess'); return { x: h.x1 + .28, y: 9.55, z: (h.z0 + h.z1) / 2 + 3.33, r: .98, yaw: -PI / 2, far: 10, low: 2.6 }; },
     cogs: () => { return [up3(SR0(905, 590), 4.4), [254.5, 3.2, 145.2], up3(SR0(560, 352), 4.6)]; },
     steps() {
@@ -64,7 +64,7 @@ const STAGES = [
     }
   },
   { /* ================= 3 ================= */
-    name: 'The Spire', sub: 'Sleaford, 12:20', town: 5, look: 'spire', wx: 'rain', music: 'battle3', boss: 'The Plague Doctor', down: 'He’s no doctor now', end: '12:30',
+    name: 'The Spire', sub: 'Sleaford, 12:20', town: 5, look: 'spire', wx: 'rain', echo: 'tRoof', air: 1, music: 'battle3', boss: 'The Plague Doctor', down: 'He’s no doctor now', end: '12:30',
     at: () => SL(660, 100), clock: () => ({ x: SLEAFORD.ch0.dx + 36, y: 13.1, z: SLEAFORD.ch0.dz + 24.36, r: 1.5, yaw: 0, far: 13, low: 2.4 }),
     cogs: () => [up3(SR0(672, 236), 5.4), [225.2, 22.7, 94.7], CHs(G.lv.lads.some(q => Math.abs(q.x - SLEAFORD.ch0.x1) < 2.5 && Math.abs(q.nx) && q.z > SLEAFORD.ch0.z0 && q.z < SLEAFORD.ch0.z1 && !(q.y0 > 1)) ? 48.4 : 23.6, 11.6, -5)],
     steps() {
@@ -100,7 +100,7 @@ const STAGES = [
       { clock: 1 } ]
   },
   { /* ================= 5 ================= */
-    name: 'The Foundry', sub: 'Loughborough, 12:40', town: 4, look: 'foundry', wx: 'ash', music: 'battle4', boss: 'General Ludd', down: 'General Ludd is down', end: '12:50',
+    name: 'The Foundry', sub: 'Loughborough, 12:40', town: 4, look: 'foundry', wx: 'ash', echo: 'tHall', air: .15, music: 'battle4', boss: 'General Ludd', down: 'General Ludd is down', end: '12:50',
     at: () => LB(1030, 30), clock: () => ({ x: 68 + BORO.HO.x, y: 4.9, z: 16.3 + BORO.HO.z, r: 1.4, yaw: 0, far: 12, low: 2.2, sway: .35 }),
     cogs: () => [[41.9, 5.4, 257.4], [29.6, 3.8, 221], up3(HOc(76, 18.6), 5.4)],
     steps: () => [
@@ -113,7 +113,7 @@ const STAGES = [
       { clock: 1 } ]
   },
   { /* ================= 6 ================= */
-    name: 'One O’Clock', sub: 'Loughborough, 12:50', town: 4, look: 'one', wx: 'snow', music: 'night2', boss: 'The Tollkeeper', down: 'Time’s up', end: '1:00',
+    name: 'One O’Clock', sub: 'Loughborough, 12:50', town: 4, look: 'one', wx: 'snow', air: .8, music: 'night2', boss: 'The Tollkeeper', down: 'Time’s up', end: '1:00',
     at: () => SOc(60, 66), clock: () => { const h = house('thall'); return { x: h.x0 + 12, y: 12.9, z: h.z0 + 14.5, r: 1.3, yaw: 0, far: 14, low: 2.8 }; },
     cogs: () => [[22.5, 4, 69.8], up3(LR(955, 640), 5.2), [125.2, 3.4, 205.3]],
     steps() {
