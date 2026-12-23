@@ -1,0 +1,12 @@
+{
+  "name": "Time Forgot",
+  "short_name": "Time Forgot",
+  "description": "An arcade zombie shooter for iPhone. Win back the hour between midnight and one.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c0810",
+  "theme_color": "#0c0810",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
