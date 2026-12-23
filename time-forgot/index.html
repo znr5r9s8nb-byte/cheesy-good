@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Time Forgot</title>
-<meta name="claude:search" content="Time Forgot is an arcade light-gun zombie shooter for iPhone, set in two real English market towns, Sleaford and Loughborough. Midnight to one has been stolen. Walk six stages, shoot what comes out of the dark, duck to reload, beat six bosses and restart six clocks to win the hour back. High scores, grades and hidden clock parts.">
+<meta name="claude:search" content="Time Forgot is an arcade light-gun zombie shooter for iPhone, set in two real English market towns, Sleaford and Loughborough. Midnight to one has been stolen, and so has the spare hour when the clocks go back. Twelve stages, twelve bosses, rooftop rifle missions, trolley chases, seven guns to find and upgrade, last stands, high scores, grades and hidden clock parts.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0c0810">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,13 +25,13 @@
   <div id="hud" hidden>
     <div id="pops" aria-hidden="true"></div>
     <div id="dirs"></div>
-    <div id="rcover"></div><div id="rwarn"></div><div id="rfriend" hidden>Save them</div>
+    <div id="scope"><i></i></div><div id="rcover"></div><div id="rwarn"></div><div id="rfriend" hidden>Save them</div>
     <div id="rlives"></div>
     <div id="rclock"><svg viewBox="-24 -24 48 48"><circle r="21" fill="#f4dfa8" stroke="#0c0810" stroke-width="4"/><g class="h"><path d="M-2 3L-1.500-11h3L2 3z" fill="#0c0810"/></g><g class="m"><path d="M-1.500 4L-1-17h2L1.500 4z" fill="#0c0810"/></g></svg><b></b></div>
     <div id="boss" hidden><span></span><div><i></i></div></div>
     <div id="rscore"><b></b><small></small></div>
     <button id="pause" data-b="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-    <div id="rammo"><b></b><small></small></div><div id="rmsg" hidden>Duck to reload!</div>
+    <div id="rammo"><b></b><small></small></div><div id="rguns"></div><div id="rmsg" hidden>Duck to reload!</div>
     <button id="rduck" data-b="duck">Duck<small>reload</small><i></i></button>
     <div id="banner"><b></b><span></span></div>
     <div id="call"></div>
@@ -68,6 +68,8 @@
 <script src="js/foes.js"></script>
 <script src="js/night.js"></script>
 <script src="js/stages.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/second.js"></script>
 <script src="js/story.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

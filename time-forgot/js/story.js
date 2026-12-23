@@ -6,7 +6,7 @@
    Central at Loughborough stopped in 1969 and steam trains run there now. Everyone who speaks is made up. */
 'use strict';
 const WHO = { kai: ['Kai', '#ff3348', { f: 205, w: 'square' }], nana: ['Nan', '#f5d90a', { f: 300, w: 'triangle', g: .12 }], pip: ['Wick', '#ffb347', { f: 620, w: 'sine', g: .09 }], ada: ['Ada', '#7de0d0', { f: 390, w: 'triangle', g: .1 }], toll: ['The Tollkeeper', '#e0b04a', { f: 96, w: 'sawtooth', g: .07 }] };
-const SCENES = [
+const SCENES = [ /* 0 to 5 open the first six stages, 6 ends the hour, 7 to 12 open the next six, 13 ends the night */
   { shots: [
     { c: [0, 1.4, 5, .4, 4.2, -12], c2: [0, 1.7, 2.5, .4, 3.4, -12], f: 1.05, a: {}, music: 'calm', say: 'Midnight. The last train into Sleaford opened its doors, and then nothing else happened.', d: 5 },
     { c: [.4, .5, .6, .2, 5, -9], c2: [.2, .8, .2, .2, 5, -9], f: 1, a: {}, say: 'The clock stopped. The rain stopped too, about halfway down.', d: 4.6 },
@@ -54,7 +54,42 @@ const SCENES = [
     { c: [1, 1.3, 1.3, .6, 1.3, -.1], f: .74, who: 'pip', say: 'Well. That’s me. I only really work when it’s dark.' },
     { a: { nana: [.6, 0, 200, 'talk'], kai: [-.6, .1, 160, 'idle'] }, c: [.8, 1.2, 2.7, 0, 1.15, 0], c2: [.5, 1.2, 2.3, 0, 1.15, 0], f: .8, who: 'nana', say: 'It’s shepherd’s pie. It’ll have dried out a bit. It’s been in for an hour.' },
     { c: [-.2, 1.6, 1.5, -.6, 1.62, .1], f: .72, who: 'kai', act: { kai: 'talk' }, say: 'I’ll ring more, Nan.' },
-    { a: { nana: [.45, 0, 10, 'idle'], kai: [-.45, 0, -6, 'idle'] }, c: [0, 1.3, 3.4, 0, 1.5, -6], c2: [0, 2.6, 6.5, 0, 1.6, -6], f: .9, music: 'title', say: 'Everyone gets forgotten in the end. The trick is to be late for it.', d: 6 } ] }
+    { a: { nana: [.45, 0, 10, 'idle'], kai: [-.45, 0, -6, 'idle'] }, c: [0, 1.3, 3.4, 0, 1.5, -6], c2: [0, 2.6, 6.5, 0, 1.6, -6], f: .9, music: 'title', say: 'Everyone gets forgotten in the end. The trick is to be late for it.', d: 6 } ] },
+  /* ---------- the second hour ---------- */
+  { shots: [
+    { c: [0, 1.4, 5, 0, 5, -14], c2: [0, 1.8, 3, 0, 6, -14], f: 1.05, a: {}, music: 'calm', say: 'Two o’clock, on the last Sunday in October. The clocks went back to one. They do, once a year.', d: 5.4 },
+    { a: { kai: [-.5, 0, 165, 'idle'], pip: [.75, -.2, 195] }, c: [.5, 1.35, 3.1, 0, 1.3, 0], c2: [.3, 1.4, 2.6, 0, 1.3, 0], f: .8, who: 'kai', act: { kai: 'talk' }, say: 'We did this. I was in the van. I had a biscuit.' },
+    { c: [1.1, 1.3, 1.3, .75, 1.3, -.2], f: .72, who: 'pip', say: 'One till two happens twice tonight. We won the first one. Somebody’s been keeping the spare.' },
+    { a: { toll: [0, -7, 180, 'laugh', 1.1] }, c: [.4, 1.1, -2.6, 0, 3, -7], c2: [.1, 1.3, -3.6, 0, 3.1, -7], f: .85, who: 'toll', music: 'villain', aura: ['toll', '#e0a030'], fx: { speed: .4, shake: .3 }, say: 'An extra hour, and what would you do with it? Lie in. I shall look after it.' },
+    { a: { h1: [-2.6, -9, 172, 'knight'], h2: [-.2, -11, 180, 'ludd'], h3: [2.2, -9.4, 188, 'warden'], h4: [4, -10.6, 192, 'monk'] }, c: [.6, 1.1, -2, .2, 1.3, -10], c2: [.4, 1.2, -3.4, .2, 1.3, -10], f: .9, say: 'This time he had asked both towns.', d: 4 },
+    { a: { nana: [.6, 0, 200, 'cross'], kai: [-.7, .1, 160, 'idle'] }, c: [1.1, 1.2, 2.9, 0, 1.15, 0], c2: [.7, 1.2, 2.5, 0, 1.15, 0], f: .8, who: 'nana', music: 'battle5', say: 'Well, that pie’s not going to keep. Come on.' } ] },
+  { shots: [
+    { c: [0, 1.4, 5, 0, 6, -14], c2: [0, 1.8, 3, 0, 7, -14], f: 1.05, a: {}, music: 'calm', say: 'Ten past one, again. A woman was standing on Baxter Gate, looking for her daughter.', d: 4.8 },
+    { a: { kai: [-.5, 0, 165, 'cross'], ada: [.7, -.1, 195, 'talk', .1] }, c: [.5, 1.4, 2.7, .1, 1.35, 0], f: .8, who: 'ada', aura: ['ada', '#3fd0c0'], say: 'You shot Black Annis out of the air, duck. Did you not think she’d have a mother?' },
+    { c: [-.1, 1.6, 1.4, -.5, 1.62, 0], f: .72, who: 'kai', act: { kai: 'talk' }, say: 'I did not think that. No.' } ] },
+  { shots: [
+    { c: [0, 1.3, 4, 0, 4, -14], c2: [0, 1.7, 2, 0, 5, -14], f: 1.0, a: {}, music: 'calm', say: 'Twenty past. There was still a queue for a train that stopped running before Kai was born.', d: 5 },
+    { a: { ada: [.5, -.2, 190, 'talk', .1], pip: [-.7, -.2, 165] }, c: [.6, 1.45, 2.4, .1, 1.4, 0], f: .78, who: 'pip', say: 'The Night Mail. If it gets in, does everyone go home?' },
+    { c: [.8, 1.45, 1.3, .5, 1.45, -.2], f: .74, who: 'ada', say: 'Not if the Stationmaster hasn’t signed for it.' } ] },
+  { shots: [
+    { c: [0, 1.4, 5, 0, 5, -14], c2: [0, 1.8, 3, 0, 6, -14], f: 1.05, a: {}, music: 'calm', fx: { bolt: 1 }, say: 'Half past one. Back up the road to Sleaford, in no time at all, for the second time.', d: 4.8 },
+    { a: { nana: [.6, 0, 200, 'talk'], kai: [-.7, .1, 160, 'idle'], pip: [1.7, -.4, 190] }, c: [1.1, 1.2, 2.9, 0, 1.15, 0], f: .8, who: 'nana', say: 'I used to push you down here in a pram. You bit a vicar.' },
+    { a: { h1: [0, -7, 180, 'knight'] }, c: [.3, .6, -3, 0, 1.6, -7], c2: [.1, .6, -4.4, 0, 1.6, -7], f: .8, music: 'villain', say: 'Westgate had been expecting them.', d: 3.4 } ] },
+  { shots: [
+    { c: [0, 1.4, 5, 0, 5, -14], c2: [0, 1.8, 3, 0, 5.6, -14], f: 1.05, a: {}, music: 'calm', say: 'Twenty to two. The Slea had stopped in the middle of a ripple.', d: 4.4 },
+    { a: { toll: [0, -6, 180, 'cross', .9] }, c: [.5, 1.2, -2.2, 0, 2.9, -6], c2: [.2, 1.4, -3, 0, 2.95, -6], f: .85, who: 'toll', music: 'villain', aura: ['toll', '#e0a030'], say: 'You look peaky. I have asked for a second opinion.' },
+    { a: { kai: [-.5, 0, 165, 'cross'], nana: [.6, 0, 200, 'idle'] }, c: [.4, 1.3, 2.7, 0, 1.2, 0], f: .8, who: 'nana', say: 'You do look peaky.' } ] },
+  { shots: [
+    { c: [0, 1.4, 5, 0, 5, -14], c2: [0, 1.9, 3, 0, 6, -14], f: 1.05, a: {}, music: 'calm', say: 'Ten to two. One clock left, and it was the one they passed on the way home from everything.', d: 5 },
+    { a: { nana: [.6, 0, 200, 'talk'], kai: [-.7, .1, 160, 'idle'] }, c: [1, 1.05, 1.5, .6, 1.02, 0], f: .74, who: 'nana', say: 'You’ll walk me to my door first. Then you can go and shout at him.' },
+    { a: { toll: [0, -6, 180, 'float', .9] }, c: [.6, .9, -2, 0, 2.9, -6], c2: [.2, 1.1, -2.9, 0, 3, -6], f: .85, who: 'toll', music: 'villain', aura: ['toll', '#e0a030'], fx: { speed: .4, shake: .3 }, say: 'It is only an hour. Nobody even counts it.' },
+    { a: { kai: [0, 0, 180, 'aim'] }, c: [.8, .7, 2.4, 0, 1.45, 0], c2: [.4, .6, 1.9, 0, 1.5, 0], f: .85, who: 'kai', music: 'battle5', fx: { impact: 1 }, say: 'She does.' } ] },
+  { shots: [ /* the end of the night */
+    { c: [0, 1.5, 9, 0, 6, -14], c2: [0, 1.9, 6, 0, 8, -14], f: 1.05, a: {}, music: 'calm', snd: 'bell', fx: { shake: .3 }, say: 'Two o’clock, and this time it stayed there.', d: 4.4 },
+    { a: { toll: [.7, -.4, 190, 'idle'], kai: [-1.1, .2, 150, 'idle'] }, c: [.4, 1.5, 3.6, -.1, 1.5, 0], c2: [.2, 1.5, 3.1, -.1, 1.5, 0], f: .85, who: 'toll', say: 'I counted everyone’s time for four hundred years. No one ever asked if I had any.' },
+    { a: { nana: [.3, 0, 195, 'talk'], toll: [1.5, -.6, 200, 'idle'], kai: [-1.1, .1, 155, 'idle'] }, c: [.6, 1.2, 3.1, .2, 1.3, 0], f: .85, who: 'nana', say: 'There’s plenty of pie.' },
+    { c: [1.6, 1.8, 1.2, 1.4, 2, -.6], f: .8, who: 'toll', act: { toll: 'idle' }, say: '…Is it shepherd’s?' },
+    { a: { nana: [.6, -.6, 8, 'idle'], kai: [-.5, -.5, -4, 'idle'], toll: [1.8, -.8, 6, 'idle'], pip: [-1.3, -.7, 0] }, c: [0, 1.3, 3.4, 0, 1.5, -6], c2: [0, 2.6, 6.5, 0, 1.6, -6], f: .95, music: 'title', say: 'It was still dark when they got in, but there was an extra hour of it.', d: 6 } ] }
 ];
 /* what they say as you go */
 const SAY = {
@@ -66,9 +101,9 @@ const SAY = {
   }
 };
 const CUT = {
-  play(n, done) {
-    const S = SCENES[n], i = Math.min(n, 5), Q = STAGES[i]; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.hl = {}; NIGHT.stage = i; NIGHT.S = Q; NIGHT.dimNow = 0; NIGHT.cine = null; NIGHT.flow = n === 6 ? 1 : 0; NIGHT.flowTo = NIGHT.flow; NIGHT.mins = NIGHT.minsTo = n * 10; G.lvi = Q.town; OPEN.load(G.lv); G.en = []; G.shots = []; NIGHT.objs = [];
-    if (n === 6) { const a = LB(716, 520), t = LR(690, 690); this.o = { x: a[0], z: a[1], y: Math.atan2(t[0] - a[0], -(t[1] - a[1])) }; } else { const a = Q.at(), b = Q.steps().find(s => s.at).at, p = NIGHT.find(a, b)[0]; this.o = { x: a[0], z: a[1], y: Math.atan2(p[0] - a[0], -(p[1] - a[1])) }; }
+  play(n, done, st) {
+    const S = SCENES[n], i = st ?? Math.min(n, 5), Q = STAGES[i], fin = n === 6 || n === 13; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.hl = {}; NIGHT.stage = i; NIGHT.S = Q; NIGHT.dimNow = 0; NIGHT.cine = null; NIGHT.sc = null; NIGHT.flow = fin ? 1 : 0; NIGHT.flowTo = NIGHT.flow; NIGHT.mins = NIGHT.minsTo = (fin ? i + 1 : i) * 10; G.lvi = Q.town; OPEN.load(G.lv); G.en = []; G.shots = []; NIGHT.objs = [];
+    if (n === 13) { const a = SL(716, 340), t = SL(792, 322); this.o = { x: a[0], z: a[1], y: Math.atan2(t[0] - a[0], -(t[1] - a[1])) }; } else if (n === 6) { const a = LB(716, 520), t = LR(690, 690); this.o = { x: a[0], z: a[1], y: Math.atan2(t[0] - a[0], -(t[1] - a[1])) }; } else { const a = Q.at(), b = Q.steps().find(s => s.at && !s.warp).at, p = NIGHT.find(a, b)[0]; this.o = { x: a[0], z: a[1], y: Math.atan2(p[0] - a[0], -(p[1] - a[1])) }; }
     this.o.g = 0; G.mode = 'cut'; G.parts = []; MARKS.length = 0; G.fx = { fade: 0, speed: 0, impact: 0 }; UI.cutShow(true); this.next();
   },
   at(x, z) { const o = this.o, s = Math.sin(o.y), c = Math.cos(o.y); return [o.x + c * x - s * z, o.z + s * x + c * z]; },

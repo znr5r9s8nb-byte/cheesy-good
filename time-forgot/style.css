@@ -94,3 +94,24 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 @media (prefers-reduced-motion: reduce) { .grade, .rows li { animation-duration: .01s; } }
 .short .set { gap: 0 22px; } .short .set label, .short .set .f { font-size: 16.5px; gap: 8px; } .short .seg button { padding-left: 8px !important; padding-right: 8px !important; font-size: 15px; min-width: 0; }
 .tapm { position: absolute; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; opacity: 0; pointer-events: none; }
+
+/* ---- the guns you carry ---- */
+#rguns { position: absolute; right: calc(12px + var(--sr)); bottom: calc(12px + var(--sb)); display: flex; flex-direction: column; gap: 6px; }
+#hud #rguns button { position: relative; width: 66px; height: 48px; padding: 4px 5px 2px; color: #fff; background: #0c0810a8; border: 2.5px solid #efe6da80; border-radius: 12px; pointer-events: auto; touch-action: none; }
+#rguns svg { width: 48px; height: 21px; margin: 0 auto; } #rguns b { display: block; font: 700 14px/1.15 var(--txt); text-align: center; font-variant-numeric: tabular-nums; }
+#hud #rguns button.cur { color: var(--ink); background: var(--gold); border-color: var(--ink); } #rguns button.few b { color: #ff9a6a; } #rguns button.cur.few b { color: #b0101f; } #rguns button.out { opacity: .4; }
+.lefty #rguns { right: auto; left: calc(12px + var(--sl)); } .short #rguns { gap: 4px; } .short #hud #rguns button { height: 43px; }
+#say { max-width: min(42%, calc(100% - 420px)); } #boss.job i { background: linear-gradient(#ffe88a 48%, #e0a818 52%); }
+/* ---- the rifle ---- */
+#scope { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle calc(var(--h) * .47) at 50% 50%, #0000 97%, #050308 100%); }
+#scope::before, #scope::after { content: ''; position: absolute; left: 50%; top: 50%; background: #0c0810; } #scope::before { width: calc(var(--h) * .94); height: 1.5px; transform: translate(-50%, -50%); } #scope::after { height: calc(var(--h) * .94); width: 1.5px; transform: translate(-50%, -50%); }
+#scope i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #ff2038; box-shadow: 0 0 0 1.5px #0c0810; z-index: 1; }
+#hud.scoping #rduck { display: none; } #hud.scoping #rammo { left: calc(18px + var(--sl)); }
+/* ---- Nan's van ---- */
+.scrap { margin: 0 auto 0 0; font-size: 19px; } .scrap b { font: 400 22px/1 var(--disp); color: var(--gold); } .guns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.gun { display: flex; flex-direction: column; background: #1a1420; border: 3px solid var(--ink); box-shadow: 0 0 0 2px #efe6da60; } .gun.in1 { box-shadow: 0 0 0 3px var(--gold); } .gun.no { opacity: .55; } .gun .tk { position: relative; flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 10px 6px; min-height: 92px; touch-action: manipulation; }
+.gun svg { width: 74px; height: 32px; color: var(--cream); } .gun.in1 svg { color: var(--gold); } .gun b { font: 400 17px/1.15 var(--disp); } .gun span { font-size: 15.5px; line-height: 1.1; color: #cfc4cf; } .gun .tk i { position: absolute; right: 8px; top: 8px; font-size: 14.5px; color: var(--gold); }
+.gun .up1 { min-height: 40px; padding: 4px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; background: var(--hot); color: #fff; touch-action: manipulation; } .gun .up1[disabled] { background: #2a1f30; color: #b8aeb8; } .gun u { text-decoration: none; letter-spacing: 2px; font-size: 13px; }
+.gun.tip { background: none; box-shadow: none; border-color: transparent; font-size: 16.5px; line-height: 1.2; justify-content: center; } .gun.tip p { margin: 0 0 8px; } .gun.tip b { font: inherit; color: var(--gold); }
+.tabs button { padding: 0 16px !important; } .stg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stg.two button { height: min(190px, calc(var(--h) * .46)); } .rows .scr b { color: #7de0d0; }
+#hud.scoping #call { top: 74%; }
