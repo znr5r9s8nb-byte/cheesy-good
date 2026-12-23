@@ -31,18 +31,23 @@ const RAIL = {
   start(from, four = PLACE.is4()) {
     G.railNext = 1; newRun(four ? 4 : 5, false); OPEN.load(G.lv); OPEN.nt = .78;
     const L = G.lv, c = from || null, steps = this.route(); el('hud').classList.add('rail'); P.guns = [blankGun('pop')]; P.gi = 0; P.guns[0].res = 999; G.dropGap = 1e9; G.eff = 1; G.state = 'fight';
-    Object.assign(this, { steps, i: c ? c.i : 0, st: null, path: null, pi: 0, lives: c ? c.lives : this.full(), max: this.full(), combo: 0, best: 0, saved: c ? c.saved : 0, lost: c ? c.lost : 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, won: 0, ended: 0, done: 0, civAt: 0, warns: [], act: c ? c.act : null, cp: c || null, taken: c ? c.taken : null, tries: c ? c.tries : 0 });
-    if (c) { steps.splice(0, steps.length, ...c.steps); P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(...(four ? BORO.snap(L, ...BORO.F(930, 960), OPEN.seen) : SLEAFORD.snap(L, 815, 775, OPEN.seen))); P.yaw = 0; }
-    P.y = L.ground(P.x, P.z, 1, 3); P.pitch = 0; A.music('battle5'); this.next(); this.say(c ? 'Once more' : 'Tap a zombie to shoot it', c ? this.act : 'Don’t shoot the townsfolk');
+    Object.assign(this, { steps, i: c ? c.i : 0, st: null, path: null, pi: 0, lives: c ? c.lives : this.full(), max: this.full(), combo: 0, best: 0, saved: c ? c.saved : 0, lost: c ? c.lost : 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, won: 0, ended: 0, done: 0, civAt: 0, warns: [], act: c ? c.act : null, cp: c || null, taken: c ? c.taken : null, tries: c ? c.tries : 0, run: c ? c.run : Date.now(), low: 0, cover: 1, spent: 0, duckId: null, keyDuck: 0, unblock: 0, mult: 1, dodges: c ? c.dodges : 0, throwT: 5 });
+    if (c) { steps.splice(0, steps.length, ...c.steps); this.seg = null; P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(...(four ? BORO.snap(L, ...BORO.F(930, 960), OPEN.seen) : SLEAFORD.snap(L, 815, 775, OPEN.seen))); P.yaw = 0; }
+    P.y = L.ground(P.x, P.z, 1, 3); P.pitch = 0; A.music('battle5'); this.mark(); this.next(); this.say(c ? 'Once more' : 'Tap a zombie to shoot it', c ? this.act : 'Hold Duck to reload and dodge');
   },
   say(a, b) { UI.banner(a, b || ''); },
   /* the next thing on the road */
   next() {
     const s = this.steps[this.i];
     if (!s) return;
-    if (s.act) { this.act = s.act; this.i++; this.cp = { i: this.i, act: s.act, lives: Math.max(this.lives, 3), saved: this.saved, lost: this.lost, steps: this.steps.slice(), score: P.score, kills: G.kills, crits: G.crits, shotsF: G.shotsF, shotsH: G.shotsH, pos: [P.x, P.z], yaw: P.yaw, tries: this.tries, taken: this.taken }; if (this.i > 1) { this.say(s.act, this.lives < this.max ? 'A breather: one life back' : ''); this.lives = Math.min(this.max, this.lives + 1); A.play('gong'); } return this.next(); }
+    if (s.act) { const g = this.i > 1 ? this.grade() : null; this.act = s.act; this.i++; this.cp = { i: this.i, act: s.act, lives: Math.max(this.lives, 3), saved: this.saved, lost: this.lost, steps: this.steps.slice(), score: P.score, kills: G.kills, crits: G.crits, shotsF: G.shotsF, shotsH: G.shotsH, pos: [P.x, P.z], yaw: P.yaw, tries: this.tries, taken: this.taken, run: this.run, dodges: this.dodges }; if (this.i > 1) { this.say(g ? `Grade ${g.r}  +${g.bonus.toLocaleString('en-GB')}` : s.act, g ? `${g.acc}% accuracy, ${g.crits} headshots. Next: ${s.act}` : ''); this.lives = Math.min(this.max, this.lives + 1); A.play('gong'); } return this.next(); }
     if (s.fork) { this.st = null; this.path = null; this.fork = { o: s.fork, t: 7 }; const f = el('rfork'); f.hidden = false; f.innerHTML = '<p>Which way?</p>' + s.fork.map((o, i) => `<button data-fork="${i}"><b>${o.n}</b><span>${o.d}</span></button>`).join('') + '<i></i>'; A.play('card'); el('banner').classList.remove('go'); return; }
     this.st = s; G.eff = 1 + Math.min(2.2, this.i * .22); this.path = this.find([P.x, P.z], G.lv.world(...s.at)); this.pi = 0; this.wave = 0; this.queue = []; this.spT = .35; this.t = 0; this.arrived = 0; this.civ = null; this.crate = null;
+  },
+  mark() { this.seg = { f: G.shotsF || 0, h: G.shotsH || 0, c: G.crits || 0, l: this.lost }; },
+  grade() {
+    const a = this.seg; if (!a) return null; const f = G.shotsF - a.f, acc = f ? Math.min(100, Math.round((G.shotsH - a.h) / f * 100)) : 0, crits = G.crits - a.c, k = acc * .6 + Math.max(0, 25 - (this.lost - a.l) * 10) + Math.min(15, crits * 1.5), r = k >= 82 ? 'S' : k >= 68 ? 'A' : k >= 50 ? 'B' : 'C', bonus = { S: 3000, A: 1500, B: 700, C: 200 }[r];
+    P.score += bonus; A.play('prize'); this.mark(); return { r, bonus, acc, crits };
   },
   choose(i) { if (!this.fork) return; const o = this.fork.o[i]; this.fork = null; el('rfork').hidden = true; this.taken = o.n; this.steps.splice(this.i, 1, ...o.steps); A.play('ui'); this.say(o.n); this.next(); },
   /* shortest way over the map's squares, then pulled tight wherever there is a clear line */
@@ -76,7 +81,7 @@ const RAIL = {
     if (G.slow > 0) G.slow -= dt; G.ts = damp(G.ts ?? 1, G.slow > 0 ? .35 : 1, 10, dt); const w = dt * G.ts; G.dt = w; G.fx.slow = damp(G.fx.slow || 0, G.slow > 0 && !P.dead ? 1 : 0, 9, dt);
     if (G.fx.impact > 0) { G.impactT -= dt; if (G.impactT <= 0) G.fx.impact = 0; } if (G.flash && (G.flash[5] -= dt) <= 0) G.flash = null;
     this.inv -= w; P.hurtT += w; P.cool = Math.max(0, P.cool - w); P.kick = damp(P.kick, 0, 16, w); P.flash = Math.max(0, (P.flash || 0) - w); P.swap = Math.max(0, P.swap - w); P.rec = 0; P.back = 0;
-    this.gun(w);
+    this.duck(w); this.gun(w);
     for (let i = G.later.length - 1; i >= 0; i--) if ((G.later[i].t -= w) <= 0) { const q = G.later.splice(i, 1)[0]; if (q.lamp) ERA.boom(q); else if (q.x !== undefined) blast(q.x, 1, q.z, 3.4, hpFor(G.eff) * 1.3, 'boom'); }
     ERA.tick(w); SAY.tick(w);
     this.walk(w); this.enemies(w); this.extras(w); stepShots(w);
@@ -84,7 +89,15 @@ const RAIL = {
     G.fx.hurt = damp(G.fx.hurt || 0, P.dead ? 1 : 0, P.dead ? 8 : 3, dt); G.fx.speed = 0;
     if (P.dead) { P.down = Math.min(1, P.down + dt); if ((this.overT += dt) > 1.6 && G.mode === 'play') { G.mode = 'over'; UI.railOver(); } }
     if (this.won && (this.won -= dt) <= 0) { this.won = 0; G.mode = 'over'; UI.railWin(); }
-    IN.tap = {}; cameraFollow(dt);
+    IN.tap = {}; cameraFollow(dt); G.cam.y -= this.low * .9; G.cam.pitch -= this.low * .1;
+  },
+  /* cover: hold to get your head down. It reloads you and things miss, but only for so long */
+  duck(w) {
+    if (this.duckId !== null && !INPUT.p.has(this.duckId)) this.duckId = null;
+    const held = this.duckId !== null || this.keyDuck; if (!held) this.spent = 0;
+    const want = held && !this.spent && this.cover > 0 && !P.dead && !this.fork;
+    this.cover = clamp(this.cover + (want ? -w / 2.6 : w / 1.8), 0, 1); if (want && this.cover <= 0) this.spent = 1;
+    this.low = damp(this.low, want ? 1 : 0, 16, w); if (this.low > .1) P.swap = Math.max(P.swap, this.low * .22);
   },
   walk(w) {
     const L = G.lv, s = this.st; if (!s || P.dead) { P.vx = P.vz = 0; return; }
@@ -109,7 +122,7 @@ const RAIL = {
     if (s.folk !== undefined) this.civAt = rnd(1.2, 3.2);
   },
   enemies(w) {
-    const L = G.lv; let winding = 0; for (const e of G.en) if (!e.dead && e.wind > 0) winding++;
+    const L = G.lv; if (this.arrived) this.throwT -= w; let winding = 0; for (const e of G.en) if (!e.dead && e.wind > 0) winding++;
     for (let i = G.en.length - 1; i >= 0; i--) {
       const e = G.en[i], T = e.T; e.fl = Math.max(0, e.fl - w); e.hr = Math.max(0, (e.hr || 0) - w * 4.5); e.stag = Math.max(0, e.stag - w);
       if (e.dead) { stepDead(e, i, w); continue; }
@@ -117,12 +130,20 @@ const RAIL = {
       if (e.rise > 0) { e.rise -= w * 1.7; e.y = gy - 1.9 * T.s * Math.max(0, e.rise); if (Math.random() < w * 9) puff(e.x, gy + .1, e.z, C('#3a1a5a'), 1, .5); if (e.rise <= 0) A.say(e, 'groan'); continue; }
       if (e.boss) { this.bull(e, w); continue; }
       const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, reach = e.type === 'brute' ? 3 : 2.3, base = this.WIND[e.type] * [1.25, 1, .8][SET.diff];
-      if (e.hp < e.lhp) { e.lhp = e.hp; e.kx -= dx / d * 2.2; e.kz -= dz / d * 2.2; e.stag = .3; if (e.wind > 0) e.wind = Math.min(base, e.wind + .4); }
+      if (e.hp < e.lhp) {
+        e.lhp = e.hp; const rel = ((e.hy ?? e.y + 1.2) - e.y) / T.s, k = e.hc ? 5 : 3.2, big = e.type === 'brute' ? .35 : 1;
+        e.kx -= dx / d * k * big; e.kz -= dz / d * k * big; e.stag = e.hc ? .55 : .35; if (e.wind > 0) e.wind = Math.min(base, e.wind + .4);
+        if (e.hc) { const h = headOf(e); word('gan', h[0], h[1] + .35, h[2], .55); G.hitstop = Math.max(G.hitstop, .05); }
+        else if (rel < .85 && e.type !== 'brute' && !(e.kneel > 0)) { e.kneel = 1.3; e.wind = 0; e.cool = Math.max(e.cool, 1.6); }
+      }
+      e.kneel = Math.max(0, (e.kneel || 0) - w); e.drop = damp(e.drop || 0, e.kneel > 0 ? .48 * T.s : 0, 14, w);
       if ((e.vT = (e.vT ?? rnd(2)) - w) < 0) { e.vT = rnd(2.5, 6); A.say(e, d < 8 ? 'snarl' : 'groan'); }
-      e.cool -= w; let go = d > reach;
+      e.cool -= w; let go = d > reach && !(e.kneel > 0);
+      if (e.throwing && !(e.wind > 0)) e.throwing = 0; /* shot out of their hand */
+      if (this.arrived && this.throwT <= 0 && e.type !== 'hexer' && !(e.wind > 0) && !(e.kneel > 0) && d > 6 && d < 19 && winding < 2 && !P.dead) { this.throwT = [7, 5, 3.6][SET.diff] + rnd(2); e.throwing = 1; e.wind = e.wmax = 1.5; winding++; A.say(e, 'attack', 1.1); UI.toast('Incoming! Duck or shoot'); }
       if (e.type === 'hexer' && d < 12) { go = false; if (!(e.wind > 0) && (e.orbT -= w) <= 0) { e.wind = base; e.wmax = base; A.play('orb'); } }
-      if (e.wind > 0) { go = false; e.wind -= w * (e.stag > 0 ? .25 : 1); if (e.wind <= 0) { e.wind = 0; e.hitA = .22; if (e.type === 'hexer') { orb(e, dx, dz, 0, 6); e.orbT = rnd(2.8, 4); } else { this.hurt(e.x, e.z); e.cool = 1.6; } } }
-      else if (e.type !== 'hexer' && d <= reach && e.cool <= 0 && winding < 2 && !P.dead) { e.wind = e.wmax = base; winding++; A.say(e, 'attack', 1.1); }
+      if (e.wind > 0) { go = false; e.wind -= w * (e.stag > 0 ? .25 : 1); if (e.wind <= 0) { e.wind = 0; e.hitA = .22; if (e.throwing) { e.throwing = 0; orb(e, dx, dz, 0, 8, { c: C('#ff8a3a') }); A.play('orb'); } else if (e.type === 'hexer') { orb(e, dx, dz, 0, 6); e.orbT = rnd(2.8, 4); } else { this.hurt(e.x, e.z); e.cool = 1.6; } } }
+      else if (e.type !== 'hexer' && !(e.kneel > 0) && d <= reach && e.cool <= 0 && winding < 2 && !P.dead) { e.wind = e.wmax = base; winding++; A.say(e, 'attack', 1.1); }
       let vx = 0, vz = 0; if (go) { const sp = this.HP[e.type] * (e.stag > 0 ? .25 : 1) * (d < 4 ? .7 : 1); vx = dx / d * sp; vz = dz / d * sp; }
       for (const o of G.en) { if (o === e || o.dead || o.rise > .3) continue; const ax = e.x - o.x, az = e.z - o.z, q = Math.hypot(ax, az), m = (T.r + o.T.r) * 1.25; if (q < m && q > .001) { const f = (m - q) / m * 4; vx += ax / q * f; vz += az / q * f; } }
       const v = Math.hypot(vx, vz); e.mv = damp(e.mv, clamp(v / 2.2, 0, 1), 8, w); e.x += (vx + e.kx) * w; e.z += (vz + e.kz) * w; e.kx = damp(e.kx, 0, 7, w); e.kz = damp(e.kz, 0, 7, w); L.slide(e, T.r, 1);
@@ -158,53 +179,54 @@ const RAIL = {
   },
   /* ---------- the Black Bull ---------- */
   boss() {
-    this.say(PLACE.t.bossName, 'Shoot the fire he throws. Drive him back when he closes in'); spawnBoss(PLACE.t.boss); const e = G.boss, o = this.spots(14, 18, .25), q = o.length ? pick(o) : this.spot();
+    this.say(PLACE.t.bossName, 'Duck or shoot the fire he throws. Drive him back when he closes in'); spawnBoss(PLACE.t.boss); const e = G.boss, o = this.spots(14, 18, .25), q = o.length ? pick(o) : this.spot();
     Object.assign(e, { x: q.x, z: q.z, hp: 2000 * DIFF[SET.diff].hp, st: 'walk', t: 2.2, act: 'walk', stun: 0, shield: 0, mv: 1, S: 2, y0: 0 }); e.mhp = e.lhp = e.hp; e.home = [q.x, q.z]; A.music('boss');
   },
   bull(e, w) {
     const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, angry = e.hp < e.mhp / 2;
     e.yaw += angDiff(e.yaw, Math.atan2(dx, -dz)) * Math.min(1, w * 6); e.t -= w; const hurt = e.lhp - e.hp; e.lhp = e.hp;
-    if (e.st === 'walk') { const sp = angry ? 1.7 : 1.25; e.x += dx / d * sp * w; e.z += dz / d * sp * w; e.act = 'walk'; e.mv = 1; e.ph += w * TAU * sp / 2; if (d < 5.2) { e.st = 'near'; e.t = e.wmax = [3.4, 2.8, 2.2][SET.diff]; { const g = P.guns[P.gi]; if (!P.gi) { g.mag = gstat(g).mag; P.relT = 0; P.autoRel = 0; } } e.wind = e.t; e.act = 'power'; e.took = 0; A.play('roar'); UI.toast('Drive him back!'); } else if (e.t <= 0) { e.st = 'throw'; e.t = .8; e.wind = e.wmax = .8; e.act = 'power'; A.play('orb'); } }
+    if (e.st === 'walk') { const sp = angry ? 1.7 : 1.25; e.x += dx / d * sp * w; e.z += dz / d * sp * w; e.act = 'walk'; e.mv = 1; e.ph += w * TAU * sp / 2; if (d < 5.2) { e.st = 'near'; e.t = e.wmax = [3.4, 2.8, 2.2][SET.diff]; { const g = P.guns[P.gi]; if (!P.gi) { g.mag = gstat(g).mag; P.relT = 0; P.autoRel = 0; } } e.wind = e.t; e.act = 'power'; e.took = 0; A.play('roar'); UI.toast('Drive him back! Ducking won’t stop him'); } else if (e.t <= 0) { e.st = 'throw'; e.t = .8; e.wind = e.wmax = .8; e.act = 'power'; A.play('orb'); } }
     else if (e.st === 'throw') { e.wind = e.t; if (e.t <= 0) { const n = angry ? 3 : 2; for (let k = 0; k < n; k++) { orb(e, dx, dz, (k - (n - 1) / 2) * .03, 5.2 + k * .5, { c: C('#ff7a2a'), d: 20 }); } e.st = 'walk'; e.t = angry ? 2.4 : 3.2; e.wind = 0; } }
-    else if (e.st === 'near') { e.wind = e.t; e.took += hurt; if (e.took >= 36 * 5) { this.knock(e); P.score += 500; UI.pop(500, e.x, 3, e.z, true); } else if (e.t <= 0) { this.inv = 0; this.hurt(e.x, e.z); this.inv = 0; this.hurt(e.x, e.z); this.knock(e); } }
+    else if (e.st === 'near') { e.wind = e.t; e.took += hurt; if (e.took >= 36 * 5) { this.knock(e); P.score += 500; UI.pop(500, e.x, 3, e.z, true); } else if (e.t <= 0) { this.unblock = 1; this.inv = 0; this.hurt(e.x, e.z); this.inv = 0; this.hurt(e.x, e.z); this.unblock = 0; this.knock(e); } }
     G.lv.slide(e, e.T.r, 1); e.y = Math.max(0, G.lv.ground(e.x, e.z, 1, 1));
   },
   knock(e) { puff(e.x, .3, e.z, C('#ffe0c0'), 12, 1.1, 5); word('don', e.x, 3, e.z, 1.2); A.play('boom'); G.shake = .8; const [hx, hz] = e.home, L = G.lv, k = Math.hypot(hx - e.x, hz - e.z); if (L.walk(hx, hz) && k > 3) { e.x = hx; e.z = hz; } e.st = 'walk'; e.t = 1.8; e.wind = 0; puff(e.x, .3, e.z, C('#ffe0c0'), 10, 1, 4); },
   /* ---------- you ---------- */
   hurt(x, z) {
     if (P.dead || G.mode !== 'play' || this.inv > 0 || this.won) return;
-    this.lives--; this.lost++; this.inv = 1.1; this.combo = 0; P.hurtT = 0; G.shake = Math.max(G.shake, .8); G.fx.hurt = 1; A.play('hurt'); UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
+    if (this.low > .5 && !this.unblock) { this.inv = .25; this.dodges++; P.score += 100 * this.mult; UI.toast('Dodged'); A.play('ui'); return; }
+    this.lives--; this.lost++; this.inv = 1.1; this.combo = 0; this.mult = 1; P.hurtT = 0; G.shake = Math.max(G.shake, .8); G.fx.hurt = 1; A.play('hurt'); UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
     if (this.lives <= 0) { P.dead = true; this.overT = 0; this.hold = null; A.play('down'); A.music('calm'); G.slow = 2; }
   },
   /* ---------- shooting where you tap ---------- */
   down(e, inp) {
     const b = e.target.closest('[data-b]'), f = e.target.closest('[data-fork]'); if (e.pointerType === 'mouse') IN.touch = false;
     if (f) return this.choose(+f.dataset.fork);
-    const [x, y] = inp.xy(e); if (b) { inp.setBtn(b, true); inp.p.set(e.pointerId, { b, x, y, t: 0 }); return; }
+    const [x, y] = inp.xy(e); if (b) { inp.setBtn(b, true); inp.p.set(e.pointerId, { b, x, y, t: 0 }); if (b.dataset.b === 'duck') { this.duckId = e.pointerId; this.hold = null; } return; }
     this.hold = { id: e.pointerId, x, y, t: 0 }; this.shoot(x, y, true);
   },
   move(e, inp) { const h = this.hold; if (h && e.pointerId === h.id) [h.x, h.y] = inp.xy(e); },
   up(e, inp) { if (this.hold && e.pointerId === this.hold.id) this.hold = null; const o = inp.p.get(e.pointerId); if (o) { inp.p.delete(e.pointerId); if (o.b) inp.setBtn(o.b, false); } },
   gun(w) {
     const g = P.guns[P.gi], s = gstat(g);
-    if (IN.tap.reload) reload();
-    if (P.autoRel > 0 && (P.autoRel -= w) <= 0) reload();
-    if (P.relT > 0) { const o = P.relT; P.relT -= w; if (o > P.relD * .35 && P.relT <= P.relD * .35) A.play('rel2'); if (P.relT <= 0) { P.relT = 0; const n = Math.min(s.mag - g.mag, g.res); g.mag += n; g.res -= n; } }
+    P.autoRel = 0; const down = this.low > .5;
+    if (!P.gi && down && !P.relT && g.mag < s.mag) { P.swap = 0; reload(); P.swap = this.low * .22; }
+    if (P.relT > 0 && !down) P.relT = 0; /* up too soon: start again */
+    if (P.relT > 0) { const o = P.relT; P.relT -= w * 1.8; if (o > P.relD * .35 && P.relT <= P.relD * .35) A.play('rel2'); if (P.relT <= 0) { P.relT = 0; const n = Math.min(s.mag - g.mag, g.res); g.mag += n; g.res -= n; } }
     if (P.gi && g.mag <= 0) { P.guns.length = 1; P.gi = 0; P.swap = .2; P.relT = 0; UI.toast('Back to the pistol'); }
-    else if (!g.mag && !P.relT && !(P.autoRel > 0)) P.autoRel = .3;
-    const h = this.hold; if (h) { h.t += w; if (h.t > (s.rate > 7 ? .1 : .34) && P.cool <= 0 && g.mag > 0) this.shoot(h.x, h.y, false); }
+    const h = this.hold; if (h && !down) { h.t += w; if (h.t > (s.rate > 7 ? .1 : .34) && P.cool <= 0 && g.mag > 0) this.shoot(h.x, h.y, false); }
     P.swayX = damp(P.swayX, this.aimX || 0, 14, w); P.swayY = damp(P.swayY, this.aimY || 0, 14, w);
   },
   /* what did you mean to hit? heads first, then bodies, then anything floating: generous, but a head still needs aiming at */
   target(sx, sy) {
     let best = null, bs = 1e9; const at = (x, y, z) => { const q = UI.proj(x, y, z); return q && q[2] > 0 ? q : null; }, seg = (a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], u = clamp(((sx - a[0]) * vx + (sy - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(sx - a[0] - vx * u, sy - a[1] - vy * u); };
     for (const e of G.en) { if (e.dead || e.rise > .5) continue; const h = headOf(e), a = at(h[0], h[1], h[2]), f = at(e.x, e.y + .35, e.z); if (!a || !f) continue; const size = Math.abs(f[1] - a[1]), hr = Math.max(17, size * .17), br = Math.max(30, size * .28), dh = Math.hypot(sx - a[0], sy - a[1]), db = seg(a, f), depth = Math.hypot(e.x - P.x, e.z - P.z);
-      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { p: [h[0], h[1], h[2]], depth }; } } else if (db < br) { const k = .6 + db / br + depth * .02; if (k < bs) { bs = k; best = { p: [e.x, e.y + 1.15 * e.T.s, e.z], depth }; } } }
+      if (dh < hr) { const k = dh / hr * .5 + depth * .02; if (k < bs) { bs = k; best = { p: [h[0], h[1], h[2]], depth }; } } else if (db < br) { const k = .6 + db / br + depth * .02, low = (sy - a[1]) / (f[1] - a[1] || 1) > .68; if (k < bs) { bs = k; best = { p: [e.x, e.y + (low ? .55 : 1.15) * e.T.s - (low ? 0 : e.drop || 0), e.z], depth }; } } }
     for (const s of G.shots) if (!s.own) { const a = at(s.x, s.y, s.z); if (a && Math.hypot(sx - a[0], sy - a[1]) < 44) { bs = 0; best = { p: [s.x, s.y, s.z], depth: 0 }; } }
     return best;
   },
   shoot(sx, sy, tap) {
-    if (P.dead || G.mode !== 'play' || this.fork || this.won) return; const g = P.guns[P.gi];
+    if (P.dead || G.mode !== 'play' || this.fork || this.won || this.low > .35) return; const g = P.guns[P.gi];
     if (P.relT > 0) return; if (g.mag <= 0) { A.play('empty'); return; }
     if (tap) { if (P.cool > 1 / gstat(g).rate - .07) return; P.cool = 0; } else if (P.cool > 0) return;
     const c = G.cam, t = this.target(sx, sy), B = R.basis(c), k = Math.tan(c.fov / 2), nx = sx / VIEW.w * 2 - 1, ny = 1 - sy / VIEW.h * 2;
@@ -217,9 +239,16 @@ const RAIL = {
     const hits = G.shotsH, kills = G.kills; G.lv.thin = 1;
     if (civ && !(t && t.depth < civ)) { this.shot(); const q = this.civ; this.civ = null; puff(q.x, 1.2, q.z, C('#ffffff'), 6, .5); word('gan', q.x, 2.2, q.z, .8); this.inv = 0; this.hurt(q.x, q.z); UI.toast(q.f.n + ': Oi! I’m on your side!'); }
     else if (box && !(t && t.depth < box)) { this.shot(); G.shotsH++; this.open(); }
-    else { fire(); if (G.shotsH > hits) { this.combo++; this.best = Math.max(this.best, this.combo); } else this.combo = 0; const n = G.kills - kills; if (n > 0 && this.combo > 1) P.score += n * 10 * Math.min(30, this.combo); }
+    else {
+      const sc = P.score; fire(); P.kick = 1.35; P.pitch += P.gi && P.guns[P.gi].id === 'drum' ? .035 : .011;
+      if (G.shotsH > hits) { this.combo++; this.best = Math.max(this.best, this.combo); } else this.combo = 0;
+      const m = Math.min(5, 1 + (this.combo / 5 | 0)); if (m > this.mult) { UI.call('x' + m + '!'); A.play('perfect'); } this.mult = m; P.score += (P.score - sc) * (m - 1);
+      if (G.kills > kills) this.lastKill();
+    }
     G.lv.thin = 0; c.yaw = yaw; c.pitch = pitch; P.aim = aim;
   },
+  /* the last one at a stop goes down slowly */
+  lastKill() { const s = this.st; if (s && !s.boss && this.arrived && !this.queue.length && this.wave >= s.waves.length && !G.en.some(e => !e.dead)) { G.slow = .9; G.shake = Math.max(G.shake, .35); } },
   /* a shot that never reaches the zombie code */
   shot() { const g = P.guns[P.gi]; g.mag--; P.cool = 1 / gstat(g).rate; P.kick = 1; P.flash = .045; G.shotsF++; A.play(g.id); },
   open() {
@@ -236,15 +265,17 @@ const RAIL = {
   hud(dt) {
     const g = P.guns[P.gi], s = gstat(g);
     UI.tx('#rlives', '♥'.repeat(Math.max(0, this.lives)) + '♡'.repeat(Math.max(0, this.max - this.lives))); UI.cl('#rlives', 'low', this.lives <= 2);
-    UI.tx('#rscore b', Math.round(P.score).toLocaleString('en-GB')); UI.tx('#rscore small', this.combo > 2 ? this.combo + ' in a row' : this.act || '');
-    UI.tx('#rammo b', g.mag); UI.tx('#rammo small', P.relT > 0 ? 'Reloading' : s.n); UI.cl('#rreload', 'low', g.mag <= s.mag * .25 && !P.gi);
+    UI.tx('#rscore b', Math.round(P.score).toLocaleString('en-GB')); UI.tx('#rscore small', this.combo > 2 ? `${this.combo} in a row${this.mult > 1 ? ' · x' + this.mult : ''}` : this.act || '');
+    UI.tx('#rammo b', g.mag); UI.tx('#rammo small', P.relT > 0 ? 'Reloading' : s.n); UI.cl('#rduck', 'low', g.mag <= s.mag * .25 && !P.gi);
+    UI.tf('#rduck i', `scaleX(${this.cover.toFixed(3)})`); el('rcover').style.opacity = this.low.toFixed(2); UI.vis('#rmsg', !g.mag && !P.gi && !(this.low > .5) && !P.dead);
     UI.vis('#boss', !!G.boss); if (G.boss) { UI.tx('#boss span', PLACE.t.bossName); UI.tf('#boss i', `scaleX(${Math.max(0, G.boss.hp / G.boss.mhp).toFixed(3)})`); }
     if (this.fork) UI.tf('#rfork i', `scaleX(${clamp(this.fork.t / 7, 0, 1).toFixed(3)})`);
     { const c = this.civ, q = c && !c.cheer && UI.proj(c.x, c.y + 2.25, c.z), tag = el('rfriend'); tag.hidden = !(q && q[2] > 0 && q[0] > 0 && q[0] < VIEW.w); if (!tag.hidden) tag.style.transform = `translate(${q[0].toFixed(1)}px,${clamp(q[1], 20, VIEW.h - 20).toFixed(1)}px) translate(-50%,-100%)`; }
     /* a closing ring on anything about to hit you */
     const box = el('rwarn'); if (!this.pool || this.pool[0].parentNode !== box) { box.innerHTML = ''; this.pool = Array.from({ length: 4 }, () => box.appendChild(document.createElement('i'))); }
-    let n = 0; for (const e of G.en) { if (n >= 4 || e.dead || !(e.wind > 0) || (e.boss && e.st !== 'near')) continue; const h = headOf(e), q = UI.proj(h[0], h[1] - .25, h[2]); if (!q || q[2] < 0) continue; const u = clamp(e.wind / (e.wmax || 1), 0, 1), r = this.pool[n++]; r.hidden = false; r.style.transform = `translate(${clamp(q[0], 30, VIEW.w - 30).toFixed(1)}px,${clamp(q[1], 30, VIEW.h - 30).toFixed(1)}px) scale(${(.55 + u * 1.3).toFixed(2)})`; r.classList.toggle('now', u < .35); }
+    let n = 0; for (const e of G.en) { if (n >= 4 || e.dead || !(e.wind > 0) || (e.boss && e.st !== 'near')) continue; const h = headOf(e), q = UI.proj(h[0], h[1] - .25, h[2]); if (!q || q[2] < 0) continue; const u = clamp(e.wind / (e.wmax || 1), 0, 1), r = this.pool[n++]; r.hidden = false; r.style.transform = `translate(${clamp(q[0], 30, VIEW.w - 30).toFixed(1)}px,${clamp(q[1], 30, VIEW.h - 30).toFixed(1)}px) scale(${(.55 + u * 1.3).toFixed(2)})`; r.classList.toggle('now', u < .35); r.classList.toggle('duck', !!e.throwing); }
     for (; n < 4; n++) this.pool[n].hidden = true;
   },
   rank() { const acc = G.shotsF ? G.shotsH / G.shotsF : 0, k = acc * 50 + Math.max(0, 30 - this.lost * 5) + Math.min(20, this.saved * 4) - this.tries * 15; return k >= 80 ? 'S' : k >= 65 ? 'A' : k >= 48 ? 'B' : 'C'; }
 };
+for (const [n, v] of [['keydown', 1], ['keyup', 0]]) addEventListener(n, e => { if (e.code === 'Space' || e.code === 'KeyS') RAIL.keyDuck = v; });

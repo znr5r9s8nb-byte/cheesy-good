@@ -43,7 +43,9 @@ Against the clock. Drive into a glowing ring to pick someone up, follow the arro
 
 A light-gun game, like the arcade ones. The town walks you through itself and you tap what you want to shoot.
 
-- **Tap** a zombie to shoot it. Aim at the head. **Hold** to keep firing.
+- **Tap** a zombie to shoot it. Aim at the head, or shoot the legs to drop it to a knee. **Hold** to keep firing.
+- **Duck** (hold) to reload and to dodge thrown things and blows. You can only stay down for a couple of seconds.
+- Five hits in a row doubles your score, up to times five. Each street is graded, and the best runs go on the high score table.
 - A closing ring means something is about to hit you. Shoot it first.
 - **Townsfolk** run across your path with a green "Friend" tag. Don't shoot them.
 - **Crates** hold better guns or extra lives. Shoot them open.
