@@ -10,8 +10,10 @@ function layout() {
   s.style.width = VIEW.w + 'px'; s.style.height = VIEW.h + 'px'; s.style.transform = rot ? `translateX(${W}px) rotate(90deg)` : 'none'; s.classList.toggle('rot', rot); s.classList.toggle('short', VIEW.h < 378); s.style.setProperty('--h', VIEW.h + 'px');
   const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.append(p); const q = getComputedStyle(p), v = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(q['padding' + k]) || 0); p.remove();
   s.classList.toggle('manual', SET.fm !== 0); if (VIEW.gfx !== SET.gfx) { VIEW.gfx = SET.gfx; R.tier = [2, 2, 0, 3][SET.gfx]; VIEW.q = [.8, 1, .75, 1][SET.gfx]; VIEW.cap = 1; }
-  const [t, r, b, l] = v, m = rot ? { l: t, r: b, t: r, b: l } : { l, r, t, b }; for (const k in m) s.style.setProperty('--s' + k, Math.max(0, k === 'b' ? m[k] * .5 : m[k]) + 'px'); VIEW.in = m; size(); INPUT.home();
+  const [t, r, b, l] = v, m = rot ? { l: t, r: b, t: r, b: l } : { l, r, t, b }; for (const k in m) s.style.setProperty('--s' + k, Math.max(0, k === 'b' ? m[k] * .5 : m[k]) + 'px'); VIEW.in = m; size(); INPUT.home(); UI.fit(); scrollTo(0, 0);
 }
+/* iPhones report the new shape a little late after a turn, and can be left zoomed in: look again, and put the zoom back */
+function turned() { for (const ms of [60, 300, 800]) setTimeout(layout, ms); if (window.visualViewport && visualViewport.scale > 1.01) { const v = $('meta[name=viewport]'), c = v.content; v.content = c + ',minimum-scale=1'; setTimeout(() => v.content = c, 100); } }
 function size() { G.still = 0; const u = SET.gfx === 3, d = Math.min(devicePixelRatio || 1, u ? 3 : 2.5), k = Math.min(1, (u ? 1330 : 1250) / (VIEW.h * d)); R.resize(VIEW.w * d * k, VIEW.h * d * k, VIEW.q); }
 
 const INPUT = {
@@ -83,7 +85,7 @@ function tick(dt) {
 function boot() {
   const cv = el('c'); let ok = false; try { ok = R.init(cv); } catch (e) { console.error(e); } if (!ok) { el('load').children[1].textContent = 'This game needs WebGL 2. Try Safari on iOS 18 or later.'; return; }
   SAVE.load(); el('stage').classList.toggle('lefty', !!SET.lefty); R.atlas(buildAtlas()); buildMeshes(); thumbs(); layout();
-  addEventListener('resize', () => setTimeout(layout, 60)); addEventListener('orientationchange', () => setTimeout(layout, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', layout);
+  addEventListener('resize', turned); addEventListener('orientationchange', turned); if (document.fonts) document.fonts.ready.then(() => UI.fit()); if (window.visualViewport) visualViewport.addEventListener('resize', layout);
   const s = el('stage'); s.addEventListener('pointerdown', e => INPUT.down(e)); addEventListener('pointermove', e => INPUT.move(e)); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => INPUT.up(e));
   for (const n of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('input')) e.preventDefault(); }, { passive: false }); for (const n of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(n, () => A.wake(), { capture: true, passive: true });
   /* stops Safari's edge-swipe-back stealing the movement thumb */
