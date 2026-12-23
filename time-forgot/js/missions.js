@@ -27,11 +27,11 @@ const CROWD = [['husk', 'lamp', 'warden', 'ludd'], ['runner', 'fox'], ['knight',
     ammo(f) { for (const g of P.guns.slice(1)) { const s = gstat(g); g.res = Math.min(s.res, g.res + Math.ceil(s.res * f)); if (!g.mag || f >= 1) g.mag = s.mag; } P.guns[0].mag = gstat(P.guns[0]).mag; },
     give(id) {
       const neu = KIT.found(id), at = P.guns.findIndex(g => g.id === id), spent = P.guns.findIndex((g, k) => k && !g.mag && !g.res), n = GUN[id].n; P.relT = 0; P.cool = 0;
-      if (at > 0) { P.guns[at] = blankGun(id); P.gi = at; P.swap = .12; UI.call(n + ' full up'); return; }
-      if (P.guns.length <= KIT.slots()) { P.guns.push(blankGun(id)); P.gi = P.guns.length - 1; } else if (spent > 0) { P.guns[spent] = blankGun(id); P.gi = spent; } else { this.ammo(.6); UI.call(neu ? n + ' stored' : 'More ammo'); if (neu) UI.toast('It’s in Nan’s van. Pick it before the next stage', 2400); return; }
-      P.swap = .12; UI.call(n + '!'); UI.toast(KIT.D[id] + (neu ? '. Yours to keep' : ''), 2200);
+      if (at > 0) { P.guns[at] = blankGun(id); P.gi = at; P.swap = .12; UI.toast(n + ' full up'); return; }
+      if (P.guns.length <= KIT.slots()) { P.guns.push(blankGun(id)); P.gi = P.guns.length - 1; } else if (spent > 0) { P.guns[spent] = blankGun(id); P.gi = spent; } else { this.ammo(.6); UI.note(neu ? 'Waiting in Nan’s van' : 'For every gun', neu ? n + ' stored' : 'More ammo'); return; }
+      P.swap = .12; UI.note(KIT.D[id] + (neu ? '. Yours to keep' : ''), n + '!', 2400);
     },
-    open() { const c = this.crate; if (c && c.kind === 'ammo') { this.crate = null; burst(c.x, c.y, c.z, C('#ffe27a'), 1.6, .2, 9); sparks(c.x, c.y, c.z, C('#ffd23a'), 14, 7, .14); A.play('prize'); this.ammo(1); UI.call('Guns full'); return; } N0.open.call(this); },
+    open() { const c = this.crate; if (c && c.kind === 'ammo') { this.crate = null; burst(c.x, c.y, c.z, C('#ffe27a'), 1.6, .2, 9); sparks(c.x, c.y, c.z, C('#ffd23a'), 14, 7, .14); A.play('prize'); this.ammo(1); UI.toast('Guns full'); return; } N0.open.call(this); },
 
     /* ---------- moving from step to step ---------- */
     next() {
@@ -40,7 +40,7 @@ const CROWD = [['husk', 'lamp', 'warden', 'ludd'], ['runner', 'fox'], ['knight',
     },
     arrive() {
       const s = this.st; if (s.boss) { this.ammo(1); UI.toast('Every gun topped up', 1800); } N0.arrive.call(this); this.lastN = 0;
-      if (s.scope) this.scopeStart(s); if (s.last) { this.go = 0; this.lastT = s.last; this.spT = .4; } if (s.mins) { this.go = 0; this.mn = { left: s.mins, n: s.mins, hit: 0, t: 1.2 }; UI.call('Lost minutes!'); UI.toast('Shoot them out of the air', 2000); }
+      if (s.scope) this.scopeStart(s); if (s.last) { this.go = 0; this.lastT = s.last; this.spT = .4; } if (s.mins) { this.go = 0; this.mn = { left: s.mins, n: s.mins, hit: 0, t: 1.2 }; UI.call('Lost minutes! Shoot them'); }
       if (s.bells) { this.go = 0; this.bz = { r: 0, seq: [], at: 0, t: 1.4, st: 'wait' }; s.bells.forEach((q, i) => this.objs.push({ k: 'tune', i, x: q[0], y: q[1], z: q[2], r: .6, lit: 0 })); }
       if (s.endless) { this.go = 0; this.en2 = { n: 0, t: 1.5, q: [], rest: 1 }; }
     },
@@ -59,7 +59,7 @@ const CROWD = [['husk', 'lamp', 'warden', 'ludd'], ['runner', 'fox'], ['knight',
     scopeStart(s) {
       const q = s.scope, a = q.path[0], pts = this.find(a, q.path[1]), W = q.who === 'nana' ? { n: 'Nan', nan: 1 } : { n: OPEN.FOLK[q.who].n, f: OPEN.FOLK[q.who] }; this.go = 0;
       this.sc = { q, z: 0, yaw: this.yawTo(a), pitch: -.2, on: 0, rest: 0, hold: 0, gy: 0, gp: 0, gt: 0, kick: 0, eye: [P.x, P.y + 1.62, P.z], w: { ...W, x: a[0], z: a[1], pts, i: 0, hp: 3, ph: 0, len: pts.reduce((n, p, i) => n + Math.hypot(p[0] - (i ? pts[i - 1][0] : a[0]), p[1] - (i ? pts[i - 1][1] : a[1])), 0), gone: 0 }, list: q.list.slice(), t: 1.2, guns: P.guns, gi: P.gi };
-      P.guns = [{ ...blankGun('long'), res: 999 }]; P.gi = 0; P.swap = 0; P.relT = 0; P.cool = 0; this.low = 0; this.hold = null; this.duckId = null; el('hud').classList.add('scoping'); this.gsig = ''; UI.banner('Cover ' + W.n.replace(/^The/, 'the'), 'Hold and slide to aim. Let go to fire'); this.home = this.sc.yaw;
+      P.guns = [{ ...blankGun('long'), res: 999 }]; P.gi = 0; P.swap = 0; P.relT = 0; P.cool = 0; this.low = 0; this.hold = null; this.duckId = null; el('hud').classList.add('scoping'); this.gsig = ''; UI.call('Cover ' + W.n.replace(/^The/, 'the')); UI.note('Hold and slide to aim. Let go to fire', '', 3400); this.home = this.sc.yaw;
     },
     scopeEnd() { const s = this.sc; this.sc = null; P.guns = s.guns; P.gi = s.gi; P.relT = 0; P.swap = .1; el('hud').classList.remove('scoping'); el('scope').style.opacity = 0; this.gsig = ''; },
     scopeStep(w) {
@@ -124,7 +124,7 @@ const CROWD = [['husk', 'lamp', 'warden', 'ludd'], ['runner', 'fox'], ['knight',
     tune(o) {
       const b = this.bz; if (!b || b.st !== 'play') return; const ok = b.seq[b.at] === o.i; o.lit = 1; o.sw = 1.2; A.hit('bell', { top: 1, rate: this.RATE[o.i], g: .8 });
       if (!ok) { A.play('deny'); UI.call('Wrong bell'); b.st = 'wait'; b.t = 1.2; for (const t of ['husk', 'ludd', 'runner'].slice(0, 2 + (b.r > 0 ? 1 : 0))) this.put(t); return; }
-      if (++b.at >= b.seq.length) { b.r++; P.score += 800; if (b.r >= 3) { b.st = 'done'; b.t = 1.6; this.scrap += 40; this.lives = Math.min(this.max, this.lives + 1); UI.banner('Rung true', 'A life back'); A.play('epic'); } else { b.st = 'wait'; b.t = 1.1; UI.call('Good. Once more'); A.play('prize'); } }
+      if (++b.at >= b.seq.length) { b.r++; P.score += 800; if (b.r >= 3) { b.st = 'done'; b.t = 1.6; this.scrap += 40; this.lives = Math.min(this.max, this.lives + 1); UI.banner('Rung true', 'A life back'); A.play('epic'); } else { b.st = 'wait'; b.t = 1.1; UI.kick('Good. Again'); A.play('prize'); } }
     },
     /* a last stand: it does not end, you do */
     stand(w, live) {

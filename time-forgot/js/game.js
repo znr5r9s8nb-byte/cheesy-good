@@ -40,7 +40,7 @@ const puff = (x, y, z, c, n = 5, s = .5, sp = 1.4) => { for (let i = 0; i < n; i
 const sparks = (x, y, z, c, n = 6, sp = 6, s = .1) => { for (let i = 0; i < n; i++) { const a = rnd(TAU), e = rnd(-.4, 1.2); part({ x, y, z, vx: Math.cos(a) * Math.cos(e) * sp * rnd(.4, 1), vy: Math.sin(e) * sp, vz: Math.sin(a) * Math.cos(e) * sp * rnd(.4, 1), g: 11, dr: 1.5, s0: s * rnd(.7, 1.4), l: rnd(.2, .5), ty: 1, spin: 6, c }); } };
 const burst = (x, y, z, c, s, l = .14, n = 7) => { s *= clamp(Math.hypot(x - G.cam.x, z - G.cam.z) / 7, .3, 1); part({ x, y, z, s0: s * .7, s1: s, l, ty: 4, a: n + 2, b: rnd(), c }); };
 const ring = (x, y, z, c, s0, s1, l = .3, ty = 2, th = .14) => part({ x, y, z, s0, s1, l, ty, a: th, c, rot: 0 });
-const word = (w, x, y, z, s = .8, l = .55) => part({ x, y, z, vy: 1.1, dr: 2, s0: s * 1.35, s1: s, l, ty: 6, a: CELL[w], k: 'soft', rot: rnd(-.2, .2) });
+const word = (w, x, y, z, s = .8, l = .55) => part({ x, y, z, vy: 1.1, dr: 2, s0: s * .72, s1: s * .55, l: l * .8, ty: 6, a: CELL[w], k: 'soft', rot: rnd(-.2, .2) });
 const shock = (n, t) => { if (SET.flash) { G.fx.impact = 1; G.impactT = n; G.fx.tint = t || [1, .95, .8]; } };
 
 const MARKS = [];
@@ -147,7 +147,7 @@ function killEnemy(e, crit, how) {
 /* a cut across the frame at the moment a Husk breaks */
 function slash(x, y, z, l, big) { const B = R.basis(G.cam), a = rnd(-.9, .9) + (Math.random() < .5 ? PI : 0), c = Math.cos(a) * l * .5, s = Math.sin(a) * l * .5, q = (k, w, col, t) => part({ seg: 1, x: x - B.r[0] * c - B.u[0] * s - B.f[0] * .3, y: y - B.r[1] * c - B.u[1] * s, z: z - B.r[2] * c - B.u[2] * s - B.f[2] * .3, x2: x + B.r[0] * c + B.u[0] * s - B.f[0] * .3, y2: y + B.r[1] * c + B.u[1] * s, z2: z + B.r[2] * c + B.u[2] * s - B.f[2] * .3, s0: w, l: t, ty: 5, k, c: col }); q('soft', l * .045, C('#0c0612'), .2); q('glow', l * .02, big ? C('#ff2f45') : C('#ffffff'), .2); }
 const RANK = [[4, 'Vicious', 50], [7, 'Savage', 100], [11, 'Merciless', 200], [16, 'Unstoppable', 400]];
-function streak(how) { if (how === 'boom2') return; G.stk = G.time - (G.stkT || -9) < 2.8 ? (G.stk || 0) + 1 : 1; G.stkT = G.time; const r = RANK.find(q => q[0] === G.stk); if (r) { if (G.stk === 7) tally('streak'); UI.call(r[1] + '!'); award(r[2]); A.play('perfect'); if (r[2] > 100) shock(.05, [1, .12, .2]); } }
+function streak(how) { if (how === 'boom2') return; G.stk = G.time - (G.stkT || -9) < 2.8 ? (G.stk || 0) + 1 : 1; G.stkT = G.time; const r = RANK.find(q => q[0] === G.stk); if (r) { if (G.stk === 7) tally('streak'); UI.kick(r[1] + '!'); award(r[2]); A.play('perfect'); if (r[2] > 100) shock(.05, [1, .12, .2]); } }
 function dropAt(x, z, ty) { if (G.open) { const y = G.lv.ground(x, z, 60); G.roundDrops++; G.dropGap = 12; G.drops.push({ x, z, y: y > 0 ? y : 0, ty: ty || pick(['pAmmo', 'pX2', 'pStar', 'pBoom']), t: 20 }); return; } if (!G.lv.walk(x, z)) { const w = G.lv.wins.reduce((a, b) => Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b); x = w.x - w.dx * 1.8; z = w.z - w.dz * 1.8; } G.roundDrops++; G.dropGap = 12; G.drops.push({ x, z, ty: ty || pick(['pAmmo', 'pX2', 'pStar', 'pBoom', 'pFix']), t: 20 }); }
 function hurtPlayer(d, x, z, kind) {
   return NIGHT.hurt(x, z);
