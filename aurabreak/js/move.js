@@ -1,11 +1,11 @@
 /* Aurabreak – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
 'use strict';
 Object.assign(SET, { vo: 1, vs: 0, aj: 1 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
-const tpOn = () => !!(G.taxi || (G.open ? SET.vo : SET.vs)) && !G.clash && !G.rail;
+const tpOn = () => !!(G.taxi || (G.open || G.tour ? SET.vo : SET.vs)) && !G.clash && !G.rail;
 const JUMP = { up: 9.5, two: 9, gUp: 25, gDown: 31, reach: 2.35 };
 
 function stepMove(dt) {
-  const L = G.lv, open = G.open, aiming = IN.aim && !P.relT; P.aim = damp(P.aim, aiming ? 1 : 0, 15, dt); if (IN.tap.view) { const k = open ? 'vo' : 'vs'; SET[k] = SET[k] ? 0 : 1; P.by = P.yaw; SAVE.put(); }
+  const L = G.lv, open = G.open || G.tour, aiming = IN.aim && !P.relT; P.aim = damp(P.aim, aiming ? 1 : 0, 15, dt); if (IN.tap.view) { const k = open ? 'vo' : 'vs'; SET[k] = SET[k] ? 0 : 1; P.by = P.yaw; SAVE.put(); }
   P.lookT = Math.abs(P.lookX || 0) > .002 || P.fT > 0 || G.tgt ? 0 : (P.lookT || 0) + dt; if (G.tp && !P.zip && !P.climb && !P.mant && !P.ride && P.lookT > .45 && IN.my > .15) P.yaw += IN.mx * Math.min(1, IN.my * 1.4) * 2.1 * dt;
   const m = Math.hypot(IN.mx, IN.my), mm = Math.min(1, m), fast = IN.my > .72 || G.tp && m > .92, run = fast && !IN.fire && !aiming ? (open ? 1.5 : 1.38) : 1, c = Math.cos(P.yaw), s = Math.sin(P.yaw), ix = m ? IN.mx / m * mm : 0, iy = m ? IN.my / m * mm : 0;
   const sp = (open ? 5.5 : 4.9) * run * (P.perks.chai ? 1.16 : 1) * (1 + .08 * U('spd')) * lerp(1, .62, P.aim), tx = (c * ix + s * iy) * sp, tz = (s * ix - c * iy) * sp;

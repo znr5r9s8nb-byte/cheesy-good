@@ -65,12 +65,12 @@ const SCENES = {
 /* what they say while you play (story mode only). Each line is said once a run. */
 const CHAT = {
   3: {
-    start: ['nana', 'The windows are boarded, but they won’t hold for ever. Keep moving.'], r2: ['kai', 'How many people has this town had?'], r2b: ['pip', 'All of them.'], r3: ['nana', 'See the tin hats? Get the wardens before they blow that whistle.'], r4: ['nana', 'Black dogs. Lincolnshire’s always had them. Keep your back to a wall.'], r5: ['pip', 'There’s something big on Southgate. It has horns. I’m only saying.'],
+    start: ['nana', 'They won’t stick to one street. Clear this lot, then follow the marker.'], r2: ['kai', 'How many people has this town had?'], r2b: ['pip', 'All of them.'], r3: ['nana', 'See the tin hats? Get the wardens before they blow that whistle.'], r4: ['nana', 'Black dogs. Lincolnshire’s always had them. Keep your back to a wall.'], r5: ['pip', 'There’s something big on Southgate. It has horns. I’m only saying.'],
     'Northgate': ['nana', 'Northgate. I got married up here. Twice.'], 'the churchyard': ['pip', 'The churchyard. Yes, they come out of there as well. Where did you think?'], 'Southgate': ['nana', 'That’s the Handley Monument. Don’t you dare chip it.'], 'Money’s Yard': ['nana', 'Money’s Mill. No sails and no money. Never stopped anyone.'], 'Westgate': ['pip', 'A shortcut. Everyone who ever died of a shortcut says hello.'],
     power: ['nana', 'Lights are back. First time that’s worked since decimalisation.'], bell: ['nana', 'They know the rule. Bell goes, you stop. Now shoot.'], low: ['nana', 'Get away from them and breathe!'], box: ['nana', 'The tombola? I’ve been trying to win on that since 1974.'], forge: ['pip', 'Hot metal, old ground. That gun will hold a grudge now.']
   },
   4: {
-    start: ['ada', 'I’ll get her up to heat. You keep them off the market.'], r2: ['kai', 'Why are they wearing trainers?'], r2b: ['nana', 'University town, duck. Some of them never left.'], r3: ['ada', 'If one of them’s chanting, drop him first. The rest won’t go down till you do.'], r4: ['pip', 'Dogs again. They’ll have followed the van.'], r5: ['ada', 'The hammers have stopped. That’s not a good sign.'],
+    start: ['ada', 'I’ll get her up to heat. Clear this lot, then follow the marker.'], r2: ['kai', 'Why are they wearing trainers?'], r2b: ['nana', 'University town, duck. Some of them never left.'], r3: ['ada', 'If one of them’s chanting, drop him first. The rest won’t go down till you do.'], r4: ['pip', 'Dogs again. They’ll have followed the van.'], r5: ['ada', 'The hammers have stopped. That’s not a good sign.'],
     'Queen’s Park': ['nana', 'That’s the Carillon. Forty-seven bells, for the lads who didn’t come home. Mind where you’re shooting.'], 'the bell foundry': ['ada', 'Welcome to work. Don’t touch anything that’s glowing.'], 'the station': ['pip', 'The Great Central. Closed in 1969. Nobody’s told the trains.'], 'The Rushes': ['nana', 'The Rushes. Try not to live up to the name.'],
     power: ['ada', 'That’s it, power’s on. Bring me that gun and I’ll see to it.'], bell: ['ada', 'Lovely tone on that one. Look at them, stood like statues.'], low: ['ada', 'Get back! You’re no good to me dead. I’ve got plenty of dead.'], train: ['kai', 'Did we just hit them with a train?'], trainb: ['nana', 'It was on time, as well.'], box: ['nana', 'Is there one of these in every town?'], forge: ['ada', 'There. That’ll ring their ears.']
   }
@@ -87,7 +87,7 @@ const SAY = {
 };
 const CUT = {
   play(key, done) {
-    const S = SCENES[key]; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.key = key; if (!G.lv || G.lvi !== S.lv) { G.lv = new Level(S.lv); G.lvi = S.lv; } G.lvUsed = false; if (key.startsWith('boss')) G.lvUsed = true;
+    const S = SCENES[key]; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.key = key; if (!G.lv || G.lv.i !== S.lv) G.lv = new Level(S.lv); G.lvi = S.lv; G.lvUsed = false; if (key.startsWith('boss')) G.lvUsed = true;
     this.hl = {}; G.mode = 'cut'; G.parts = []; G.fx = { fade: 0, speed: 0, impact: 0 }; A.music(S.music); UI.cutShow(true); this.next();
   },
   next() {

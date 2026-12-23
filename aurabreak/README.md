@@ -85,11 +85,14 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/audio.js` | Synthesised sound effects and music |
 | `js/game.js` | Player, weapons, enemies, bosses, rounds. Balance numbers are at the top |
 | `js/town.js` | Sleaford, its zombies, and the street-building tools both towns use |
-| `js/lboro.js` | Loughborough, its zombies, General Ludd and the train |
+| `js/lboro.js` | Loughborough's buildings, zombies, General Ludd and the train |
+| `js/boro.js` | The Loughborough street map |
+| `js/tour.js` | Rounds that move around each town |
 | `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
 | `js/rail.js` | The Night Walk: route, camera, tap-to-shoot and the finale |
 | `js/taxi.js` | Trolley Taxi: fares, clock, steering and the route arrow |
-| `js/open.js` | The Open Town: map, townsfolk, day and night, climbing zombies |
+| `js/open.js` | The Open Town: townsfolk, day and night, climbing zombies |
+| `js/sleaford.js` | The central Sleaford map, traced from the real streets |
 | `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
 | `js/story.js` | Dialogue and camera shots |
@@ -101,8 +104,8 @@ To run it locally, serve this folder with any web server, for example `python3 -
 
 Landmarks are modelled from public photographs and listed-building descriptions. Streets are shortened to play well and shop names are invented. No real people appear.
 
-- **Open Town:** Market Place, St Denys', Northgate, Eastgate, Westgate, Southgate, the River Slea, Navigation Wharf and the Hub, Money's Mill, Cogglesford Mill, the castle, the station and the Bass Maltings, pulled closer together than they really are. Roundel facts come from Wikipedia, Wikivoyage, the Lincolnshire Heritage Explorer and local history sites. The idea of roundels comes from the town's own "When in Sleaford" trail; ours are not in the same places.
+- **Open Town:** central Sleaford from the station to Northgate and from Westgate to Eastgate, about 350 m square. The street layout is traced from OpenStreetMap (© OpenStreetMap contributors) with distances roughly halved and roads widened. Building heights and materials follow North Kesteven District Council's conservation area appraisal. Shop fronts are invented. Roundel facts come from Wikipedia, Wikivoyage, the Lincolnshire Heritage Explorer and local history sites.
 - **Sleaford:** the Market Place under St Denys' Church. Ring the church bell to stun every zombie that hears it.
-- **Loughborough:** the Market Place and Town Hall, Queen's Park, the bell foundry, The Rushes and the Great Central station. Pull the signal and a steam train clears the track. The Carillon is a war memorial, so it stands outside the fighting and cannot be damaged.
+- **Loughborough:** the town centre from The Rushes to Woodgate and from Queen's Park to Baxter Gate, traced from OpenStreetMap (© OpenStreetMap contributors), turned half round so the Town Hall faces you, squeezed to about two thirds and with wider roads. It has the Market Place, Town Hall, All Saints and Queen's Park. The bell foundry and the Great Central station are really further out and are brought in to the edge of the map. Pull the signal and a steam train clears the track. The Carillon is a war memorial, so it stands railed off, outside the fighting. Story and Endless rounds move from place to place.
 
 To add a town, add an entry to `THEME`, `LEVELS` and `HUSK` in a new file shaped like `js/lboro.js`, then list its number in `TOWNS` in `js/game.js`. Three earlier arenas are still in `js/levels.js`, hidden by the same list.

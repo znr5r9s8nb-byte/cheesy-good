@@ -79,17 +79,17 @@ function drawParts(dt) {
 const gstat = w => { const g = GUN[w.id], k = (w.up ? 1.5 : 1) * (1 + .25 * U('mag')); return { ...g, dmg: g.dmg * (w.up ? 2.4 : 1) * (1 + .15 * U('dmg')), rate: g.rate * (1 + .12 * U('rate')), rel: g.rel / (1 + .25 * U('rel')), mag: g.mag * k | 0, res: g.res * k | 0 }; };
 const blankGun = (id, up = false) => { const g = gstat({ id, up }); return { id, up, mag: g.mag, res: g.res }; };
 function newRun(lvi, story, cp) {
-  if (!G.lv || G.lvi !== lvi || G.lvUsed) { G.lv = new Level(lvi); G.lvi = lvi; } G.lvUsed = true;
+  const tour = lvi >= 3 && lvi <= 4 && !G.railNext && !G.taxiNext, map = tour && lvi === 3 ? 5 : lvi; if (!G.lv || G.lv.i !== map || G.lvUsed) G.lv = new Level(map); G.lvi = lvi; G.lvUsed = true;
   const L = G.lv, [x, z] = L.world(...L.def.start);
   const rail = G.railNext || 0; G.railNext = 0; el('hud').classList.toggle('rail', !!rail);
   const taxi = G.taxiNext || 0; G.taxiNext = 0; el('hud').classList.toggle('taxi', !!taxi);
-  Object.assign(G, { rail, taxi, open: !!LEVELS[lvi].open && !rail && !taxi, story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, later: [], stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0, met: null, hello: null, helloT: 0, bolt: 0, burns: [], quakes: [], dark: 0, train: null });
+  Object.assign(G, { tour: (lvi === 3 || lvi === 4) && !rail && !taxi, rail, taxi, open: !!LEVELS[lvi].open && !rail && !taxi, story, round: 0, state: 'inter', stT: 1.5, en: [], shots: [], waves: [], strikes: [], drops: [], parts: [], toSpawn: 0, spT: 0, kills: 0, crits: 0, perfects: 0, x2: 0, insta: 0, boss: null, clash: null, slow: 0, hitstop: 0, shake: 0, time0: G.time, flowT: 0, dropGap: 0, later: [], stk: 0, stkT: -9, trk: null, endT: 0, seals: 0, hint: 0, shotsF: 0, shotsH: 0, bossSaid: 0, met: null, hello: null, helloT: 0, bolt: 0, burns: [], quakes: [], dark: 0, train: null });
   MARKS.length = 0; CASES.length = 0;
   Object.assign(P, { x, z, y: 0, yaw: L.def.yaw, pitch: 0, vx: 0, vz: 0, hp: 100, max: 100, pts: [500, 1500, 2500, 3000][story ? chOf(lvi) : 0], score: 0, guns: [blankGun('pop')], gi: 0, cool: 0, relT: 0, relD: 1, aim: 0, dashT: 0, dashCd: 0, inv: 0, up: {}, slots: 2, shotN: 0, zm: 0, adsT: 0, idleT: 0, melT: 0, dirT: 0, perks: {}, rec: 0, recY: 0, bob: 0, hurtT: 9, swap: 0, kick: 0, dead: false, swayX: 0, swayY: 0, down: 0, run: 0, lr: 0, back: 0, perf: 0, drink: 0, autoRel: 0, flash: 0, vy: 0, air: 0, dj: 1, jb: 0, coy: 0, mant: null, zip: null, ride: null, climb: 0, flip: 0, cy: 0, by: L.def.yaw, ph: 0, land: 0, jumps: 0, bounces: 0, safe: [x, z], pz: null, muz: null }); G.boom = 0; G.cam.fov = 1; G.ts = 1;
   { const s = SAVE.d.start; if (s !== 'pop' && unlocked('g', s)) { P.guns.push(blankGun(s)); P.gi = 1; } else if (story && chOf(lvi) > 0) { P.guns.push(blankGun('buzz')); P.gi = 1; } P.pts += perk('pts'); P.max = P.hp = 100 + perk('hp'); if (perk('life')) P.perks.phoenix = 1; }
   Object.assign(G, { xp: 0, ups: [], conDone: [], goal: null, goalT: 0, pickDue: false, hitR: 0, left: 0, xp0: SAVE.d.xp, best0: SAVE.d.best[lvi] || 0 });
-  if (cp) { Object.assign(P, { pts: cp.pts, score: cp.score, guns: cp.guns.map(g => ({ ...blankGun(g.id, g.up), res: Math.max(g.res, gstat(g).res * .5 | 0) })), perks: { ...cp.perks }, up: { ...cp.up }, slots: cp.slots || 2, gi: 0 }); P.max = P.hp = (100 + perk('hp') + 25 * U('hp')) * (P.perks.oolong ? 2 : 1); for (const d of cp.doors) { L.doors[d].opening = true; L.doors[d].open = 1; } L.power = cp.power; G.round = cp.round - 1; G.kills = cp.kills || 0; }
-  SAY.reset(); L.reachDirty = true; L.flow(P.x, P.z); G.fx = { speed: 0, impact: 0, hurt: 0, slow: 0, fade: 1 }; A.music('battle' + lvi); UI.hudReset(); if (G.open) OPEN.begin(cp);
+  if (cp) { Object.assign(P, { pts: cp.pts, score: cp.score, guns: cp.guns.map(g => ({ ...blankGun(g.id, g.up), res: Math.max(g.res, gstat(g).res * .5 | 0) })), perks: { ...cp.perks }, up: { ...cp.up }, slots: cp.slots || 2, gi: 0 }); P.max = P.hp = (100 + perk('hp') + 25 * U('hp')) * (P.perks.oolong ? 2 : 1); for (const d of cp.doors) if (L.doors[d]) { L.doors[d].opening = true; L.doors[d].open = 1; } L.power = cp.power; G.round = cp.round - 1; G.kills = cp.kills || 0; }
+  SAY.reset(); L.reachDirty = true; L.flow(P.x, P.z); G.fx = { speed: 0, impact: 0, hurt: 0, slow: 0, fade: 1 }; A.music('battle' + lvi); UI.hudReset(); if (G.open) OPEN.begin(cp); if (G.tour) TOUR.begin(cp);
 }
 function checkpoint() { return { lvi: G.lvi, story: G.story, round: G.round, pts: P.pts, score: P.score, guns: P.guns.map(g => ({ id: g.id, up: g.up, res: g.res })), perks: { ...P.perks }, up: { ...P.up }, slots: P.slots, doors: G.lv.doors.filter(d => d.opening).map(d => d.id), power: G.lv.power, kills: G.kills, open: G.open ? OPEN.save() : 0 }; }
 
@@ -100,15 +100,16 @@ function startRound() {
   G.round++; const r = G.round, e = r + (G.story ? chOf(G.lvi) * 3 : 0); G.eff = e; G.state = 'fight'; G.spT = 1.2; G.roundDrops = 0; G.seals = 0; G.toSpawn = Math.min(90, Math.round(7 + r * 4 + (G.story ? chOf(G.lvi) * 4 : 0))); G.fox = isFoxRound();
   if (G.fox) G.toSpawn = Math.round(8 + r * 1.6 + chOf(G.lvi) * 2);
   G.hitR = 0; G.total = G.toSpawn; if (!G.story) tally('round', r); SAVE.cp(checkpoint());
-  if (isBossRound()) { G.toSpawn = 0; const b = !G.story && G.round % 16 === 0 ? 'toll' : BOSSES[G.lvi]; for (const w of P.guns) Object.assign(w, blankGun(w.id, w.up)); if (G.story && !G.bossSaid) { G.bossSaid = 1; UI.cut('boss' + G.lvi, () => { spawnBoss(b); A.music('boss'); G.mode = 'play'; }); return; } spawnBoss(b); A.music('boss'); UI.banner('Round ' + r, bossName(b)); A.play('gong'); return; }
-  UI.banner('Round ' + r, G.fox ? (G.lvi >= 3 ? 'The black dogs are out' : 'Shade foxes!') : r === 1 ? LEVELS[G.lvi].name : ''); if (G.lvi >= 3) { G.bolt = LEVELS[G.lvi].bolt ? .5 : 0; A.hit('bell', { top: 1 }) || A.play('gong'); } else A.play('gong'); G.later.push({ t: 2.4, say: r === 1 ? 'start' : 'r' + r });
+  if (isBossRound()) { G.toSpawn = 0; const b = !G.story && G.round % 16 === 0 ? 'toll' : BOSSES[G.lvi]; for (const w of P.guns) Object.assign(w, blankGun(w.id, w.up)); if (G.tour) TOUR.arrive();
+    if (G.story && !G.bossSaid) { G.bossSaid = 1; UI.cut('boss' + G.lvi, () => { if (G.tour) { if (G.lvi === 3) TOUR.reload(); TOUR.arrive(); } spawnBoss(b); A.music('boss'); G.mode = 'play'; }); return; } spawnBoss(b); A.music('boss'); UI.banner('Round ' + r, bossName(b)); A.play('gong'); return; }
+  if (G.tour) TOUR.arrive(); UI.banner('Round ' + r, G.fox ? (G.lvi >= 3 ? 'The black dogs are out' : 'Shade foxes!') : G.tour ? TOUR.at(r)[0].replace(/^the/, 'The') : r === 1 ? LEVELS[G.lvi].name : ''); if (G.lvi >= 3) { G.bolt = LEVELS[G.lvi].bolt ? .5 : 0; A.hit('bell', { top: 1 }) || A.play('gong'); } else A.play('gong'); G.later.push({ t: 2.4, say: r === 1 ? 'start' : 'r' + r });
 }
 const hpFor = e => 70 * (e < 9 ? 1 + .42 * (e - 1) : (1 + .42 * 8) * Math.pow(1.12, e - 9)) * DIFF[SET.diff].hp;
 const TYPE = {
   husk: { hp: 1, s: 1, r: .4, reach: 1.7, dmg: 30, wind: .5 }, runner: { hp: .7, s: .97, r: .38, reach: 1.7, dmg: 26, wind: .38 }, brute: { hp: 4, s: 1.36, r: .62, reach: 2.4, dmg: 48, wind: .75 }, hexer: { hp: 1.2, s: 1.04, r: .4, reach: 0, dmg: 28, wind: .8 }, fox: { hp: .5, s: 1, r: .36, reach: 1.9, dmg: 20, wind: .32 }
 };
 function spawn(type, w) {
-  const T = TYPE[type], e = G.eff, lv = G.lvi; w = w || pickWin(); if (!w) return;
+  const T = TYPE[type], e = G.eff, lv = G.lvi; w = w || (G.tour ? TOUR.spot() : pickWin()); if (!w) return;
   const sp = type === 'husk' ? Math.min(3.4, 1.35 + e * .13 + rnd(.7)) : type === 'runner' ? 4.5 + rnd(.8) : type === 'brute' ? 1.9 : type === 'hexer' ? 2.3 : type === 'fox' ? 6 : type === 'knight' ? Math.min(2.3, 1.3 + e * .06 + rnd(.3)) : type === 'annis' ? 2.7 : type === 'monk' ? 1.9 : Math.min(3.2, 1.7 + e * .1 + rnd(.4)); ERA.hello(type);
   const o = { type, T, x: w.sx + (w.rift ? 0 : rnd(-1, 1) * (w.dz ? 1 : .2)), z: w.sz + (w.rift ? 0 : rnd(-1, 1) * (w.dx ? 1 : .2)), y: 0, yaw: 0, hp: hpFor(e) * T.hp, sp, rise: 1, ph: rnd(TAU), mv: 0, wind: 0, cool: 0, fl: 0, stag: 0, kx: 0, kz: 0, look: type === 'fox' ? null : huskLook(type, lv), face: type === 'husk' ? pick(['husk1', 'husk2']) : CELL[type] !== undefined ? type : 'husk1', brk: 0, dT: rnd(.2), direct: false, orbT: rnd(1.5, 3), stuck: 0, lx: 0, lz: 0, id: Math.random(), gait: { limp: Math.random() < .35 ? rnd(.4, 1) : 0, hunch: rnd(), arm: Math.random() < .55 ? rnd(.75, 1) : rnd(.0, .4), tilt: rnd(-.3, .3), sway: rnd(.7, 1.5) }, jerk: 0, jT: rnd(1, 5), dv: Math.random() };
   o.mhp = o.hp; o.yaw = Math.atan2(P.x - o.x, -(P.z - o.z)); if (w.rift) w.busy = 1.2; puff(o.x, .2, o.z, C('#3a1a5a'), 5, .6); G.en.push(o); return o;
@@ -252,7 +253,7 @@ function stepPlayer(dt) {
   if (Math.hypot(IN.mx, IN.my) > .3) { P.dirX = IN.mx; P.dirY = IN.my; P.dirT = G.time; }
   /* top up quietly when nothing is close */
   if (IN.touch) { P.idleT = G.en.some(e => !e.dead && Math.hypot(e.x - P.x, e.z - P.z) < 13) ? 0 : P.idleT + dt; if (P.idleT > .9 && w.mag < g.mag * .6) reload(); }
-  if ((G.goalT -= dt) <= 0) { G.goalT = .6; G.goal = findGoal(); }
+  if ((G.goalT -= dt) <= 0) { G.goalT = .6; G.goal = G.tour ? TOUR.goal() : findGoal(); }
   for (let i = G.later.length - 1; i >= 0; i--) if ((G.later[i].t -= dt) <= 0) { const q = G.later.splice(i, 1)[0]; if (q.say) SAY.on(q.say); else if (q.lamp) ERA.boom(q); else blast(q.x, 1, q.z, 3.4, hpFor(G.eff) * 1.3, 'boom'); }
   /* move */
   stepMove(dt);
@@ -282,7 +283,7 @@ function stepEnemies(dt) {
     const e = G.en[i], T = e.T; e.fl = Math.max(0, e.fl - dt); e.hr = Math.max(0, (e.hr || 0) - dt * 4.5); e.stag = Math.max(0, e.stag - dt); e.cool -= dt;
     if (e.dead) { stepDead(e, i, dt); continue; }
     if (e.rise > 0) { e.rise -= dt * 1.25; e.y = -1.9 * T.s * Math.max(0, e.rise); if (Math.random() < dt * 9) puff(e.x, .1, e.z, C('#3a1a5a'), 1, .5); if (e.rise <= 0) { e.y = 0; A.say(e, Math.random() < .4 ? 'snarl' : 'groan'); e.vT = rnd(1.5, 5); } continue; }
-    if (e.boss) { stepBoss(e, dt); continue; } if (G.open) { OPEN.ai(e, dt); if (e.gone) G.en.splice(i, 1); continue; }
+    if (e.boss) { stepBoss(e, dt); continue; } if (G.open || G.tour) { OPEN.ai(e, dt); if (e.gone) { G.en.splice(i, 1); if (G.tour) G.toSpawn++; } continue; }
     if (e.daze > 0) { e.daze -= dt; e.mv = damp(e.mv, 0, 9, dt); e.wind = 0; e.kx = damp(e.kx, 0, 7, dt); e.kz = damp(e.kz, 0, 7, dt); e.x += e.kx * dt; e.z += e.kz * dt; L.slide(e, T.r, 1); continue; }
     const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1; if ((e.vT = (e.vT ?? rnd(3)) - dt) < 0) { e.vT = rnd(2.2, 6.5) * (d < 7 ? .6 : 1); A.say(e, d < 8 && e.direct && Math.random() < .6 ? 'snarl' : 'groan'); } if (e.direct && !e.seen) { e.seen = 1; if (Math.random() < .6) A.say(e, 'snarl', 1.15); }
     e.dT -= dt; if (e.dT <= 0) { e.dT = .22 + rnd(.1); e.direct = d < 16 && L.walk(e.x, e.z) && (P.y > .3 && d < 3.4 || L.clearWalk(e.x, e.z, P.x, P.z, T.r * .8)); }
@@ -317,7 +318,7 @@ function stepShots(dt) {
 /* ---------- bosses ---------- */
 const BT = { brack: { hp: 6200, s: 1.75, r: .95, reach: 3, dmg: 40, wind: .7 }, static: { hp: 7600, s: 1.15, r: .6, reach: 0, dmg: 30, wind: .7 }, nox: { hp: 13500, s: 1.3, r: .65, reach: 2.6, dmg: 40, wind: .6 } };
 function spawnBoss(k) {
-  const L = G.lv, T = BT[k], [sx, sz] = L.def.stage; let x = sx, z = sz - 6; if (Math.hypot(x - P.x, z - P.z) < 6 || !L.walk(x, z)) { let b = 0; for (let i = 0; i < 60; i++) { const a = rnd(TAU), r = rnd(7, 13), q = P.x + Math.cos(a) * r, w = P.z + Math.sin(a) * r; if (L.walk(q, w) && L.clearWalk(q, w, P.x, P.z, .9) && r > b) { b = r; x = q; z = w; } } }
+  const L = G.lv, T = BT[k], [sx, sz] = G.tour && G.bossAt || L.def.stage; let x = sx, z = sz - 6; if (Math.hypot(x - P.x, z - P.z) < 6 || !L.walk(x, z)) { let b = 0; for (let i = 0; i < 60; i++) { const a = rnd(TAU), r = rnd(7, 13), q = P.x + Math.cos(a) * r, w = P.z + Math.sin(a) * r; if (L.walk(q, w) && L.clearWalk(q, w, P.x, P.z, .9) && r > b) { b = r; x = q; z = w; } } }
   const n = G.story ? 1 : 1 + (G.round / 8 - 1) * .9, hp = T.hp * n * DIFF[SET.diff].hp; G.boss = { boss: true, k, T, type: 'boss', x, z, y: 0, yaw: PI, hp, mhp: hp, rise: 0, ph: 0, mv: 0, fl: 0, stag: 0, cool: 0, kx: 0, kz: 0, st: 'intro', t: 1.1, act: 'power', stun: 0, shield: 0, n: 0, add: 7, wind: 0, id: 1 }; G.en.push(G.boss); A.play('roar'); G.shake = .9; ring(x, .1, z, C('#ff5a7a'), .5, 9, .6, 7); puff(x, .4, z, C('#e8d0c0'), 12, 1.2, 5);
 }
 function bossDown(e) { G.boss = null; G.slow = 2.2; shock(.16, [1, .95, .8]); G.shake = 1.4; A.play('blast'); e.act = 'kneel'; for (const o of G.en) if (!o.dead && !o.boss) killEnemy(o, false, 'boom2'); G.shots = []; G.strikes = []; G.waves = []; award(2000); addXp(500); tally('boss'); if (G.story && e.k === 'nox') SAVE.put(); for (let i = 0; i < 3; i++) word(['don', 'zudo', 'don'][i], e.x + rnd(-2, 2), 2 + rnd(2), e.z + rnd(-1, 1), 1.3, 1); if (!G.story) { dropAt(e.x, e.z, 'pAmmo'); A.music('battle' + G.lvi); } }
@@ -374,8 +375,9 @@ function step(dt) {
   if (G.clash) stepClash(dt); else { stepPlayer(dt * lerp(.62, 1, G.ts)); }
   stepEnemies(w); stepShots(w);
   G.fx.hurt = damp(G.fx.hurt || 0, P.dead ? 1 : clamp(1 - P.hp / (P.max * .62), 0, 1), 8, dt); if (!G.clash) G.fx.speed = damp(G.fx.speed || 0, P.dashT > 0 ? .8 : 0, P.dashT > 0 ? 30 : 9, dt); if (P.dashT > 0) G.fx.line = [1, 1, 1];
-  if (G.open) { OPEN.tick(w); if (G.mode === 'pick') return; } else if (G.state === 'inter') { G.stT -= dt; if (G.pickDue && G.stT < 5.6 && !P.dead) { G.pickDue = false; UI.pick3(); return; } if (G.stT <= 0) startRound(); }
+  if (G.open) { OPEN.tick(w); if (G.mode === 'pick') return; } else if (G.state === 'inter') { G.stT -= dt; if (G.pickDue && G.stT < 5.6 && !P.dead) { G.pickDue = false; UI.pick3(); return; } if (G.tour) TOUR.tick(w); if (G.stT <= 0 && (!G.tour || !G.round || TOUR.ready())) startRound(); }
   else if (G.state === 'fight') {
+    if (G.tour) TOUR.stragglers(w);
     const alive = G.en.reduce((n, e) => n + (e.dead ? 0 : 1), 0); G.left = alive + G.toSpawn; const cap = Math.min(24, 8 + G.round * 1.7 + chOf(G.lvi) * 2);
     if (G.toSpawn > 0) { G.spT -= w; if (G.spT <= 0 && alive < cap) { spawn(rollType()); G.toSpawn--; G.spT = Math.max(.28, 1.45 - G.eff * .11) * rnd(.6, 1.3); } }
     else if (!alive && !G.boss && !G.en.length && !P.dead) { A.play('end'); if (G.story && G.round >= STORY_ROUNDS) { G.state = 'won'; G.stT = .6; } else { G.state = 'inter'; G.stT = 7; G.pickDue = true; if (!G.hitR) tally('clean'); addXp(60 + 20 * G.round); UI.banner('Round ' + G.round + ' clear', G.hitR ? '' : 'Untouched. +250'); if (!G.hitR) award(250); } }
