@@ -76,8 +76,9 @@ function drawParts(dt) {
 }
 
 /* ---------- run set-up ---------- */
-const gstat = w => { const g = GUN[w.id], k = (w.up ? 1.5 : 1) * (1 + .25 * U('mag')); return { ...g, dmg: g.dmg * (w.up ? 2.4 : 1) * (1 + .15 * U('dmg')), rate: g.rate * (1 + .12 * U('rate')), rel: g.rel / (1 + .25 * U('rel')), mag: g.mag * k | 0, res: g.res * k | 0 }; };
-const blankGun = (id, up = false) => { const g = gstat({ id, up }); return { id, up, mag: g.mag, res: g.res }; };
+/* a gun has four levels. Each adds damage and ammo; the last changes how it works (GUN[id].top, in missions.js) */
+const gstat = w => { const g = GUN[w.id], n = w.lv || 0, m = n > 2 && g.top || {}, k = [1, 1.2, 1.4, 1.6][n]; return { ...g, ...m, n: n > 2 ? g.up : g.n, dmg: g.dmg * [1, 1.25, 1.5, 1.8][n], rel: g.rel / (1 + .15 * n), mag: m.mag || Math.round(g.mag * k), res: Math.round(g.res * k * (EXTRA.has('ammo') ? 1.5 : 1)) }; };
+const blankGun = id => { const lv = SAVE.d.lv[id] || 0, g = gstat({ id, lv }); return { id, lv, up: lv > 2, mag: g.mag, res: g.res }; };
 function newRun(lvi, story, cp) {
   const roam = !!(G.openNext || cp && cp.open); G.openNext = 0;
   const tour = lvi >= 3 && lvi <= 4 && !roam && !G.railNext && !G.taxiNext, map = tour && lvi === 3 ? 5 : lvi; if (!G.lv || G.lv.i !== map || G.lvUsed) G.lv = new Level(map); G.lvi = lvi; G.lvUsed = true;
@@ -122,10 +123,10 @@ function rollType() { if (G.fox) return 'fox'; const e = G.eff, r = Math.random(
 function award(n, at) { if (G.open && at && OPEN.has('ticket')) n *= 1.2; n = Math.round(n * (G.x2 > 0 ? 2 : 1) * (1 + .15 * U('pts')) / 5) * 5; if (at && n) UI.pop(n, at[0], at[1], at[2], at[3]); P.pts += n; P.score += n; UI.pts(n); }
 function hurtEnemy(e, d, crit, how) {
   if (e.dead || e.rise > .55) return false;
-  if (G.lvi === 4 && !e.boss) d = LBORO.guard(e, d); if (G.open) d = OPEN.boost(d);
-  if (e.boss) { if (e.shield > 0) { d *= .25; if (Math.random() < .3) A.play('empty'); } if (e.stun > 0) d *= 1.6; if (G.clash) return false; }
+  if (!e.boss) d = LBORO.guard(e, d); if (G.open) d = OPEN.boost(d);
+  if (e.boss) { if (e.wall) d *= .06; if (e.shield > 0) { d *= .25; if (Math.random() < .3) A.play('empty'); } if (e.stun > 0) d *= 1.6; if (G.clash) return false; }
   else if (G.insta > 0) d = 1e9; else if (e.type === 'knight') d = ERA.hit(e, d, crit, how); else if (e.type === 'brute' && !crit && how !== 'beam' && how !== 'boom') d *= .65;
-  if (crit && !e.boss && !(e.ward > 0) && /^(husk|runner|lamp|ludd|warden|fox)$/.test(e.type)) d = Math.max(d, e.hp); /* a clean headshot always drops the ordinary ones */
+  if (crit && !e.boss && !e.elite && !(e.ward > 0) && /^(husk|runner|lamp|ludd|warden|fox)$/.test(e.type)) d = Math.max(d, e.hp); /* a clean headshot always drops the ordinary ones */
   e.hp -= d; e.fl = .05; e.stag = Math.min(U('slow') ? .9 : .25, e.stag + (e.boss ? 0 : U('slow') ? .3 : .09)); if (e.boss && G.story && e.k === 'nox' && !e.clashed && e.hp < e.mhp * .1) { e.hp = e.mhp * .1; startClash(e); return false; }
   if (e.hp > 0) return false; killEnemy(e, crit, how); return true;
 }
@@ -399,7 +400,7 @@ function drawEnemy(e) {
   if (down && e.spin) base.yaw += e.spin * ease(Math.min(1, e.dead / .5));
   if (e.type === 'fox') { const j = Math.abs(Math.sin(e.ph)) * .16 + (e.wind > 0 ? .25 : 0), m = X(IDENT, e.x, .55 + e.y + j, e.z, Math.sin(e.ph) * .16 + (e.wind > 0 ? .35 : 0), e.yaw, 0); R.draw('fox', m, G.lvi >= 3 ? C('#141012') : C('#4a3088'), 11, base.flash, 0, 0, D); R.draw('foxeye', m, G.lvi >= 3 ? C('#ff3a22') : C('#ffd23a'), 12, 0, 1, 0, D); for (const [x, z, o] of [[-.11, -.34, 0], [.11, -.34, .6], [-.11, .32, PI], [.11, .32, PI + .6]]) R.draw('fore', X(m, x, -.05, z, Math.sin(e.ph + o) * .9, 0, 0, .06, .46, .06), G.lvi >= 3 ? C('#0e0b0c') : C('#2f1f60'), 11, base.flash, 0, 0, D); return; }
   if (e.boss) {
-    let k = e.k, p; if (k === 'nox' && e.two) k = 'nox2'; const L = LOOK[k === 'brack' && G.lvi >= 3 ? 'bull' : k]; if (e.act === 'walk') { const w = walkPose(e.ph, e.mv, 'brute', { S: (e.S || 1.2) / T.s }), f = POSE.fight(G.time); p = lerpPose(w, f, .55); p.lL = w.lL; p.lR = w.lR; p.y = w.y; } else if (e.act === 'charge') p = walkPose(e.ph, 1, 'run', { S: 2 }); else p = (POSE[e.act] || POSE.idle)(G.time); if (e.act === 'float') p.y -= .5; { const l = e.act === 'walk' || e.act === 'charge' ? [p.lL, p.lR] : null; p = settle(e, p, G.dt, 11); if (l) { p.lL = l[0]; p.lR = l[1]; } } base.hold = { raise: -1, stuck: -1.45, spin: -1.5 }[e.act]; if (e.spinA) base.yaw += e.spinA; { const f = TALK[k], t = f + 'T'; base.face = k === 'nox2' ? 'noxS' : L === LOOK.bull ? 'brute' : ['power', 'laugh', 'charge', 'aim'].includes(e.act) && CELL[t] !== undefined ? t : f; } e.J = drawHuman(base, p, L);
+    let k = e.k, p; if (k === 'nox' && e.two) k = 'nox2'; const L = e.dress || LOOK[k === 'brack' && G.lvi >= 3 ? 'bull' : k]; if (e.act === 'walk') { const w = walkPose(e.ph, e.mv, 'brute', { S: (e.S || 1.2) / T.s }), f = POSE.fight(G.time); p = lerpPose(w, f, .55); p.lL = w.lL; p.lR = w.lR; p.y = w.y; } else if (e.act === 'charge') p = walkPose(e.ph, 1, 'run', { S: 2 }); else p = (POSE[e.act] || POSE.idle)(G.time); if (e.act === 'float') p.y -= .5; { const l = e.act === 'walk' || e.act === 'charge' ? [p.lL, p.lR] : null; p = settle(e, p, G.dt, 11); if (l) { p.lL = l[0]; p.lR = l[1]; } } base.hold = { raise: -1, stuck: -1.45, spin: -1.5 }[e.act]; if (e.spinA) base.yaw += e.spinA; { const f = TALK[k], t = f + 'T'; base.face = k === 'nox2' ? 'noxS' : k === 'bull' || L === LOOK.bull ? 'brute' : ['power', 'laugh', 'charge', 'aim'].includes(e.act) && CELL[t] !== undefined ? t : f; } e.J = drawHuman(base, p, L);
     if (!e.dead) { const c = k === 'nox2' ? C('#ff7a4a') : k === 'nox' ? C('#a45aff') : k === 'static' ? C('#fff04a') : C('#ff5a3a'); if (e.act === 'power' || k === 'nox2') for (let i = 0; i < 3; i++) R.P('glow', e.x, e.y + 1.35 * T.s, e.z, 1.9 * T.s * (1 - i * .16), 0, i * .37 + e.id, 0, 10, c, i ? .55 : .3); if (e.shield > 0) R.P('glow', e.x, 1.3 * T.s, e.z, 1.7 * T.s, 0, .08, 0, 2, C('#ffd0f0')); }
     if (e.st === 'lock' || e.st === 'beam') { const fx = Math.sin(e.yaw), fz = -Math.cos(e.yaw), l = (G.lv.ray([e.x, 1.4, e.z], [fx, 0, fz]) || { t: 60 }).t, x = e.x + fx * .9, z = e.z + fz * .9; if (e.st === 'lock') { R.P('glow', x, 1.45, z, .03, e.x + fx * l, 1.45, e.z + fz * l, 5, C('#ff2f5f')); R.P('glow', x, 1.5, z, .5 * (1.1 - e.t) + .1, G.time * 4, 4, 1, 4, C('#ff5a7a')); } else { R.P('glow', x, 1.45, z, .85, e.x + fx * l, 1.45, e.z + fz * l, 9, C('#ff4a6a')); R.light(x, 1.6, z, 9, [1, .25, .35]); } }
     return;
@@ -425,7 +426,7 @@ function drawEnemy(e) {
   const J = drawHuman(base, p, L); if (!e.dead && e.rise < .5) { const q = [-1, 1].map(s => mpos(J.head, s * .4, -.08, -1.02)), o = e.eye, d = Math.hypot(e.x - G.cam.x, e.z - G.cam.z); if (o && d < 22) for (let i = 0; i < 2; i++) if (Math.hypot(q[i][0] - o[i][0], q[i][2] - o[i][2]) > .015) R.P('glow', o[i][0], o[i][1], o[i][2], .014 * T.s, ...q[i], 5, C('#ff2f3f'), .7); const k = 1 - Math.exp(-G.dt * 11); e.eye = o ? o.map((a, i) => a.map((v, j) => lerp(v, q[i][j], k))) : q; }
 }
 function drawView() {
-  if (G.tp) return drawHero();
+  if (NIGHT.sc && NIGHT.sc.z > .25) return; if (G.tp) return drawHero();
   R.view = 1; const c = G.cam, B = R.basis(c), M = newM(); M.set([B.r[0], B.u[0], -B.f[0], c.x, B.r[1], B.u[1], -B.f[1], c.y, B.r[2], B.u[2], -B.f[2], c.z]); const w = P.guns[P.gi], g = GUN[w.id], sc = g.scope && P.aim > .75;
   if (G.clash) { const u = 1, j = Math.sin(G.time * 60) * .006; for (const s of [-1, 1]) { const m = X(M, s * lerp(.3, .075, u) + j, lerp(-.34, -.15, u) + j, lerp(-.34, -.5, u), .15, -s * lerp(.2, .55, u), s * lerp(.5, 1.25, u), 1.15); R.draw('glove', m, [1, 1, 1], -1); R.draw('sleeve', X(m, 0, -.005, .05, -.12, 0, 0), [1, 1, 1], -1); } const p = mpos(M, 0, -.12, -.66); R.fx.view.push(p[0], p[1], p[2], (.05 + u * .14) * (1 + Math.sin(G.time * 50) * .1), G.time * 6, 4.5, 1, 4, .4, .6, 1, 1); R.view = 0; return; }
   if (P.dead || sc) { R.view = 0; return; }

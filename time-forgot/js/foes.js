@@ -58,7 +58,7 @@ const FOE = {
   stun(e, t, s) { e.stun = t; e.act = 'kneel'; e.st = 'stun'; e.wind = 0; UI.call(s || 'Now! Shoot him'); A.play('boom'); G.shake = Math.max(G.shake, .7); const h = headOf(e); burst(h[0], h[1], h[2], C('#ffe27a'), 2.4, .2, 9); },
   adds(list) { for (const t of list) NIGHT.put(t); },
   step(e, w) {
-    const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, hurt = Math.max(0, e.lhp - e.hp), rage = e.hp < e.mhp * .5, o = { dx, dz, d, w, hurt, rage, live: G.en.filter(q => !q.dead && !q.boss).length }; e.lhp = e.hp; e.t -= w;
+    const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, hurt = Math.max(0, e.lhp - e.hp), rage = e.hp < e.mhp * (e.v2 ? .62 : .5), o = { dx, dz, d, w, hurt, rage, live: G.en.filter(q => !q.dead && !q.boss).length }; e.lhp = e.hp; e.t -= w;
     o.face = r => { e.yaw += angDiff(e.yaw, Math.atan2(dx, -dz)) * Math.min(1, w * r); };
     o.go = (tx, tz, sp) => { const ax = tx - e.x, az = tz - e.z, l = Math.hypot(ax, az); if (l > .15) { const s = Math.min(l, sp * w); e.x += ax / l * s; e.z += az / l * s; e.mv = damp(e.mv, 1, 9, w); e.S = strideOf(sp) * e.T.s; e.ph += w * TAU * sp / e.S; } else e.mv = damp(e.mv, 0, 9, w); if (!e.air) G.lv.slide(e, e.T.r, 0); return l; };
     o.say = (st, t, act) => { e.st = st; e.t = t; if (act) e.act = act; };
@@ -77,7 +77,7 @@ const FOE = {
   weakHit(e) {
     if (e.k === 'lampy' && e.st === 'raise') { const h = this.hand(e); blast(h[0], h[1], h[2], 1, 1, 'boom2'); hurtEnemy(e, 230, true, 'boom2'); if (!e.dead) this.stun(e, 2, 'Lantern smashed! Shoot him'); return; }
     if (e.k === 'hag' && e.st === 'leap') { hurtEnemy(e, 160, true); if (!e.dead) { const L = Math.hypot(e.x - P.x, e.z - P.z) || 1; e.x = P.x + (e.x - P.x) / L * 5; e.z = P.z + (e.z - P.z) / L * 5; this.stun(e, 2, 'Out of the air! Shoot her'); } return; }
-    hurtEnemy(e, GUN[P.guns[P.gi].id].dmg * (P.gi ? 2.2 : 3.2), true);
+    { const g = gstat(P.guns[P.gi]); hurtEnemy(e, Math.min(700, g.dmg * (g.pel || 1) * (P.gi ? 1.7 : 3.2)), true); }
   },
 
   /* The Lamplighter: he lifts his lantern to throw. Shoot the lantern */
@@ -105,9 +105,9 @@ const FOE = {
   },
   pop(q) { q.gone = 1; puff(q.x, q.y + 1.2, q.z, C('#5a3aa8'), 9, .9, 3); ring(q.x, q.y + 1.4, q.z, C('#b09aff'), .3, 2, .3); },
   shuffle(e, o) {
-    for (const q of G.en) if (q.fake) this.pop(q); const S = [...NIGHT.perch].sort(() => Math.random() - .5), n = Math.min(S.length, o.rage ? 4 : 3); puff(e.x, e.y + 1.2, e.z, C('#5a3aa8'), 9, .9, 3); A.play('dash'); [e.x, e.y0, e.z] = S[0]; e.y = e.y0; puff(e.x, e.y + 1.2, e.z, C('#5a3aa8'), 6, .9, 3); e.took = 0; e.pz = null; o.say('shuffled', o.rage ? 3.4 : 4.2, 'float');
+    for (const q of G.en) if (q.fake) this.pop(q); const S = [...NIGHT.perch].sort(() => Math.random() - .5), n = Math.min(S.length, (o.rage ? 4 : 3) + (e.v2 ? 1 : 0)); puff(e.x, e.y + 1.2, e.z, C('#5a3aa8'), 9, .9, 3); A.play('dash'); [e.x, e.y0, e.z] = S[0]; e.y = e.y0; puff(e.x, e.y + 1.2, e.z, C('#5a3aa8'), 6, .9, 3); e.took = 0; e.pz = null; o.say('shuffled', o.rage ? 3.4 : 4.2, 'float');
     if (!e.told) { e.told = 1; UI.call('Only one is real. Look for the light'); }
-    for (let i = 1; i < n; i++) { const q = spawn('hexer', { sx: S[i][0], sz: S[i][2], rift: true, dx: 0, dz: 0 }); if (!q) continue; Object.assign(q, { fake: 1, air: 1, rise: 0, y: S[i][1], y0: S[i][1], T: { ...TYPE.hexer, s: 1.42 }, look: LOOK.doc, hp: 30, lhp: 30, mhp: 30, wind: 0 }); }
+    for (let i = 1; i < n; i++) { const q = spawn('hexer', { sx: S[i][0], sz: S[i][2], rift: true, dx: 0, dz: 0 }); if (!q) continue; Object.assign(q, { fake: 1, air: 1, rise: 0, y: S[i][1], y0: S[i][1], T: { ...TYPE.hexer, s: 1.42 }, look: e.dress || LOOK.doc, hp: 30, lhp: 30, mhp: 30, wind: 0 }); }
   },
 
   /* Black Annis: only her eyes show. She crouches, then she's in the air */
@@ -121,14 +121,14 @@ const FOE = {
   /* General Ludd: duck the swing. The bell over his head is as good as a hammer */
   ludd(e, o) {
     if (e.st === 'walk') { o.face(6); e.act = 'walk'; o.go(P.x, P.z, o.d > 4.4 ? (o.rage ? 3.1 : 2.4) : 0); if (o.d < 4.6) { o.say('swing', o.rage ? 1.05 : 1.35, 'raise'); e.wmax = e.t; A.play('wind'); if (!e.told) { e.told = 1; UI.call('Duck the hammer!'); } } else if (e.t < -2.6) { o.say('hurl', .9, 'power'); } }
-    else if (e.st === 'swing') { o.face(e.t > .3 ? 8 : 0); e.wind = Math.max(.01, e.t); if (e.t <= 0) { e.wind = 0; A.hit('clang', { top: 1 }); G.shake = 1; word('don', e.x, 2.6, e.z, 1.2); const before = NIGHT.lives; NIGHT.hurt(e.x, e.z); e.n++; if (NIGHT.lives === before) { e.stun = o.rage ? 2 : 2.6; e.st = 'stun'; e.act = 'stuck'; UI.call('Hammer’s stuck! Shoot him'); } else { const [hx, hz] = e.home; e.x = hx; e.z = hz; e.pz = null; o.say('walk', 1, 'walk'); } if (o.live < 2) this.adds(o.rage ? ['ludd', 'ludd', 'husk'] : ['ludd', 'husk']); } }
+    else if (e.st === 'swing') { o.face(e.t > .3 ? 8 : 0); e.wind = Math.max(.01, e.t); if (e.t <= 0) { e.wind = 0; A.hit('clang', { top: 1 }); G.shake = 1; word('don', e.x, 2.6, e.z, 1.2); const before = NIGHT.lives; NIGHT.hurt(e.x, e.z); e.n++; if (NIGHT.lives === before) { e.stun = o.rage ? 2 : 2.6; e.st = 'stun'; e.act = 'stuck'; UI.call('Hammer’s stuck! Shoot him'); } else { const [hx, hz] = e.home; e.x = hx; e.z = hz; e.pz = null; o.say('walk', 1, 'walk'); } if (o.live < 2) this.adds(o.rage && !e.v2 ? ['ludd', 'ludd', 'husk'] : e.wall ? [] : ['ludd', 'husk']); } }
     else if (e.st === 'hurl') { o.face(9); if (e.t <= 0) { for (let k = 0; k < (o.rage ? 3 : 2); k++) G.later.push({ t: k * .3, fn: () => { if (!e.dead) FOE.lob(FOE.hand(e), 'ironM', { dx: rnd(-.3, .3), s: 1.7 }); } }); o.say('walk', 1.6, 'walk'); } }
   },
 
   /* The Tollkeeper: break the hourglasses to bring him down. And he will not play fair */
   toll(e, o) {
     e.air = 1; const [hx, hz] = e.home; e.y = damp(e.y, e.y0 + 1.1 + Math.sin(G.time * 1.6) * .25, 4, o.w); o.face(7); const a = G.time * .5; o.go(hx + Math.sin(a) * 3.4, hz + Math.cos(a * 1.3) * 1.4, 2.4); e.act = e.st === 'coins' ? 'laugh' : e.st === 'glass' ? 'power' : 'float';
-    if (!e.re && e.hp < e.mhp * .34) { e.re = 1; for (const q of NIGHT.objs) if (q.k === 'hourg') q.gone = 1; e.shield = 0; o.say('rewind', 3.2, 'power'); UI.banner('He turns it back', 'So do it again'); A.play('charge'); A.play('roar'); e.hr0 = e.hp; NIGHT.spin = 3.2; SAY.line('toll', 'Ten minutes ago I was winning. I think we shall go back to that.'); return; }
+    if (!e.re && e.hp < e.mhp * .34 || e.v2 && e.re === 1 && e.hp < e.mhp * .2) { e.re = (e.re || 0) + 1; for (const q of NIGHT.objs) if (q.k === 'hourg') q.gone = 1; e.shield = 0; o.say('rewind', 3.2, 'power'); UI.banner('He turns it back', 'So do it again'); A.play('charge'); A.play('roar'); e.hr0 = e.hp; NIGHT.spin = 3.2; SAY.line('toll', 'Ten minutes ago I was winning. I think we shall go back to that.'); return; }
     if (e.st === 'rewind') { const u = clamp(1 - e.t / 3.2, 0, 1); e.hp = e.lhp = lerp(e.hr0, e.mhp * .6, ease(u)); e.shield = 1; G.fx.speed = .5; if (e.t <= 0) { e.shield = 0; G.fx.speed = 0; o.say('walk', .6); } return; }
     if (e.st === 'walk') { if (e.t <= 0) { e.n++; if (e.n % 2) { o.say('coins', o.rage ? 2.6 : 2.2); e.c = 0; } else { o.say('glass', o.rage ? 8 : 9); e.shield = 1; const n = o.rage ? 5 : 4; for (let i = 0; i < n; i++) NIGHT.objs.push({ k: 'hourg', x: e.x, y: e.y + 2, z: e.z, r: .42, a: i / n * TAU, own: e }); A.play('charge'); if (!e.told) { e.told = 1; UI.call('Break the hourglasses!'); } if (o.live < 2) this.adds(o.rage ? ['runner', 'monk', 'husk'] : ['husk', 'runner']); } } }
     else if (e.st === 'coins') { if ((e.c -= o.w) <= 0) { e.c = o.rage ? .42 : .55; this.lob([e.x + rnd(-1, 1), e.y + 2.2, e.z], 'coinM', { T: rnd(1.3, 1.8), dx: rnd(-.35, .35), s: 1.3 }); } if (e.t <= 0) o.say('walk', 1.1); }
