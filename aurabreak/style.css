@@ -95,3 +95,17 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 #rfriend { position: absolute; left: 0; top: 0; padding: 2px 9px; font-size: 15px; font-weight: 700; color: #06210e; background: #6aff8a; border: 2px solid #0c0810; white-space: nowrap; } #rfriend[hidden] { display: none; }
 #rfork > i { flex-basis: 100%; height: 5px; background: var(--gold); transform-origin: left; }
 #menu .row.small { gap: 10px; } #menu .row.small .btn { min-width: 0; padding-left: 14px; padding-right: 14px; font-size: 17px; white-space: nowrap; }
+/* Trolley Taxi */
+#thud { display: none; position: absolute; inset: 0; } #hud.taxi #thud { display: block; }
+#hud.taxi .tl, #hud.taxi .tr, #hud.taxi #view, #hud.taxi #gun, #hud.taxi #round, #hud.taxi #use, #hud.taxi #marker, #hud.taxi #cross, #hud.taxi #hint, #hud.taxi #bfire, #hud.taxi #dirs, #hud.taxi #mark { display: none !important; }
+#hud.taxi #bdash { left: auto; right: calc(34px + var(--sr)); bottom: calc(40px + var(--sb)); width: 98px; height: 98px; }
+.lefty #hud.taxi #bdash, #hud.taxi.lefty #bdash { right: auto; left: calc(34px + var(--sl)); }
+#hud.taxi #banner { top: calc(128px + var(--st)); scale: .66; transform-origin: top center; } #hud.taxi #banner b { font-size: 34px; -webkit-text-stroke-width: 7px; } #hud.taxi #banner span { font-size: 19px; margin-top: 4px; } #hud.taxi #toast { top: auto; bottom: calc(14px + var(--sb)); }
+.res .stats[hidden] { display: none; }
+#thud div { position: absolute; color: #fff; font-weight: 800; text-shadow: 0 2px 0 #0c0810, 0 0 6px #0c0810; white-space: nowrap; }
+#tclock { left: 50%; top: calc(4px + var(--st)); transform: translateX(-50%); font-family: 'Dela Gothic One', sans-serif; font-size: 40px; } #tclock.low { color: #ff4a4a !important; }
+#tcash { left: calc(18px + var(--sl)); top: calc(10px + var(--st)); font-size: 30px; color: #ffe27a !important; }
+#tjob { left: 50%; top: calc(56px + var(--st)); transform: translateX(-50%); font-size: 18px; }
+#tbar { left: 50%; top: calc(80px + var(--st)); width: 160px; height: 6px; margin-left: -80px; background: #0c0810aa; border-radius: 3px; overflow: hidden; } #tbar i { display: block; height: 100%; background: #6aff8a; transform-origin: left; } #tbar.low i { background: #ff5a3a; }
+#tarrow { left: 50%; top: calc(90px + var(--st)); width: 34px; height: 34px; margin-left: -17px; } #tarrow svg { width: 100%; fill: #7dfff0; stroke: #0c0810; stroke-width: 3; }
+#tboost { right: calc(58px + var(--sr)); bottom: calc(12px + var(--sb)); font-size: 18px; color: #7dfff0 !important; }

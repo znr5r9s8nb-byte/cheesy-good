@@ -31,6 +31,10 @@ There are no buttons under the right thumb. If you would rather pull the trigger
 
 Auto jump (on by default, in Settings) leaps roof gaps and drops when there is somewhere to land. The camera swings with you when you run at an angle and your right thumb is still. The map shows Wick, your current job and what is close by.
 
+## Trolley Taxi
+
+Against the clock. Drive into a glowing ring to pick someone up, follow the arrow and the chevrons on the road, and every delivery buys more time. Ring colour shows how far they want to go. Left thumb steers (pull back to brake), Boost is on the right, tap to hop.
+
 ## Night Walk
 
 A light-gun game, like the arcade ones. The town walks you through itself and you tap what you want to shoot.
@@ -80,6 +84,7 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/lboro.js` | Loughborough, its zombies, General Ludd and the train |
 | `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
 | `js/rail.js` | The Night Walk: route, camera, tap-to-shoot and the finale |
+| `js/taxi.js` | Trolley Taxi: fares, clock, steering and the route arrow |
 | `js/open.js` | The Open Town: map, townsfolk, day and night, climbing zombies |
 | `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |

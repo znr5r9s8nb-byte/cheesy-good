@@ -1,7 +1,7 @@
 /* Aurabreak – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
 'use strict';
 Object.assign(SET, { vo: 1, vs: 0, aj: 1 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
-const tpOn = () => !!(G.open ? SET.vo : SET.vs) && !G.clash && !G.rail;
+const tpOn = () => !!(G.taxi || (G.open ? SET.vo : SET.vs)) && !G.clash && !G.rail;
 const JUMP = { up: 9.5, two: 9, gUp: 25, gDown: 31, reach: 2.35 };
 
 function stepMove(dt) {
@@ -71,6 +71,6 @@ function drawHero() {
   if (P.ride) R.draw('trolley', X(IDENT, P.x, P.cy, P.z, 0, P.ride.yaw, 0), [1, 1, 1], -1);
   if (P.zip) R.draw('cyl', X(IDENT, P.x, P.cy + 2.02, P.z, 0, P.by, PI / 2, .03, .5, .03), C('#2a2624'), 15);
   /* the gun follows your aim, or hangs from your hand */
-  const q = mpos(J.hR, 0, -.07, 0), g = GUN[w.id], ax = act && !P.zip, m = ax ? X(IDENT, q[0], q[1] + .03, q[2], P.pitch + P.kick * .12, P.yaw, 0, 1.15) : X(J.hR, 0, -.06, -.02, -1.25, 0, 0, 1.15); if (!hide && !P.zip && !P.climb && !P.mant && !P.dead) R.draw('g_' + w.id, m, SAVE.d.fin ? [1, 1, 1] : w.up ? [1, .86, .55] : [1, 1, 1], -1, 0, w.up ? .15 : 0, SAVE.d.fin);
+  const q = mpos(J.hR, 0, -.07, 0), g = GUN[w.id], ax = act && !P.zip, m = ax ? X(IDENT, q[0], q[1] + .03, q[2], P.pitch + P.kick * .12, P.yaw, 0, 1.15) : X(J.hR, 0, -.06, -.02, -1.25, 0, 0, 1.15); if (!hide && !G.taxi && !P.zip && !P.climb && !P.mant && !P.dead) R.draw('g_' + w.id, m, SAVE.d.fin ? [1, 1, 1] : w.up ? [1, .86, .55] : [1, 1, 1], -1, 0, w.up ? .15 : 0, SAVE.d.fin);
   P.muz = mpos(X(IDENT, q[0], q[1] + .03, q[2], P.pitch, P.yaw, 0, 1.15), 0, .072, { pop: -.19, buzz: -.44, drum: -.6, comet: -.61, long: -.86, star: -.45, coil: -.53 }[w.id]); if (P.flash > 0 && ax) { R.P('glow', ...P.muz, .34 * rnd(.8, 1.2), rnd(TAU), rnd(2, 3.4), 0, 4, w.up ? [1, .4, .85] : [1, .72, .2]); }
 }
