@@ -4,9 +4,10 @@
 'use strict';
 const RAIL = {
   SPEED: 6.2,
-  HP: { husk: 1.7, runner: 3.7, brute: 1.4, knight: 1.5, lamp: 2.1, hexer: 1.7 }, /* how fast each kind walks at you */
-  WIND: { husk: 1.25, runner: .95, brute: 1.7, knight: 1.45, lamp: 1.3, hexer: .9 }, /* warning before it lands a blow */
+  HP: { ludd: 1.6, monk: 1.6, husk: 1.7, runner: 3.7, brute: 1.4, knight: 1.5, lamp: 2.1, hexer: 1.7 }, /* how fast each kind walks at you */
+  WIND: { ludd: 1.4, monk: 1.35, husk: 1.25, runner: .95, brute: 1.7, knight: 1.45, lamp: 1.3, hexer: .9 }, /* warning before it lands a blow */
   route() {
+    if (PLACE.is4()) return PLACE.walk();
     const C2 = (x, y) => SLEAFORD.snap(G.lv, x, y, OPEN.seen), S = (at, look, waves, o = {}) => ({ at: C2(...at), look: C2(...look), waves, ...o });
     return [
       { act: 'The Monument' },
@@ -27,11 +28,11 @@ const RAIL = {
   },
   full() { return [6, 5, 4][SET.diff]; },
   /* ---------- starting ---------- */
-  start(from) {
-    G.railNext = 1; newRun(5, false); OPEN.nt = .78;
+  start(from, four = PLACE.is4()) {
+    G.railNext = 1; newRun(four ? 4 : 5, false); OPEN.load(G.lv); OPEN.nt = .78;
     const L = G.lv, c = from || null, steps = this.route(); el('hud').classList.add('rail'); P.guns = [blankGun('pop')]; P.gi = 0; P.guns[0].res = 999; G.dropGap = 1e9; G.eff = 1; G.state = 'fight';
     Object.assign(this, { steps, i: c ? c.i : 0, st: null, path: null, pi: 0, lives: c ? c.lives : this.full(), max: this.full(), combo: 0, best: 0, saved: c ? c.saved : 0, lost: c ? c.lost : 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, won: 0, ended: 0, done: 0, civAt: 0, warns: [], act: c ? c.act : null, cp: c || null, taken: c ? c.taken : null, tries: c ? c.tries : 0 });
-    if (c) { steps.splice(0, steps.length, ...c.steps); P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(...SLEAFORD.snap(L, 815, 775, OPEN.seen)); P.yaw = 0; }
+    if (c) { steps.splice(0, steps.length, ...c.steps); P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(...(four ? BORO.snap(L, ...BORO.F(930, 960), OPEN.seen) : SLEAFORD.snap(L, 815, 775, OPEN.seen))); P.yaw = 0; }
     P.y = L.ground(P.x, P.z, 1, 3); P.pitch = 0; A.music('battle5'); this.next(); this.say(c ? 'Once more' : 'Tap a zombie to shoot it', c ? this.act : 'Don’t shoot the townsfolk');
   },
   say(a, b) { UI.banner(a, b || ''); },
@@ -131,7 +132,7 @@ const RAIL = {
   },
   /* waves, crates and townsfolk at a stop */
   extras(w) {
-    const s = this.st; if (s && s.boss && this.arrived && !G.boss && !P.dead && !this.ended) { this.ended = 1; this.won = 3.2; this.say('The Black Bull is down', 'The market is yours again'); }
+    const s = this.st; if (s && s.boss && this.arrived && !G.boss && !P.dead && !this.ended) { this.ended = 1; this.won = 3.2; this.say(PLACE.t.down, 'The market is yours again'); }
     if (!s || !this.arrived || s.boss || P.dead) return this.civStep(w);
     this.t += w; const alive = G.en.filter(e => !e.dead).length;
     if (this.queue.length) { if ((this.spT -= w) <= 0) { this.put(this.queue.shift()); this.spT = rnd(.35, .75); } }
@@ -157,7 +158,7 @@ const RAIL = {
   },
   /* ---------- the Black Bull ---------- */
   boss() {
-    this.say('The Black Bull', 'Shoot the fire he throws. Drive him back when he closes in'); spawnBoss('brack'); const e = G.boss, o = this.spots(14, 18, .25), q = o.length ? pick(o) : this.spot();
+    this.say(PLACE.t.bossName, 'Shoot the fire he throws. Drive him back when he closes in'); spawnBoss(PLACE.t.boss); const e = G.boss, o = this.spots(14, 18, .25), q = o.length ? pick(o) : this.spot();
     Object.assign(e, { x: q.x, z: q.z, hp: 2000 * DIFF[SET.diff].hp, st: 'walk', t: 2.2, act: 'walk', stun: 0, shield: 0, mv: 1, S: 2, y0: 0 }); e.mhp = e.lhp = e.hp; e.home = [q.x, q.z]; A.music('boss');
   },
   bull(e, w) {
@@ -237,7 +238,7 @@ const RAIL = {
     UI.tx('#rlives', '♥'.repeat(Math.max(0, this.lives)) + '♡'.repeat(Math.max(0, this.max - this.lives))); UI.cl('#rlives', 'low', this.lives <= 2);
     UI.tx('#rscore b', Math.round(P.score).toLocaleString('en-GB')); UI.tx('#rscore small', this.combo > 2 ? this.combo + ' in a row' : this.act || '');
     UI.tx('#rammo b', g.mag); UI.tx('#rammo small', P.relT > 0 ? 'Reloading' : s.n); UI.cl('#rreload', 'low', g.mag <= s.mag * .25 && !P.gi);
-    UI.vis('#boss', !!G.boss); if (G.boss) { UI.tx('#boss span', 'The Black Bull'); UI.tf('#boss i', `scaleX(${Math.max(0, G.boss.hp / G.boss.mhp).toFixed(3)})`); }
+    UI.vis('#boss', !!G.boss); if (G.boss) { UI.tx('#boss span', PLACE.t.bossName); UI.tf('#boss i', `scaleX(${Math.max(0, G.boss.hp / G.boss.mhp).toFixed(3)})`); }
     if (this.fork) UI.tf('#rfork i', `scaleX(${clamp(this.fork.t / 7, 0, 1).toFixed(3)})`);
     { const c = this.civ, q = c && !c.cheer && UI.proj(c.x, c.y + 2.25, c.z), tag = el('rfriend'); tag.hidden = !(q && q[2] > 0 && q[0] > 0 && q[0] < VIEW.w); if (!tag.hidden) tag.style.transform = `translate(${q[0].toFixed(1)}px,${clamp(q[1], 20, VIEW.h - 20).toFixed(1)}px) translate(-50%,-100%)`; }
     /* a closing ring on anything about to hit you */

@@ -33,7 +33,7 @@ Auto jump (on by default, in Settings) leaps roof gaps and drops when there is s
 
 ## Menu
 
-Two towns. Sleaford has Explore, Night Walk and Story; the trolley taxi is started from any trolley in the daytime.
+Two towns, Sleaford and Loughborough. Each has Explore, Night Walk, Story and Endless rounds; the trolley taxi is started from any trolley in the daytime.
 
 ## Trolley Taxi
 
@@ -87,6 +87,7 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/town.js` | Sleaford, its zombies, and the street-building tools both towns use |
 | `js/lboro.js` | Loughborough's buildings, zombies, General Ludd and the train |
 | `js/boro.js` | The Loughborough street map |
+| `js/places.js` | Each town's names, townsfolk, pickups, taxi stops and Night Walk route |
 | `js/tour.js` | Rounds that move around each town |
 | `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
 | `js/rail.js` | The Night Walk: route, camera, tap-to-shoot and the finale |
