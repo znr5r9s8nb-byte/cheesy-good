@@ -1,4 +1,4 @@
-/* Aurabreak – the Night Walk: a light-gun game in the arcade manner. The town walks you through itself and you tap
+/* Time Forgot – the Night Walk: a light-gun game in the arcade manner. The town walks you through itself and you tap
    what you want to shoot. Townsfolk run across the line of fire, crates hold better guns, the road forks once,
    and the Black Bull is waiting back in the Market Place. Uses the Open Town map after dark. */
 'use strict';

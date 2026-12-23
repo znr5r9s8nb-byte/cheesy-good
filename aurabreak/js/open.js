@@ -1,4 +1,4 @@
-/* Aurabreak – the open town. All of Sleaford's centre in one piece, squeezed to play well. In the map, up is towards the
+/* Time Forgot – the open town. All of Sleaford's centre in one piece, squeezed to play well. In the map, up is towards the
    church (really east), left is Northgate, right is Southgate.
    By day: roam, climb, find coal, free the townsfolk. By night: keep Wick, the last lantern, alight in the Market Place.
    Landmarks are real; the townsfolk are jobs, not people. */

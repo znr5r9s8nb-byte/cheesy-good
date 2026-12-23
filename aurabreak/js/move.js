@@ -1,4 +1,4 @@
-/* Aurabreak – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
+/* Time Forgot – getting about: run, jump, double jump, climb, bounce, zip lines, trolleys, and the view from behind. */
 'use strict';
 Object.assign(SET, { vo: 1, vs: 0, aj: 1 }); /* third person: on in the open town, off in Story and Endless. The View button swaps it */
 const tpOn = () => !!(G.taxi || (G.open || G.tour ? SET.vo : SET.vs)) && !G.clash && !G.rail;

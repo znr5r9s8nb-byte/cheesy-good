@@ -1,4 +1,4 @@
-/* Aurabreak – the rounds in both towns: Story and Endless, fought on the big town maps. Each round is in a different part
+/* Time Forgot – the rounds in both towns: Story and Endless, fought on the big town maps. Each round is in a different part
    of town. Clear it, then follow the marker to the next one. */
 'use strict';
 const TOUR = {

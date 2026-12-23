@@ -1,4 +1,4 @@
-/* Aurabreak – central Sleaford, laid out from the real map: station to Northgate, Westgate to Eastgate.
+/* Time Forgot – central Sleaford, laid out from the real map: station to Northgate, Westgate to Eastgate.
    Street layout traced from OpenStreetMap (© OpenStreetMap contributors). Coordinates below are points on that trace
    (x east, y south); the game squeezes distances to about half and widens the roads so there is room to play.
    Building heights and materials follow the district council's conservation area appraisal. Shop names are not real. */

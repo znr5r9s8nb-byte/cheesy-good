@@ -1,4 +1,4 @@
-/* Aurabreak – late-night video-tape look: black ink, bone, blood red, one acid yellow. Torn edges, everything leaning forward. */
+/* Time Forgot – late-night video-tape look: black ink, bone, blood red, one acid yellow. Torn edges, everything leaning forward. */
 :root { --ink: #0c0810; --cream: #efe6da; --hot: #e0102f; --gold: #f5d90a; --sky: #ff3348; --torn: polygon(0 12%, 6% 0, 31% 7%, 58% 0, 83% 8%, 100% 2%, 98% 47%, 100% 90%, 74% 100%, 49% 93%, 22% 100%, 2% 92%, 3% 50%); --sl: 0px; --sr: 0px; --st: 0px; --sb: 0px; --h: 390px; --disp: 'Dela Gothic One', 'Hiragino Sans', 'Arial Black', sans-serif; --txt: 'Barlow Condensed', 'Avenir Next Condensed', 'Arial Narrow', sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }

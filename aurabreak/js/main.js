@@ -1,4 +1,4 @@
-/* Aurabreak – input, screen handling, frame loop. */
+/* Time Forgot – input, screen handling, frame loop. */
 'use strict';
 const THUMB = ['', '', '', ''];
 const VIEW = { w: 0, h: 0, rot: false, q: .8, avg: 16, n: 0, up: 0, cap: 1 };

@@ -1,4 +1,4 @@
-/* Aurabreak – Loughborough. The Town Hall clock stopped at 6.16 with the sun still on it. Market Place in the middle, the Town Hall
+/* Time Forgot – Loughborough. The Town Hall clock stopped at 6.16 with the sun still on it. Market Place in the middle, the Town Hall
    closing one end; Queen's Park and the Carillon to the left; the bell foundry and the Great Central to the right.
    Streets are squeezed to play well. The Carillon is a war memorial, so it stands outside the fighting. */
 'use strict';
