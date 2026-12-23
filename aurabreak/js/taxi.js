@@ -6,14 +6,14 @@ const TAXI = {
   STOPS: [['the Market Place', 33, 33], ['St Denys’ Church', 37, 29.5], ['the Sessions House', 26, 30], ['Carre’s Hospital', 29, 10], ['Lollycocks Field', 7, 10], ['Cogglesford Mill', 47, 8], ['Navigation House', 59, 27], ['Money’s Mill', 57, 41], ['the Monument', 65, 45], ['the Bull and Dog', 36, 46], ['the station', 70, 48], ['Sleaford Castle', 66, 60], ['the Playhouse', 27, 58], ['the Manor House', 9, 32]],
   WHO: ['post', 'baker', 'lolly', 'butcher', 'smith', 'bell', 'ticket', 'brew'],
   start() {
-    G.taxiNext = 1; newRun(5, false); OPEN.nt = .28;
+    G.taxiNext = 1; newRun(PLACE.is4() ? 4 : 5, false); OPEN.load(G.lv); OPEN.nt = .28;
     const L = G.lv; this.ease(L); this.cy = null; this.turn = 0; el('hud').classList.add('taxi'); $('#bdash small').textContent = 'Boost'; G.eff = 1; G.dropGap = 1e9; G.state = 'fight';
     const at = (x, z) => { const w = [x * 2 + 1, z * 2 + 1]; return w; };
-    L.flow(...at(37, 40)); const home = L.dist.slice(), open = (x, z) => L.walk(x, z) && home[L.cell(x, z)] >= 0 && L.ground(x, z, 2, 1) < .4 && L.ground(x, z, 2, 1) > -.4;
+    L.flow(...(PLACE.is4() ? [OPEN.W.x, OPEN.W.z + 6] : at(37, 40))); const home = L.dist.slice(), open = (x, z) => L.walk(x, z) && home[L.cell(x, z)] >= 0 && L.ground(x, z, 2, 1) < .4 && L.ground(x, z, 2, 1) > -.4;
     this.stops = this.STOPS.map(([n, cx, cz]) => { const [X0, Z0] = at(cx, cz); for (let r = 0; r <= 12; r += 1) for (let k = 0; k < Math.max(1, r * 6); k++) { const a = k / Math.max(1, r * 6) * TAU, x = X0 + Math.cos(a) * r, z = Z0 + Math.sin(a) * r; if (open(x, z) && [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].every(([i, j]) => L.walk(x + i, z + j))) return { n, x, z }; } return null; }).filter(Boolean);
     this.free = []; for (let i = 0; i < home.length; i++) if (home[i] >= 0) { const x = (i % L.W - OFF + .5) * CS, z = ((i / L.W | 0) - OFF + .5) * CS; if (open(x, z)) this.free.push([x, z]); }
-    [P.x, P.z] = [this.stops[0].x, this.stops[0].z + 4]; if (!L.walk(P.x, P.z)) P.z -= 4; P.y = L.ground(P.x, P.z, 1, 2); P.cy = P.y; P.yaw = -PI / 2; P.pitch = -.14; P.safe = [P.x, P.z]; P.air = 0; P.inv = 1e9;
-    P.ride = { x: P.x, z: P.z, yaw: -PI / 2, v: 0 };
+    [P.x, P.z] = [this.stops[0].x, this.stops[0].z + 4]; if (!L.walk(P.x, P.z)) P.z -= 4; P.y = L.ground(P.x, P.z, 1, 2); P.cy = P.y; P.yaw = PLACE.is4() ? 0 : -PI / 2; P.pitch = -.14; P.safe = [P.x, P.z]; P.air = 0; P.inv = 1e9;
+    P.ride = { x: P.x, z: P.z, yaw: P.yaw, v: 0 };
     Object.assign(this, { clock: [75, 60, 50][SET.diff], cash: 0, done: 0, run: 0, best: 0, hits: 0, boosts: 2, bT: 0, charge: 0, job: null, fares: [], field: null, trail: [], over: 0, t: 0, warn: 0, crashed: 0 });
     for (let i = 0; i < 3; i++) this.offer(i === 0); for (let i = 0; i < 36; i++) this.zombie();
     A.music('battle5'); UI.banner('Trolley Taxi', 'Drive into a glowing ring to pick someone up');
@@ -36,7 +36,7 @@ const TAXI = {
     const from = near ? pool[0] : pick(pool.slice(0, 7)), far = this.stops.filter(s => s !== from && Math.hypot(s.x - from.x, s.z - from.z) > 30), to = pick(far), who = pick(this.WHO.filter(w => !this.fares.some(x => x.f.id === w) && !(this.job && this.job.f.id === w))), f = OPEN.FOLK.find(q => q.id === who);
     this.fares.push({ from, to, f, m: Math.hypot(to.x - from.x, to.z - from.z), L: { skin: C('#e8b48c'), boot: C('#2a2420'), belt: C('#4a3420'), glove: C('#e8b48c'), hair: 'hHusk', hairC: C('#4a2e1e'), ...f.look } });
   },
-  zombie() { for (let k = 0; k < 20; k++) { const [x, z] = pick(this.free); if (Math.hypot(x - P.x, z - P.z) < 24) continue; const e = spawn(Math.random() < .8 ? 'husk' : 'lamp', { rift: 1, sx: x, sz: z, dx: 1, dz: 1 }); if (e) { e.rise = 0; e.y = e.gy = G.lv.ground(x, z, 1, 1); e.head = rnd(TAU); } return; } },
+  zombie() { for (let k = 0; k < 20; k++) { const [x, z] = pick(this.free); if (Math.hypot(x - P.x, z - P.z) < 24) continue; const e = spawn(Math.random() < .8 ? 'husk' : PLACE.is4() ? 'ludd' : 'lamp', { rift: 1, sx: x, sz: z, dx: 1, dz: 1 }); if (e) { e.rise = 0; e.y = e.gy = G.lv.ground(x, z, 1, 1); e.head = rnd(TAU); } return; } },
   /* the way there, round the buildings */
   route(to) { const L = G.lv, D = L.dist, rd = L.reachDirty; L.dist = new Int16Array(D.length); L.reachDirty = false; const posts = this.posts || []; for (const [i, k] of posts) L.k[i] = k; L.flow(to.x, to.z); for (const [i] of posts) L.k[i] = K.FLOOR; this.field = L.dist; L.dist = D; L.reachDirty = rd; this.rT = 0; },
   steps(n) { const L = G.lv, D = L.dist, out = []; L.dist = this.field; let x = P.x, z = P.z; for (let i = 0; i < n && this.field[L.cell(x, z)] > 0; i++) { const q = L.next(x, z); if (!q) break; [x, z] = q; out.push([x, z]); } L.dist = D; return out; },
@@ -58,7 +58,7 @@ const TAXI = {
     for (let i = 0; i < 3; i++) { P.x += P.vx * w / 3; P.z += P.vz * w / 3; const h = L.slideY(P, .6, P.y, P.air); if (h && Math.abs(r.v) > 2) { const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), head = -(fx * h.nx + fz * h.nz) * Math.sign(r.v); if (head > .25) { /* glance off and carry on, rather than stick */ const tx = -h.nz, tz = h.nx, along = fx * tx + fz * tz, k = along >= 0 ? 1 : -1; r.yaw += angDiff(r.yaw, Math.atan2(tx * k, -tz * k)) * Math.min(1, w * (head > .8 ? 5 : 3)); if (head > .7 && Math.abs(r.v) > 8 && !this.crashed) { this.crashed = .7; A.hit('clang', { top: 1, g: .6 }); G.shake = .5; this.run = 0; r.v *= .35; } else r.v *= 1 - head * w * 1.6; } } }
     const gy = L.ground(P.x, P.z, P.y); if (IN.tap.jump && !P.air && !stop) { P.vy = 8.5; P.air = 1; A.play('jump'); }
     if (P.air) { P.vy -= 24 * w; P.y += P.vy * w; if (P.y <= gy && gy > -1) { P.y = gy; P.air = 0; P.vy = 0; } } else if (P.y - gy > .5) { P.air = 1; P.vy = 0; } else P.y = gy;
-    if (P.y < -.7) { A.play('splash'); for (let i = 0; i < 14; i++) part({ x: P.x + rnd(-.4, .4), y: .1, z: P.z + rnd(-.4, .4), vx: rnd(-2, 2), vy: rnd(3, 6), vz: rnd(-2, 2), g: 12, s0: rnd(.06, .16), l: .7, ty: 0, k: 'soft', c: C('#bfe8ea') }); [P.x, P.z] = P.safe; P.y = L.ground(P.x, P.z, 3, 3); P.air = 0; P.vy = 0; r.v = 0; this.clock = Math.max(1, this.clock - 3); this.run = 0; UI.toast('In the Slea! Minus 3 seconds'); }
+    if (P.y < -.7) { A.play('splash'); for (let i = 0; i < 14; i++) part({ x: P.x + rnd(-.4, .4), y: .1, z: P.z + rnd(-.4, .4), vx: rnd(-2, 2), vy: rnd(3, 6), vz: rnd(-2, 2), g: 12, s0: rnd(.06, .16), l: .7, ty: 0, k: 'soft', c: C('#bfe8ea') }); [P.x, P.z] = P.safe; P.y = L.ground(P.x, P.z, 3, 3); P.air = 0; P.vy = 0; r.v = 0; this.clock = Math.max(1, this.clock - 3); this.run = 0; UI.toast('In ' + PLACE.t.brook + '! Minus 3 seconds'); }
     else if (!P.air && L.kindAt(P.x, P.z) === K.FLOOR && P.y < .4 && (this.safeT = (this.safeT || 0) + w) > 1) { this.safeT = 0; P.safe = [P.x, P.z]; }
     r.x = P.x; r.z = P.z; P.cy = P.y; P.hurtT += w; P.bob = 0; if ((this.rattle = (this.rattle || 0) - w * Math.abs(r.v)) < 0) { this.rattle = 2.4; if (Math.abs(r.v) > 3 && !P.air) A.play('tick', .3 + Math.random() * .3); }
   },

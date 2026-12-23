@@ -164,7 +164,7 @@ const TOWN = {
   },
   /* ---- lightning on the spire; returns the light for this frame ---- */
   bolt(L) {
-    let th = L.def.open ? OPEN.theme() : L.th; if (G.dark > 0) { const k = Math.min(1, G.dark) * .5; th = { ...th, amb: th.amb.map(v => v * (1 - k)), sunC: th.sunC.map(v => v * (1 - k * 1.1)) }; } if (!(G.bolt > 0) || !L.def.bolt) return th; const [bx, by, bz] = L.def.bolt, k = G.bolt * 2; if (G.bolt > .22) for (let i = 0, x = bx + 9, y = by + 49; i < 6; i++) { const nx = i === 5 ? bx : lerp(bx + 9, bx, (i + 1) / 6) + rnd(-3, 3), ny = lerp(by + 49, by, (i + 1) / 6); R.P('glow', x, y, bz, .7, nx, ny, bz, 5, C('#bfe8ff')); x = nx; y = ny; }
+    let th = L.def.open || G.open || G.rail || G.taxi ? OPEN.theme() : L.th; if (G.dark > 0) { const k = Math.min(1, G.dark) * .5; th = { ...th, amb: th.amb.map(v => v * (1 - k)), sunC: th.sunC.map(v => v * (1 - k * 1.1)) }; } if (!(G.bolt > 0) || !L.def.bolt) return th; const [bx, by, bz] = L.def.bolt, k = G.bolt * 2; if (G.bolt > .22) for (let i = 0, x = bx + 9, y = by + 49; i < 6; i++) { const nx = i === 5 ? bx : lerp(bx + 9, bx, (i + 1) / 6) + rnd(-3, 3), ny = lerp(by + 49, by, (i + 1) / 6); R.P('glow', x, y, bz, .7, nx, ny, bz, 5, C('#bfe8ff')); x = nx; y = ny; }
     if (SET.flash) th = { ...th, amb: th.amb.map((v, i) => v + [.22, .28, .34][i] * k) }; return th;
   },
   /* ---- the market bell and the signal lever ---- */

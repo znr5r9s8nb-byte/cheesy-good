@@ -8,7 +8,7 @@ const TOUR = {
   at(r) { const S = G.lvi === 4 ? BORO.STOPS : this.STOPS; return S[(Math.max(1, r) - 1) % (G.story ? 5 : S.length)]; },
   pos(s) { const [a, b] = this.town().snap(G.lv, s[1], s[2], G.lvi === 4 ? BORO.seen : OPEN.seen); return [a * 2 + 1, b * 2 + 1]; },
   /* ---- a fresh copy of the town, set up for rounds (also after a cutscene has borrowed the screen) ---- */
-  setUp() { const L = G.lv; L.power = true; OPEN.S = { light: 0, folk: {}, chest: {}, lvl: 1 }; OPEN.nt = .68; this.to = null; this.walkT = 0; this.met = 0; G.bossAt = null; },
+  setUp() { const L = G.lv; OPEN.load(L); L.power = true; OPEN.S = { light: 0, folk: {}, chest: {}, lvl: 1 }; OPEN.nt = .68; this.to = null; this.walkT = 0; this.met = 0; G.bossAt = null; },
   begin(cp) { this.setUp(); if (cp) { const [x, z] = this.pos(this.at(cp.round)); Object.assign(P, { x, z, safe: [x, z] }); } },
   reload() { const k = { x: P.x, y: P.y, z: P.z }; G.lv = new Level(5); G.lvUsed = true; this.setUp(); Object.assign(P, k); G.lv.reachDirty = true; G.lv.flow(P.x, P.z); },
   /* between rounds: has the player reached the next place? A few loiterers on the way */

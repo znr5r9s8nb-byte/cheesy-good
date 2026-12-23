@@ -121,6 +121,7 @@ const BORO = Object.create(SLEAFORD);
       L.put('double', ...this.snap(L, (sx + 2) * S, (sz + 3) * S, seen), 1); L.put('forge', ...this.snap(L, (hx + 7) * S, (hz + 3) * S, seen), 2); L.put('signal', ...this.snap(L, (sx + 6) * S, (sz + 8) * S, seen), 3);
       for (const [w, x, y] of [['buzz', 770, 560], ['drum', 540, 300], ['comet', 520, 600], ['long', 960, 340], ['star', 1140, 480], ['comet', 720, 80], ['buzz', 940, 870], ['drum', 560, 850]]) L.gun(w, ...this.hang(x, y));
       for (const [s, x, y] of [['sLMkt', 775, 520], ['sLMkt', 640, 470], ['sRush', 420, 230], ['sPie', 790, 410], ['sFound', 1120, 520], ['sStn', 1105, 1000], ['sPark', 450, 870]]) L.deco(s, ...this.hang(x, y), 2.75);
+      PLACE.lay(L, this);
       const mk = this.c(...this.MARKET); L.def.start = this.at(700, 605); L.def.stage = L.world(...mk); L.def.thumb = [[mk[0] + .5, mk[1] + 4, 0, .2], ['ludd', 'monk', 'runner', 'annis']];
     },
     dress(L, g, h, S1, i, x, z) {

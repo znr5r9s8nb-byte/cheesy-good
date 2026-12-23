@@ -145,12 +145,12 @@ const SLEAFORD = {
     L.put('phoenix', ...S([680, 260]), 3); L.put('gacha', ...S([680, 322]), 1); L.put('forge', ...S([690, 340]), 0); L.put('chai', ...S([360, 378]), 2); L.put('matcha', ...S([1070, 135]), 3); L.put('oolong', ...S([700, 820]), 3); L.put('double', ...S([930, 455]), 3);
     for (const [w, x, y] of [['buzz', 740, 345], ['drum', 480, 355], ['comet', 660, 110], ['long', 795, 430], ['star', 955, 440], ['comet', 735, 825], ['buzz', 940, 660]]) L.gun(w, ...this.wall(L, x, y, seen));
     for (const [s, x, y] of [['sMkt', 752, 330], ['sNgate', 640, 230], ['sSgate', 700, 420], ['sBull', 700, 500]]) { L.deco(s, ...this.wall(L, x, y, seen), 2.75); }
-    const O = OPEN; O.RND.forEach((r, i) => { const [a, b] = S(this.RND[i]); r[2] = a; r[3] = b; r[4] = 0; });
+    const O = OPEN; O.RND = O.SL.RND; O.FOLK = O.SL.FOLK; O.RND.forEach((r, i) => { const [a, b] = S(this.RND[i]); r[2] = a; r[3] = b; r[4] = 0; });
     for (const f of O.FOLK) { const q = this.FOLK[f.id]; f.at = S(q[0]); f.st = S(q[1]); f.up = 0; }
     { const f = O.FOLK.find(q => q.id === 'bell'); f.at = [(ch.x0 + 14) / 2 | 0, (ch.z0 + 5) / 2 | 0]; f.up = 1; }
     O.RACE = this.RACE.map(r => ({ n: r.n, at: S(r.at), t: r.t, p: r.p.map(S) }));
     O.COAL = this.COAL.map(S); O.CHEST = this.CHEST.map(S); O.TROL = this.TROL.map(S); TAXI.STOPS = this.TAXI.map(([n, x, y]) => [n, ...S([x, y])]);
-    const wick = S([722, 300]); [O.W.x, O.W.z] = world(wick); L.def.start = S([722, 336]); L.def.stage = world(S([722, 320])); L.def.bolt = [ch.dx + 36, 46, ch.dz + 19]; O.seen = seen;
+    const wick = S([722, 300]); O.W = { x: world(wick)[0], z: world(wick)[1] }; L.def.start = S([722, 336]); L.def.stage = world(S([722, 320])); L.def.bolt = [ch.dx + 36, 46, ch.dz + 19]; O.seen = seen; L.town = { RND: O.RND, FOLK: O.FOLK, RACE: O.RACE, COAL: O.COAL, CHEST: O.CHEST, TROL: O.TROL, TAXI: TAXI.STOPS, W: O.W, seen };
   },
   /* ================= how it looks ================= */
   scenery(L, g, S) {
