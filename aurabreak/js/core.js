@@ -1,4 +1,4 @@
-/* Aurabreak – core: maths, geometry builder and the WebGL2 cel-shading renderer.
+/* Time Forgot – core: maths, geometry builder and the WebGL2 cel-shading renderer.
    No libraries. Matrices are 3x4 affine, row-major, 12 floats, so they go straight into instance attributes. */
 'use strict';
 

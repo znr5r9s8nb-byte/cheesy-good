@@ -1,4 +1,4 @@
-/* Aurabreak – every sound and note is synthesised; there are no audio files. */
+/* Time Forgot – every sound and note is synthesised; there are no audio files. */
 'use strict';
 const A = {
   /* how much to raise the naturally quiet effects */

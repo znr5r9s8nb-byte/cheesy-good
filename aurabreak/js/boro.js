@@ -1,4 +1,4 @@
-/* Aurabreak – central Loughborough, laid out from the real map: The Rushes to Woodgate, Queen's Park to Baxter Gate.
+/* Time Forgot – central Loughborough, laid out from the real map: The Rushes to Woodgate, Queen's Park to Baxter Gate.
    Street layout traced from OpenStreetMap (© OpenStreetMap contributors). The numbers below are points on that trace
    (x east, y south). The game turns the town half round, so the Town Hall faces you, squeezes distances and widens the
    roads. The bell foundry and the Great Central are really further out; they are brought in to the edge of the map.

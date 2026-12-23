@@ -1,4 +1,4 @@
-/* Aurabreak – rules: player, weapons, husks, bosses, rounds, points, power-ups and checkpoints. */
+/* Time Forgot – rules: player, weapons, husks, bosses, rounds, points, power-ups and checkpoints. */
 'use strict';
 
 const GUN = {

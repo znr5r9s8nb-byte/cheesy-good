@@ -1,4 +1,4 @@
-/* Aurabreak – everything that makes a run worth more than the last one:
+/* Time Forgot – everything that makes a run worth more than the last one:
    the pick-one-of-three upgrade after each round, rank and unlocks, contracts, and the "next goal" finder.
    Nothing here expires, resets daily or costs money. */
 'use strict';

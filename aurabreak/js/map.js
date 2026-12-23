@@ -1,4 +1,4 @@
-/* Aurabreak – the round radar under the points. It turns with you (up is where you are looking) and
+/* Time Forgot – the round radar under the points. It turns with you (up is where you are looking) and
    fades out whenever a Husk or a shot you can see is behind it. */
 'use strict';
 const MAP = {

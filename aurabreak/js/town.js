@@ -1,4 +1,4 @@
-/* Aurabreak – Sleaford, the town that time forgot. The Market Place and the streets off it, squeezed to play well:
+/* Time Forgot – Sleaford, the town that time forgot. The Market Place and the streets off it, squeezed to play well:
    St Denys' closes one end, the Sessions House and the black-and-white block run down the left, stone and brick
    terraces down the right. In the map, up is towards the church (which is really east). Shop names are made up.
    Also here: the dead from different centuries, each with their own trick. */

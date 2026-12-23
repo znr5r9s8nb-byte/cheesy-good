@@ -1,4 +1,4 @@
-/* Aurabreak – drawn textures (faces, manga lettering, signs), character meshes, weapons, props and posing. */
+/* Time Forgot – drawn textures (faces, manga lettering, signs), character meshes, weapons, props and posing. */
 'use strict';
 
 /* ---------- atlas: 8x8 cells of 256px, all drawn in code ---------- */

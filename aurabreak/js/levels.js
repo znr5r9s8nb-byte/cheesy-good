@@ -1,4 +1,4 @@
-/* Aurabreak – the three districts: colour scripts, floor plans, scenery, navigation and bullet tests. */
+/* Time Forgot – the three districts: colour scripts, floor plans, scenery, navigation and bullet tests. */
 'use strict';
 const CS = 2, WH = 3.3, OFF = 5;
 const K = { VOID: 0, FLOOR: 1, WALL: 2, OUT: 3, WIN: 4, DOOR: 5, LOW: 6, TALL: 7, POND: 8 };

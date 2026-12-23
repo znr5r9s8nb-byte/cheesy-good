@@ -1,4 +1,4 @@
-/* Aurabreak – the heavy sounds. Gunshots, Husk voices and impacts are built sample by sample when the game starts
+/* Time Forgot – the heavy sounds. Gunshots, Husk voices and impacts are built sample by sample when the game starts
    (no audio files), several takes of each, then played back from where they happen with echo to suit the place. */
 'use strict';
 const SR = 32000;

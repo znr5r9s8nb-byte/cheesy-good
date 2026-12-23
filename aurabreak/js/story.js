@@ -1,4 +1,4 @@
-/* Aurabreak – the story, staged with the game's own characters and sets.
+/* Time Forgot – the story, staged with the game's own characters and sets.
    A medieval market opened and closed by the bell. The bell never rang, so the market never closed.
    Positions are metres from each town's stage mark. a: {who: [x, z, yaw in degrees, pose, height]}; h1, h2... are the dead,
    with a type in place of a pose. c: camera [x, y, z, look-at x, y, z]; c2: where it drifts to.
