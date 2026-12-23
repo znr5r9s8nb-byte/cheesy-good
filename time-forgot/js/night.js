@@ -221,7 +221,7 @@ const NIGHT = {
   touch(o, d) { /* something on the list was shot */
     const at = [o.x, o.y, o.z];
     if (o.k === 'cog') { o.gone = 1; this.cogs++; SAVE.d.cogs[this.stage + '-' + o.n] = 1; SAVE.put(); P.score += 2500; UI.pop(2500, ...at, true); burst(...at, C('#ffd23a'), 1.6, .25, 11); sparks(...at, C('#ffd23a'), 16, 6, .1); A.play('epic'); const n = EXTRA.count(); UI.reward('Clock part ' + n + ' of 36', EXTRA.news(n)); }
-    else if (o.k === 'keg') { o.gone = 1; const n = G.kills; blast(o.x, o.y + .3, o.z, 4.6, 1e5, 'boom'); const k = G.kills - n; if (k > 1) { P.score += k * 250; UI.call(k + ' in one!'); } G.slow = Math.max(G.slow, k > 1 ? .5 : 0); }
+    else if (o.k === 'keg') { o.gone = 1; const n = G.kills; blast(o.x, o.y + .3, o.z, 4.6, 1e5, 'boom'); const k = G.kills - n; if (k > 1) { P.score += k * 250; UI.kick(k + ' in one!'); } G.slow = Math.max(G.slow, k > 1 ? .5 : 0); }
     else if (o.k === 'hourg') { o.gone = 1; burst(...at, C('#ffe27a'), 1.2, .2, 9); sparks(...at, C('#ffd23a'), 12, 5, .08); A.hit('clang', { top: 1 }); P.score += 200; }
     else if (o.k === 'bell') { if (o.cd > 0) { A.hit('clang', { top: 1 }); return; } o.cd = 9; o.sw = 3; A.hit('bell', { top: 1, duck: .3, dt: 1 }) || A.play('gong'); G.shake = .5; ring(o.x, o.y - 1, o.z, C('#ffd87a'), .5, 14, .8, 2, .05); const e = G.boss; if (e && !(e.stun > 0)) FOE.stun(e, 2.6, 'That rattled him! Shoot'); for (const q of G.en) if (!q.dead && !q.boss) { q.kneel = 2.2; q.wind = 0; } }
     else if (o.k === 'signal') { if (o.cd > 0) return; o.cd = 12; G.train = { z: -34, t: 0, hit: 0 }; const O = BORO.SO; A.hit('train', { top: 1, x: 74 + O.x, z: 50 + O.z, far: 40 }) || A.play('charge'); UI.call('Here comes the train!'); o.used = 1; }
@@ -229,7 +229,7 @@ const NIGHT = {
   },
 
   /* ---------- bosses and the clock ---------- */
-  boss(s) { let [k, x, z, y] = s.boss; if (x === undefined) { const o = this.spots(11, 16, .3).sort((a, b) => b.r - a.r), q = o[0] || this.spot(); x = q.x; z = q.z; } UI.banner(this.S.boss, s.tip || ''); FOE.arrive(k, x, z, y ?? 0); A.music('boss'); if (s.on) s.on(); },
+  boss(s) { let [k, x, z, y] = s.boss; if (x === undefined) { const o = this.spots(11, 16, .3).sort((a, b) => b.r - a.r), q = o[0] || this.spot(); x = q.x; z = q.z; } UI.call(s.tip || this.S.boss); FOE.arrive(k, x, z, y ?? 0); A.music('boss'); if (s.on) s.on(); },
   /* the clock starts: the camera goes and looks, the hands sweep round, and the weather remembers to fall */
   ring() {
     const D = this.dial, f = [-Math.sin(D.yaw), Math.cos(D.yaw)]; for (const e of G.en) e.gone = 1; G.en = []; G.shots = []; G.train = null; this.st = null; SAY.reset(); const R0 = D.r, far = D.far || R0 * 7.5, a = D.sway ?? .5; this.cine = { t: 0, from: [D.x + f[0] * far + f[1] * far * a, D.y - R0 * (D.low ?? 1.6), D.z + f[1] * far - f[0] * far * a], to: [D.x + f[0] * far * .62, D.y - R0 * .5, D.z + f[1] * far * .62], cam: {} }; G.cine = 1; A.music('calm'); this.wipe = .7; el('hud').classList.add('cine');
@@ -244,7 +244,7 @@ const NIGHT = {
   /* ---------- you ---------- */
   hurt(x, z, hard) {
     if (P.dead || G.mode !== 'play' || this.inv > 0 || this.won || this.cine) return;
-    if (this.low > .5 && !hard) { this.inv = .25; this.dodges++; P.score += 100 * this.mult; UI.toast('Dodged', 700); A.play('dash'); return; }
+    if (this.low > .5 && !hard) { this.inv = .25; this.dodges++; P.score += 100 * this.mult; UI.kick('Dodged'); A.play('dash'); return; }
     this.lives--; this.lost++; this.inv = 1.1; this.combo = 0; this.mult = 1; P.hurtT = 0; G.shake = Math.max(G.shake, .8); G.fx.hurt = 1; A.play('hurt'); this.side = (Math.random() < .5 ? -1 : 1) * .16; UI.hitDir(Math.atan2(x - P.x, -(z - P.z)) - P.yaw);
     if (this.lives <= 0) { P.dead = true; this.overT = 0; this.hold = null; A.play('down'); G.slow = 2; }
   },
@@ -296,10 +296,10 @@ const NIGHT = {
   /* a tap that came a moment too soon is kept, not lost: it goes off the instant it can, at whatever it was meant for */
   early(sx, sy, tap, t) { if (tap) this.buf = { x: sx, y: sy, t: .32, m: t && t.e ? { e: t.e, part: t.part } : null }; },
   /* a small mark where the thumb came down: white for a miss, gold for a hit, red for a kill */
-  dot(x, y, k) { const B = this.dots = this.dots || Array.from({ length: 6 }, () => { const i = document.createElement('i'); i.className = 'tapm'; return el('hud').appendChild(i); }), d = B[this.dotI = ((this.dotI || 0) + 1) % 6]; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.borderColor = ['#ffffffb0', '#ffd23a', '#ff4a3a'][k]; if (d.animate) d.animate([{ opacity: 1, transform: `translate(-50%,-50%) scale(${k ? .5 : .7})` }, { opacity: 0, transform: `translate(-50%,-50%) scale(${k > 1 ? 1.5 : 1.05})` }], { duration: k > 1 ? 340 : 240, easing: 'ease-out' }); },
+  dot(x, y, k) { const B = this.dots = this.dots || Array.from({ length: 6 }, () => { const i = document.createElement('i'); i.className = 'tapm'; return el('hud').appendChild(i); }), d = B[this.dotI = ((this.dotI || 0) + 1) % 6]; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.borderColor = ['#ffffffb0', '#ffd23a', '#ff4a3a', '#ffffff70'][k]; d.textContent = k === 3 ? 'Empty' : ''; if (d.animate) d.animate([{ opacity: 1, transform: `translate(-50%,-50%) scale(${k ? .5 : .7})` }, { opacity: 0, transform: `translate(-50%,-50%) scale(${k > 1 ? 1.5 : 1.05})` }], { duration: k === 3 ? 480 : k > 1 ? 340 : 240, easing: 'ease-out' }); },
   shoot(sx, sy, tap, mark) {
     if (P.dead || G.mode !== 'play' || this.fork || this.won || this.cine) return; if (this.low > .35 || P.swap > 0) return this.early(sx, sy, tap, tap && this.target(sx, sy)); const g = P.guns[P.gi];
-    if (P.relT > 0) return; if (g.mag <= 0) { A.play('empty'); return; }
+    if (P.relT > 0) return; if (g.mag <= 0) { A.play('empty'); if (tap) this.dot(sx, sy, 3); return; }
     if (tap) { if (P.cool > 1 / gstat(g).rate - .06) return this.early(sx, sy, tap, this.target(sx, sy)); P.cool = 0; } else if (P.cool > 0) return;
     const lk = mark || (!tap && this.hold && this.hold.lock); let t = null; if (lk && lk.e && !lk.e.dead && !lk.e.gone) { const p = this.spotOn(lk.e, lk.part), q = UI.proj(...p); if (q && q[2] > 0 && q[0] > -20 && q[0] < VIEW.w + 20) t = { p, depth: Math.hypot(lk.e.x - P.x, lk.e.z - P.z), e: lk.e, part: lk.part }; } if (!t) t = this.target(sx, sy) || (tap ? null : this.target(sx, sy, 2.6)); if (!t && !tap && !P.gi) return; /* a thumb left resting does not waste the pistol */
     if (this.hold) this.hold.lock = t && t.e ? { e: t.e, part: t.part } : null; this.calm = .3;
@@ -312,7 +312,7 @@ const NIGHT = {
     else { const yaw = c.yaw, pitch = c.pitch, aim = P.aim; c.yaw = Math.atan2(d[0], -d[2]); c.pitch = Math.asin(clamp(d[1], -1, 1)); P.aim = 1; G.lv.thin = 1; G.sure = t && t.e ? tap ? .12 : .5 : 1; fire(); G.sure = 1; G.lv.thin = 0; c.yaw = yaw; c.pitch = pitch; P.aim = aim; }
     P.kick = 1.35; P.pitch += P.guns[P.gi] && P.guns[P.gi].id === 'drum' ? .014 : tap ? .004 : .0015; if (!tap) G.shake = Math.min(G.shake, .05); this.dot(sx, sy, G.kills > kills ? 2 : G.shotsH > hits ? 1 : 0);
     if (G.shotsH > hits) { this.combo++; this.best = Math.max(this.best, this.combo); } else if (tap) this.combo = 0;
-    const m = Math.min(5, 1 + (this.combo / 5 | 0)); if (m > this.mult) { UI.call('×' + m); A.play('perfect'); } this.mult = m; P.score += (P.score - sc) * (m - 1); if (G.kills > kills) this.lastKill();
+    const m = Math.min(5, 1 + (this.combo / 5 | 0)); if (m > this.mult) { UI.kick('×' + m + '!'); A.play('perfect'); } this.mult = m; P.score += (P.score - sc) * (m - 1); if (G.kills > kills) this.lastKill();
   },
   /* the last one at a stop goes down slowly */
   lastKill() { const s = this.st; if (s && !s.boss && !s.last && !s.scope && !s.bells && !s.endless && this.arrived && !this.queue.length && this.wave >= (s.waves || []).length && !G.en.some(e => !e.dead)) { G.slow = .9; G.shake = Math.max(G.shake, .35); } },
@@ -320,7 +320,7 @@ const NIGHT = {
   shot(d, l) { const g = P.guns[P.gi], c = G.cam, B = R.basis(c), o = [c.x + B.r[0] * .16 + B.f[0] * .7, c.y - .1 + B.f[1] * .7, c.z + B.r[2] * .16 + B.f[2] * .7]; g.mag--; P.cool = 1 / gstat(g).rate; P.kick = 1; P.flash = .045; G.shotsF++; A.play(g.id); eject(g.id); G.flash = [...o, 6, [.95, .66, .3], .05]; const L = Math.min(l, 60); part({ seg: 1, x: o[0], y: o[1], z: o[2], x2: c.x + d[0] * L, y2: c.y + d[1] * L, z2: c.z + d[2] * L, s0: .028, l: .07, ty: 5, c: C('#ffd23a') }); },
   open() {
     const c = this.crate; this.crate = null; burst(c.x, c.y, c.z, C('#ffe27a'), 1.6, .2, 9); sparks(c.x, c.y, c.z, C('#ffd23a'), 14, 7, .14); A.play('prize');
-    if (c.kind === 'heart') { this.lives = Math.min(this.max, this.lives + 2); UI.call('Two lives back'); return; }
+    if (c.kind === 'heart') { this.lives = Math.min(this.max, this.lives + 2); UI.toast('Two lives back'); return; }
     this.give(c.kind);
   },
 
@@ -369,11 +369,11 @@ const NIGHT = {
   hud() {
     const g = P.guns[P.gi], s = gstat(g);
     UI.tx('#rlives', '♥'.repeat(Math.max(0, this.lives)) + '♡'.repeat(Math.max(0, this.max - this.lives))); UI.cl('#rlives', 'low', this.lives <= 2);
-    UI.tx('#rscore b', Math.round(P.score).toLocaleString('en-GB')); UI.tx('#rscore small', this.combo > 2 ? `${this.combo} in a row${this.mult > 1 ? ' · ×' + this.mult : ''}` : '');
-    UI.tx('#rammo b', g.mag); UI.tx('#rammo small', P.relT > 0 ? 'Reloading' : s.n); UI.cl('#rduck', 'low', g.mag <= s.mag * .25);
-    UI.tf('#rduck i', `scaleX(${this.cover.toFixed(3)})`); el('rcover').style.opacity = this.low.toFixed(2); UI.vis('#rmsg', !g.mag && !(P.gi && !g.res) && !this.sc && !(this.low > .5) && !P.dead && !this.cine);
+    UI.tx('#rscore b', Math.round(P.score).toLocaleString('en-GB')); { const k = UI.kt > G.time; UI.cl('#rscore', 'kick', k); if (k) UI.tx('#rscore small', UI.kw); } if (!(UI.kt > G.time)) UI.tx('#rscore small', this.combo > 2 ? `${this.combo} in a row${this.mult > 1 ? ' · ×' + this.mult : ''}` : '');
+    UI.tx('#rammo b', g.mag); UI.tx('#rammo small', P.relT > 0 ? 'Reloading' : s.n); UI.cl('#rduck', 'low', g.mag <= s.mag * .25); { const dry = !g.mag && g.res > 0 && !this.sc && !P.dead; UI.cl('#rduck', 'dry', dry && !(this.low > .5)); UI.tx('#rduck small', dry ? 'to reload' : 'reload'); UI.cl('#rammo', 'dry', dry); }
+    UI.tf('#rduck i', `scaleX(${this.cover.toFixed(3)})`); el('rcover').style.opacity = this.low.toFixed(2);
     { const m = Math.floor(this.mins + .01), t = clockT(m); UI.tx('#rclock b', t); UI.tf('#rclock .m', `rotate(${(m * 6).toFixed(0)}deg)`); UI.tf('#rclock .h', `rotate(${(m / 2).toFixed(0)}deg)`); }
-    { const b = G.boss ? [this.S.boss, G.boss.hp / G.boss.mhp] : this.bar; UI.vis('#boss', !!b); UI.cl('#boss', 'job', !G.boss); if (b) { UI.tx('#boss span', b[0]); UI.tf('#boss i', `scaleX(${clamp(b[1], 0, 1).toFixed(3)})`); } }
+    { const b = G.boss ? [this.S.boss, G.boss.hp / G.boss.mhp] : this.bar; UI.vis('#boss', !!b); UI.cl('#boss', 'job', !G.boss); UI.cl('#rclock', 'off', !!b && !this.cine); if (b) { UI.tx('#boss span', b[0]); UI.tf('#boss i', `scaleX(${clamp(b[1], 0, 1).toFixed(3)})`); } }
     if (this.fork) UI.tf('#rfork i', `scaleX(${clamp(this.fork.t / 7, 0, 1).toFixed(3)})`);
     { const c = this.civ, q = c && !c.cheer && UI.proj(c.x, c.y + 1.9, c.z), tag = el('rfriend'); tag.hidden = !(q && q[2] > 0 && q[0] > 0 && q[0] < VIEW.w); if (!tag.hidden) tag.style.transform = `translate(${q[0].toFixed(1)}px,${clamp(q[1], 20, VIEW.h - 20).toFixed(1)}px) translate(-50%,-100%)`; }
     /* a closing ring on anything about to hit you, or about to take one of the townsfolk */

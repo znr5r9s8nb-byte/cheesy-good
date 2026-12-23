@@ -9,15 +9,26 @@ const SAVE = {
 };
 const UI = {
   c: {}, tx(e, v) { if (this.c[e] !== v) { this.c[e] = v; $(e).textContent = v; } }, cl(e, k, v) { const q = e + '|' + k; if (this.c[q] !== !!v) { this.c[q] = !!v; $(e).classList.toggle(k, !!v); } }, tf(e, v) { if (this.c['t' + e] !== v) { this.c['t' + e] = v; $(e).style.transform = v; } }, vis(e, v) { if (this.c['v' + e] !== !!v) { this.c['v' + e] = !!v; $(e).hidden = !v; } },
-  hudReset() { el('dirs').textContent = ''; for (const e of ['banner', 'call', 'reward']) el(e).classList.remove('go'); el('hud').classList.remove('cine'); el('toast').classList.remove('on'); }, perks() { }, gunName() { }, pts() { }, clash() { }, clashV() { },
+  hudReset() { el('dirs').textContent = ''; for (const e of ['banner', 'call']) el(e).classList.remove('go'); el('hud').classList.remove('cine'); el('note').textContent = ''; this.kt = 0; }, perks() { }, gunName() { }, pts() { }, clash() { }, clashV() { },
   replay(e) { e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); },
-  banner(a, b) { const e = el('banner'); e.children[0].textContent = a; e.children[1].textContent = b || ''; this.replay(e); }, call(t) { const e = el('call'); e.textContent = t; this.replay(e); },
-  toast(t, ms = 1600) { const e = el('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove('on'), ms); },
+  /* Nothing that only informs may sit where you are shooting. The middle of the screen belongs to the zombies, so:
+     orders go on one line at the top, under the bar; news goes in a narrow column under the hearts; praise goes by the score;
+     and the Duck button itself says when to reload. Only a stage's title, before anyone has turned up, is allowed to be big. */
+  quiet() { return !NIGHT.S || NIGHT.cine || G.time - NIGHT.t0 < 1; },
+  banner(a, b) { if (!this.quiet()) return this.note(b, a, 2600); const e = el('banner'); e.children[0].textContent = a; e.children[1].textContent = b || ''; this.replay(e); },
+  call(t) { const e = el('call'); e.textContent = t; this.replay(e); },
+  toast(t, ms = 1600) { this.note(t, '', Math.max(1700, ms)); },
+  note(t, head = '', ms = 2200) {
+    const box = el('note'), id = head + '|' + t; let n = [...box.children].find(q => q.dataset.id === id); if (n) { clearTimeout(n.tm); n.classList.remove('off'); } else { n = document.createElement('div'); n.dataset.id = id; if (head) { const b = document.createElement('b'); b.textContent = head; n.append(b); } if (t) { const u = document.createElement('span'); u.textContent = t; n.append(u); } box.append(n); while (box.children.length > 2) box.firstChild.remove(); }
+    n.tm = setTimeout(() => { n.classList.add('off'); n.tm = setTimeout(() => n.remove(), 220); }, ms);
+  },
+  /* a pat on the back, up by the score */
+  kick(t) { this.kt = G.time + 1.1; this.kw = t; },
   /* points jump off whoever paid them */
-  pop(n, x, y, z, big) { const box = el('pops'); if (!this.pool) { this.pool = Array.from({ length: 14 }, () => box.appendChild(document.createElement('b'))); this.pi = 0; } const q = this.proj(x, y, z); if (!q || q[2] < 0) return; const e = this.pool[this.pi++ % 14]; e.className = big ? 'c' : ''; e.textContent = '+' + n * (NIGHT.mult || 1); const X0 = q[0] - 20 + rnd(-14, 14), Y = q[1] - 14; e.getAnimations().forEach(a => a.cancel()); e.animate([{ opacity: 1, transform: `translate(${X0}px,${Y}px) scale(${big ? 1.7 : 1.25})` }, { opacity: 1, transform: `translate(${X0}px,${Y - 18}px) scale(1)`, offset: .25 }, { opacity: 0, transform: `translate(${X0}px,${Y - 58}px) scale(.9)` }], { duration: 850, easing: 'ease-out' }); },
+  pop(n, x, y, z, big) { const box = el('pops'); if (!this.pool) { this.pool = Array.from({ length: 14 }, () => box.appendChild(document.createElement('b'))); this.pi = 0; } const q = this.proj(x, y, z); if (!q || q[2] < 0) return; const e = this.pool[this.pi++ % 14]; e.className = big ? 'c' : ''; e.textContent = '+' + n * (NIGHT.mult || 1); const X0 = q[0] + 22 + rnd(0, 14), Y = q[1] - 26; e.getAnimations().forEach(a => a.cancel()); e.animate([{ opacity: 1, transform: `translate(${X0}px,${Y}px) scale(${big ? 1.3 : 1.1})` }, { opacity: 1, transform: `translate(${X0}px,${Y - 18}px) scale(1)`, offset: .25 }, { opacity: 0, transform: `translate(${X0}px,${Y - 46}px) scale(.9)` }], { duration: 560, easing: 'ease-out' }); },
   /* where a point in the town falls on the screen, from wherever the camera is now */
   proj(x, y, z) { const c = G.cam, B = R.basis(c), k = Math.tan(c.fov / 2), d = [x - c.x, y - c.y, z - c.z], q = a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2], w = q(B.f); if (w <= .05) return [0, 0, -1]; return [(q(B.r) / w / (k * (R.w / R.h)) + 1) / 2 * VIEW.w, (1 - q(B.u) / w / k) / 2 * VIEW.h, w]; },
-  reward(a, b) { const e = el('reward'); e.children[0].textContent = a; e.children[1].textContent = b; this.replay(e); }, mark() { },
+  reward(a, b) { this.note(b, a, 3000); }, mark() { },
   hitDir(a) { const i = document.createElement('i'); i.style.transform = `rotate(${a}rad) translateY(-20px)`; el('dirs').append(i); i.animate([{ opacity: 1 }, { opacity: 0 }], 900).onfinish = () => i.remove(); },
   hud() { NIGHT.hud(); },
   /* ---------- menus ---------- */

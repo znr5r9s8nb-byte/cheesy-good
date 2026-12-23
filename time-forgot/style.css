@@ -65,7 +65,6 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 #hud #rduck.on { background: #3a2a10e0; } #hud #rduck.low { border-color: var(--gold); }
 .lefty #hud #rduck { left: auto; right: calc(18px + var(--sr)); } .lefty #rammo { left: calc(16px + var(--sl)); }
 #rcover { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(to top, #07040a 0, #07040af2 24%, #07040a00 52%); }
-#rmsg { position: absolute; left: 50%; bottom: calc(96px + var(--sb)); transform: translateX(-50%); white-space: nowrap; padding: 6px 18px; font: 400 28px/1.2 var(--disp); color: #fff; background: #d0102c; border: 3px solid #0c0810; animation: rbeat .7s infinite; } #rmsg[hidden] { display: none; }
 #rwarn i.duck { border-color: #ff8a3a; border-style: dashed; }
 .res .hi h3 { margin: 0 0 6px; font: 400 20px/1.2 var(--disp); color: var(--gold); }
 .res .hi ol { margin: 0; padding-left: 26px; color: #fff; } .res .hi li { font-size: 18px; line-height: 1.45; } .res .hi li b { display: inline-block; width: 64px; letter-spacing: 3px; } .res .hi li.me { color: var(--gold); }
@@ -114,4 +113,14 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 .gun .up1 { min-height: 40px; padding: 4px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; background: var(--hot); color: #fff; touch-action: manipulation; } .gun .up1[disabled] { background: #2a1f30; color: #b8aeb8; } .gun u { text-decoration: none; letter-spacing: 2px; font-size: 13px; }
 .gun.tip { background: none; box-shadow: none; border-color: transparent; font-size: 16.5px; line-height: 1.2; justify-content: center; } .gun.tip p { margin: 0 0 8px; } .gun.tip b { font: inherit; color: var(--gold); }
 .tabs button { padding: 0 16px !important; } .stg.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stg.two button { height: min(190px, calc(var(--h) * .46)); } .rows .scr b { color: #7de0d0; }
-#hud.scoping #call { top: 74%; }
+
+/* ---- keep the middle clear: the bar takes the clock's place, one line of orders under it, news down the left ---- */
+#hud #boss { top: calc(9px + var(--st)); width: 236px; } #hud #boss span { display: block; font: 700 15px/1.1 var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #hud #boss div { height: 9px; margin-top: 3px; border-width: 2px; box-shadow: 0 0 0 1px #efe6daa0; } #rclock.off { visibility: hidden; }
+#hud #call { left: 50%; right: auto; top: calc(43px + var(--st)); translate: -50% 0; white-space: nowrap; font: 700 18px/1.15 var(--txt); -webkit-text-stroke-width: 5px; } #hud #call.go { animation: order 1.9s both; } @keyframes order { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+#note { position: absolute; left: calc(16px + var(--sl)); top: calc(48px + var(--st)); width: 158px; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; } #note div { padding: 4px 9px 5px; font-size: 15px; line-height: 1.14; color: #fff; background: #0c081094; border-left: 4px solid var(--gold); transition: opacity .2s; animation: noteIn .16s both; } #note div.off { opacity: 0; } #note b { display: block; color: var(--gold); font-size: 15px; } @keyframes noteIn { from { opacity: 0; translate: -16px 0; } }
+#rscore.kick small { color: #fff; font-weight: 700; } #rscore small { display: block; }
+#hud #rduck.dry { background: #d0102ce8; border-color: #fff; animation: dry .5s infinite alternate; } #rduck.dry small { opacity: 1; font-size: 15px; } @keyframes dry { to { transform: scale(1.09); } } #rammo.dry b { color: #ff5a4a; }
+.tapm { display: grid; place-items: center; font: 700 12px/1 var(--txt); color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+#pops b { font-size: 14px; -webkit-text-stroke-width: 4px; } #pops b.c { font-size: 16px; }
+#hud #say { bottom: calc(8px + var(--sb)); padding: 3px 10px 4px; font-size: 15px; line-height: 1.14; background: #0c081080; max-width: min(40%, calc(100% - 420px)); } #say b { font-size: 13px; } #rwarn i { border-width: 3px; box-shadow: 0 0 0 1px #0c081080; } #rwarn i.now { border-width: 5px; }
+#rfriend { padding: 0 7px; font-size: 14px; }

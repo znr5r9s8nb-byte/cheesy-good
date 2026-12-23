@@ -97,7 +97,7 @@ const SAY = {
   line(w, s) { const i = this.q.findIndex(q => !q[0]); this.q.splice(i < 0 ? this.q.length : i, 0, [w, s]); }, on() { }, tip(a, b) { if (this.q.length < 2) this.q.push([null, b, a]); }, /* the story goes ahead of the hints */
   tick(dt) {
     if (this.t > 0) { this.t -= dt; const n = (this.len - this.t) * 34 | 0; if (this.v && n > this.n && n < this.s.length && n % 4 === 0) A.play('talk', this.v); this.n = n; if (n > this.s.length) this.who = null; if (this.t <= 0) { el('say').hidden = true; this.who = null; } return; }
-    if ((this.gap = (this.gap || 0) - dt) > 0 || !this.q.length || P.dead) return; const [w, s, tt] = this.q.shift(), e = el('say'), W = w ? WHO[w] : [tt, '#ff5a4a', null]; this.who = w; this.s = s; this.v = W[2]; this.n = 0; this.len = this.t = 1.3 + s.length * .052; this.gap = this.t + .35; e.children[0].textContent = W[0]; e.children[1].textContent = s; e.style.setProperty('--wc', W[1]); e.hidden = false;
+    if ((this.gap = (this.gap || 0) - dt) > 0 || !this.q.length || P.dead) return; const [w, s, tt] = this.q.shift(); if (!w) { this.gap = 1.2; UI.note(s, tt, 3400); return; } const e = el('say'), W = w ? WHO[w] : [tt, '#ff5a4a', null]; this.who = w; this.s = s; this.v = W[2]; this.n = 0; this.len = this.t = 1.3 + s.length * .052; this.gap = this.t + .35; e.children[0].textContent = W[0]; e.children[1].textContent = s; e.style.setProperty('--wc', W[1]); e.hidden = false;
   }
 };
 const CUT = {
