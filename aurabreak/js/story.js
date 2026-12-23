@@ -65,7 +65,7 @@ const SCENES = {
 /* what they say while you play (story mode only). Each line is said once a run. */
 const CHAT = {
   3: {
-    start: ['nana', 'The windows are boarded, but they won’t hold for ever. Keep moving.'], r2: ['kai', 'How many people has this town had?'], r2b: ['pip', 'All of them.'], r3: ['nana', 'See the tin hats? Get the wardens before they blow that whistle.'], r4: ['nana', 'Black dogs. Lincolnshire’s always had them. Keep your back to a wall.'], r5: ['pip', 'There’s something big on Southgate. It has horns. I’m only saying.'],
+    start: ['nana', 'They won’t stick to one street. Clear this lot, then follow the marker.'], r2: ['kai', 'How many people has this town had?'], r2b: ['pip', 'All of them.'], r3: ['nana', 'See the tin hats? Get the wardens before they blow that whistle.'], r4: ['nana', 'Black dogs. Lincolnshire’s always had them. Keep your back to a wall.'], r5: ['pip', 'There’s something big on Southgate. It has horns. I’m only saying.'],
     'Northgate': ['nana', 'Northgate. I got married up here. Twice.'], 'the churchyard': ['pip', 'The churchyard. Yes, they come out of there as well. Where did you think?'], 'Southgate': ['nana', 'That’s the Handley Monument. Don’t you dare chip it.'], 'Money’s Yard': ['nana', 'Money’s Mill. No sails and no money. Never stopped anyone.'], 'Westgate': ['pip', 'A shortcut. Everyone who ever died of a shortcut says hello.'],
     power: ['nana', 'Lights are back. First time that’s worked since decimalisation.'], bell: ['nana', 'They know the rule. Bell goes, you stop. Now shoot.'], low: ['nana', 'Get away from them and breathe!'], box: ['nana', 'The tombola? I’ve been trying to win on that since 1974.'], forge: ['pip', 'Hot metal, old ground. That gun will hold a grudge now.']
   },
@@ -87,7 +87,7 @@ const SAY = {
 };
 const CUT = {
   play(key, done) {
-    const S = SCENES[key]; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.key = key; if (!G.lv || G.lvi !== S.lv) { G.lv = new Level(S.lv); G.lvi = S.lv; } G.lvUsed = false; if (key.startsWith('boss')) G.lvUsed = true;
+    const S = SCENES[key]; this.S = S; this.done = done; this.i = -1; this.cast = {}; this.key = key; if (!G.lv || G.lv.i !== S.lv) G.lv = new Level(S.lv); G.lvi = S.lv; G.lvUsed = false; if (key.startsWith('boss')) G.lvUsed = true;
     this.hl = {}; G.mode = 'cut'; G.parts = []; G.fx = { fade: 0, speed: 0, impact: 0 }; A.music(S.music); UI.cutShow(true); this.next();
   },
   next() {
