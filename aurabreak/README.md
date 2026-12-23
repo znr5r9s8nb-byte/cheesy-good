@@ -31,6 +31,10 @@ There are no buttons under the right thumb. If you would rather pull the trigger
 
 Auto jump (on by default, in Settings) leaps roof gaps and drops when there is somewhere to land. The camera swings with you when you run at an angle and your right thumb is still. The map shows Wick, your current job and what is close by.
 
+## Menu
+
+Two towns. Sleaford has Explore, Night Walk and Story; the trolley taxi is started from any trolley in the daytime.
+
 ## Trolley Taxi
 
 Against the clock. Drive into a glowing ring to pick someone up, follow the arrow and the chevrons on the road, and every delivery buys more time. Ring colour shows how far they want to go. Left thumb steers (pull back to brake), Boost is on the right, tap to hop.

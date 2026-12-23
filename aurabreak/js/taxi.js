@@ -7,7 +7,7 @@ const TAXI = {
   WHO: ['post', 'baker', 'lolly', 'butcher', 'smith', 'bell', 'ticket', 'brew'],
   start() {
     G.taxiNext = 1; newRun(5, false); OPEN.nt = .28;
-    const L = G.lv; el('hud').classList.add('taxi'); $('#bdash small').textContent = 'Boost'; G.eff = 1; G.dropGap = 1e9; G.state = 'fight';
+    const L = G.lv; this.ease(L); this.cy = null; this.turn = 0; el('hud').classList.add('taxi'); $('#bdash small').textContent = 'Boost'; G.eff = 1; G.dropGap = 1e9; G.state = 'fight';
     const at = (x, z) => { const w = [x * 2 + 1, z * 2 + 1]; return w; };
     L.flow(...at(37, 40)); const home = L.dist.slice(), open = (x, z) => L.walk(x, z) && home[L.cell(x, z)] >= 0 && L.ground(x, z, 2, 1) < .4 && L.ground(x, z, 2, 1) > -.4;
     this.stops = this.STOPS.map(([n, cx, cz]) => { const [X0, Z0] = at(cx, cz); for (let r = 0; r <= 12; r += 1) for (let k = 0; k < Math.max(1, r * 6); k++) { const a = k / Math.max(1, r * 6) * TAU, x = X0 + Math.cos(a) * r, z = Z0 + Math.sin(a) * r; if (open(x, z) && [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].every(([i, j]) => L.walk(x + i, z + j))) return { n, x, z }; } return null; }).filter(Boolean);
@@ -18,6 +18,18 @@ const TAXI = {
     for (let i = 0; i < 3; i++) this.offer(i === 0); for (let i = 0; i < 36; i++) this.zombie();
     A.music('battle5'); UI.banner('Trolley Taxi', 'Drive into a glowing ring to pick someone up');
   },
+  /* a lamp post used to block a whole two-metre square, which felt like driving into nothing: in the taxi only the post itself does */
+  ease(L) {
+    this.posts = []; const wide = { fountain: .9, cross: .9, tree: .45, yew: .45, grave: .4 };
+    for (const q of L.things) { if (q.k === 'stall' || q.k === 'car') continue; const i = L.cell(q.x, q.z); if (L.k[i] !== K.LOW && L.k[i] !== K.TALL) continue; this.posts.push([i, L.k[i]]); L.k[i] = K.FLOOR; L.hgt[i] = L.std[i] = 0; (L.cyls = L.cyls || []).push({ x: q.x, z: q.z, r: wide[q.k] || .25, y0: 0, y1: 3 }); }
+  },
+  /* high behind the trolley. A wall lifts the view over it instead of shoving it into your face */
+  camera(dt) {
+    const c = G.cam, r = P.ride; this.cyaw = this.cy === null ? r.yaw : this.cyaw + angDiff(this.cyaw, r.yaw) * Math.min(1, dt * 5);
+    const s = Math.sin(this.cyaw), k = Math.cos(this.cyaw), head = [P.x, P.y + 1.6, P.z], d = [-s * 6.4, 2.7, k * 6.4], l = Math.hypot(...d); G.lv.thin = 1; const w = G.lv.ray(head, d.map(v => v / l), l + .4); G.lv.thin = 0; const f = w ? clamp((w.t - .5) / l, .2, 1) : 1;
+    const want = [head[0] + d[0] * f, head[1] + d[1] + (1 - f) * 5, head[2] + d[2] * f]; if (this.cy === null) { this.cx = want[0]; this.cy = want[1]; this.cz = want[2]; } else { this.cx = damp(this.cx, want[0], 12, dt); this.cy = damp(this.cy, want[1], 6, dt); this.cz = damp(this.cz, want[2], 12, dt); }
+    const tx = P.x + s * 3.5, tz = P.z - k * 3.5, flat = Math.hypot(tx - this.cx, tz - this.cz) || .1; c.x = this.cx; c.y = this.cy; c.z = this.cz; c.yaw = Math.atan2(tx - this.cx, -(tz - this.cz)); c.pitch = Math.atan2(P.y + .7 - this.cy, flat); c.fov = 1.12; G.close = 9; P.yaw = this.cyaw;
+  },
   /* someone new wants a lift */
   offer(near) {
     const busy = this.fares.map(f => f.from).concat(this.job ? [this.job.to] : []), d = s => Math.hypot(s.x - P.x, s.z - P.z), pool = this.stops.filter(s => !busy.includes(s) && d(s) > 14).sort((a, b) => d(a) - d(b)); if (!pool.length) return;
@@ -26,7 +38,7 @@ const TAXI = {
   },
   zombie() { for (let k = 0; k < 20; k++) { const [x, z] = pick(this.free); if (Math.hypot(x - P.x, z - P.z) < 24) continue; const e = spawn(Math.random() < .8 ? 'husk' : 'lamp', { rift: 1, sx: x, sz: z, dx: 1, dz: 1 }); if (e) { e.rise = 0; e.y = e.gy = G.lv.ground(x, z, 1, 1); e.head = rnd(TAU); } return; } },
   /* the way there, round the buildings */
-  route(to) { const L = G.lv, D = L.dist, rd = L.reachDirty; L.dist = new Int16Array(D.length); L.reachDirty = false; L.flow(to.x, to.z); this.field = L.dist; L.dist = D; L.reachDirty = rd; this.rT = 0; },
+  route(to) { const L = G.lv, D = L.dist, rd = L.reachDirty; L.dist = new Int16Array(D.length); L.reachDirty = false; const posts = this.posts || []; for (const [i, k] of posts) L.k[i] = k; L.flow(to.x, to.z); for (const [i] of posts) L.k[i] = K.FLOOR; this.field = L.dist; L.dist = D; L.reachDirty = rd; this.rT = 0; },
   steps(n) { const L = G.lv, D = L.dist, out = []; L.dist = this.field; let x = P.x, z = P.z; for (let i = 0; i < n && this.field[L.cell(x, z)] > 0; i++) { const q = L.next(x, z); if (!q) break; [x, z] = q; out.push([x, z]); } L.dist = D; return out; },
   step(dt) {
     G.time += dt; const w = dt; G.dt = w; G.ts = 1; if (G.fx.impact > 0) { G.impactT -= dt; if (G.impactT <= 0) G.fx.impact = 0; } if (G.flash && (G.flash[5] -= dt) <= 0) G.flash = null;
@@ -34,14 +46,14 @@ const TAXI = {
     this.t += w; if (!this.over) { this.clock -= w; if (this.clock <= 10 && Math.ceil(this.clock) !== this.warn) { this.warn = Math.ceil(this.clock); A.play('tick', 1.6); } if (this.clock <= 0) { this.clock = 0; this.over = 1.6; A.play('gong'); UI.banner('Time!', ''); } }
     this.drive(w); this.fare(w); this.dead(w); ERA.tick(w); SAY.tick(w); stepShots(w);
     if (this.over && (this.over -= w) <= 0 && G.mode === 'play') { this.over = 1e-9; G.mode = 'over'; UI.taxiEnd(); }
-    P.yaw += angDiff(P.yaw, P.ride.yaw) * Math.min(1, w * 4.5); P.pitch = damp(P.pitch, -.14, 4, w); G.fx.speed = damp(G.fx.speed || 0, this.bT > 0 ? .8 : 0, 9, dt); G.fx.line = [1, 1, 1]; G.fx.hurt = 0; IN.lx = IN.ly = 0; IN.tap = {}; cameraFollow(dt);
+    G.fx.speed = damp(G.fx.speed || 0, this.bT > 0 ? .8 : 0, 9, dt); G.fx.line = [1, 1, 1]; G.fx.hurt = 0; IN.lx = IN.ly = 0; IN.tap = {}; cameraFollow(dt); this.camera(dt);
   },
   drive(w) {
-    const r = P.ride, L = G.lv, stop = this.over > 0, steer = stop ? 0 : IN.mx, brake = stop || IN.my < -.45;
+    const r = P.ride, L = G.lv, stop = this.over > 0; this.turn = damp(this.turn, stop ? 0 : IN.mx, 14, w); const steer = this.turn, brake = stop || IN.my < -.45;
     if (IN.tap.dash && this.boosts > 0 && !stop) { this.boosts--; this.bT = 1.5; r.v = Math.max(r.v, 15); A.play('dash'); G.shake = .35; }
     this.bT = Math.max(0, this.bT - w); if (this.boosts < 3 && (this.charge += w) > 9) { this.charge = 0; this.boosts++; }
-    const want = brake ? (r.v < 1.2 && IN.my < -.45 && !stop ? -4.5 : 0) : this.bT > 0 ? 21 : 13.5; r.v = damp(r.v, want, brake ? 3.2 : this.bT > 0 ? 5 : 1.25, w);
-    r.yaw += steer * w * 2.5 * clamp(Math.abs(r.v) / 4, .4, 1) * (r.v < -.3 ? -1 : 1) * (Math.abs(r.v) > 15 ? .8 : 1);
+    const want = brake ? (r.v < 1.2 && IN.my < -.45 && !stop ? -4.5 : 0) : this.bT > 0 ? 19 : 12.5; r.v = damp(r.v, want, brake ? 3.2 : this.bT > 0 ? 5 : 1.25, w);
+    r.yaw += steer * w * 2.7 * clamp(Math.abs(r.v) / 4, .4, 1) * (r.v < -.3 ? -1 : 1) * (Math.abs(r.v) > 15 ? .8 : 1);
     P.vx = Math.sin(r.yaw) * r.v; P.vz = -Math.cos(r.yaw) * r.v; this.crashed = Math.max(0, this.crashed - w);
     for (let i = 0; i < 3; i++) { P.x += P.vx * w / 3; P.z += P.vz * w / 3; const h = L.slideY(P, .6, P.y, P.air); if (h && Math.abs(r.v) > 2) { const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), head = -(fx * h.nx + fz * h.nz) * Math.sign(r.v); if (head > .25) { /* glance off and carry on, rather than stick */ const tx = -h.nz, tz = h.nx, along = fx * tx + fz * tz, k = along >= 0 ? 1 : -1; r.yaw += angDiff(r.yaw, Math.atan2(tx * k, -tz * k)) * Math.min(1, w * (head > .8 ? 5 : 3)); if (head > .7 && Math.abs(r.v) > 8 && !this.crashed) { this.crashed = .7; A.hit('clang', { top: 1, g: .6 }); G.shake = .5; this.run = 0; r.v *= .35; } else r.v *= 1 - head * w * 1.6; } } }
     const gy = L.ground(P.x, P.z, P.y); if (IN.tap.jump && !P.air && !stop) { P.vy = 8.5; P.air = 1; A.play('jump'); }
@@ -55,7 +67,7 @@ const TAXI = {
     if (this.over) return;
     if (!j) { for (let i = 0; i < this.fares.length; i++) { const f = this.fares[i]; if (near(f.from)) { this.fares.splice(i, 1); this.job = { ...f, t: 0, par: f.m / 8 + 7 }; this.route(f.to); A.play('coin', 1.3); UI.toast(f.f.n + ': ' + f.to.n.replace(/^t/, 'T') + ', quick as you like'); break; } } return; }
     j.t += w; if (near(j.to)) {
-      const fast = j.t < j.par * .72, slow = j.t > j.par * 1.1, pay = Math.round((60 + j.m * 3) * (fast ? 1.5 : slow ? .7 : 1) * (1 + Math.min(8, this.run) * .1)), secs = Math.round((5 + j.m / 15) * (fast ? 1.3 : slow ? .7 : 1) * Math.max(.6, 1 - this.done * .025));
+      const fast = j.t < j.par * .78, slow = j.t > j.par * 1.1, pay = Math.round((60 + j.m * 3) * (fast ? 1.5 : slow ? .7 : 1) * (1 + Math.min(8, this.run) * .1)), secs = Math.round((8 + j.m / 11) * (fast ? 1.3 : slow ? .7 : 1) * Math.max(.6, 1 - this.done * .025));
       this.cash += pay; this.clock += secs; this.done++; this.run++; this.best = Math.max(this.best, this.run); this.boosts = Math.min(3, this.boosts + 1); this.job = null; this.field = null;
       A.play(fast ? 'epic' : 'prize'); burst(P.x, P.y + 1.5, P.z, C('#ffe27a'), 1.6, .25, 9); UI.banner((fast ? 'Speedy! ' : slow ? 'Got there. ' : 'Nice one. ') + '£' + pay, '+' + secs + ' seconds' + (this.run > 1 ? ', ' + this.run + ' smooth trips' : '')); this.offer(this.fares.length < 2); if (G.en.length < 30) for (let i = 0; i < 5; i++) this.zombie();
     } else if (j.t > j.par * 2) { this.job = null; this.field = null; this.run = 0; UI.toast(j.f.n + ': I’ll walk, thanks'); A.play('empty'); this.offer(true); }
