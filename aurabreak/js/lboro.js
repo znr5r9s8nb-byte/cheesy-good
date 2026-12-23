@@ -4,47 +4,14 @@
 'use strict';
 THEME.push({ style: 0, sun: nrm([-.52, .5, .5]), skySun: nrm([-.3, .17, -.94]), sunC: [1.24, .9, .6], amb: [.5, .45, .58], rim: [1, .6, .34], top: C('#20264e'), mid: C('#84485c'), hor: C('#ffb25a'), cl: C('#ea9468'), cs: C('#553252'), fog: C('#a47a68'), fogP: [28, .0072, .58], ink: C('#0e0810'), ray: .45, puddle: .6, air: 1 });
 LEVELS.push({
-  name: 'Loughborough', short: 'Loughborough', jp: '', blurb: 'Bells, steam and a market that won’t shut. Mind the train.', ch: 1, title: 'Cast in Loughborough', start: [18, 25], yaw: 0, stage: [38, 41], real: 1, stopped: [6, 16], thumb: [[18.5, 27, 0, .2], ['ludd', 'monk', 'runner', 'annis']], look: [.21, 0],
-  plan(L) {
-    L.things = []; L.hot = new Set(); const pv = '#8c8076', rd = '#4e5054', gr = '#54702f';
-    L.room(13, 12, 24, 27, 21, pv); L.room(1, 12, 8, 26, 7, gr); L.room(4, 31, 24, 34, 14, rd); L.room(29, 8, 38, 19, 0, '#5a4c40'); L.room(29, 23, 38, 34, 21, '#857c70');
-    L.room(10, 18, 11, 19, 21, pv); L.room(26, 15, 27, 16, 21, pv); L.room(18, 29, 19, 29, 21, pv); L.room(5, 28, 6, 29, 14, rd); L.room(31, 21, 32, 21, 21, pv); L.room(26, 32, 27, 33, 14, rd);
-    for (const c of [[9, 18], [9, 19], [28, 15], [28, 16], [18, 30], [19, 30], [5, 30], [6, 30], [31, 22], [32, 22], [28, 32], [28, 33]]) L.gap(...c);
-    L.door(750, [[12, 18], [12, 19]], 'Queen’s Park'); L.door(750, [[18, 28], [19, 28]], 'The Rushes'); L.door(1000, [[25, 15], [25, 16]], 'the bell foundry'); L.door(750, [[5, 27], [6, 27]], 'The Rushes'); L.door(1000, [[31, 20], [32, 20]], 'the station'); L.door(1000, [[25, 32], [25, 33]], 'the station');
-    for (const w of [[15, 11], [22, 11], [12, 14, 2], [12, 24, 2], [25, 21, 2], [0, 14], [0, 23], [3, 11], [7, 11], [8, 35], [14, 35], [21, 35], [3, 32], [31, 7], [36, 7], [39, 13, 3], [39, 26, 3], [39, 31, 3], [30, 35], [34, 35]]) L.win(...w);
-    const paint = (x0, z0, x1, z1, m, col) => { for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) L.fm.set([m, ...C(col)], L.I(x, z) * 4); };
-    paint(5, 12, 6, 26, 0, '#b09a78'); paint(7, 18, 9, 19, 0, '#b09a78'); paint(36, 23, 37, 34, 7, '#5a5046'); paint(33, 12, 34, 15, 2, '#6a5e54');
-    const T = (k, x, z, o = {}) => { L[/tree|lamp|phone|bigbell|column|bandstand|conifer/.test(k) ? 'tall' : 'low'](x, z); if (!o.off) L.things.push({ k, x: L.world(x, z)[0], z: L.world(x, z)[1], ...o }); };
-    /* market: four rows of stalls with a clear run up the middle */
-    for (const [x, z, c] of [[14, 14, 0], [15, 14, 3], [22, 14, 1], [23, 14, 0], [15, 17, 3], [21, 18, 0], [22, 18, 3], [15, 22, 0], [16, 22, 1], [22, 23, 3], [21, 23, 0], [15, 26, 2]]) T('stall', x, z, { c }); T('lamp', 13, 20); T('lamp', 24, 13); T('lamp', 24, 25); T('lamp', 17, 12); T('post', 13, 27);
-    /* Queen's Park */
-    T('bandstand', 2, 20, { dx: 1 }); for (const c of [[3, 20], [2, 21], [3, 21]]) T('bandstand', ...c, { off: 1 }); T('tree', 1, 12); T('tree', 8, 12); T('tree', 8, 24); T('tree', 1, 26); T('conifer', 8, 16); T('conifer', 1, 18); T('bed', 7, 14, { c: 0 }); T('bed', 7, 22, { c: 1 }); T('bench', 4, 17, { ry: -PI / 2 }); T('bench', 4, 25, { ry: -PI / 2 }); T('lamp', 7, 20); T('lamp', 4, 13); for (const c of [[2, 14], [3, 14], [2, 15], [3, 15]]) L.pond(...c);
-    /* The Rushes */
-    T('car', 15, 33, { ry: PI / 2, c: '#2a4a6a' }); T('car', 16, 33, { off: 1 }); T('car', 10, 31, { ry: PI / 2, c: '#8a2a22' }); T('car', 11, 31, { off: 1 }); T('phone', 22, 31); T('lamp', 10, 34); T('lamp', 17, 31); T('lamp', 20, 34); T('barrel', 23, 31);
-    /* foundry */
-    T('bigbell', 30, 10, { s: 1.25 }); T('bigbell', 37, 17, { s: 1.5 }); T('bigbell', 30, 14, { s: 1 }); T('rack', 33, 18); T('rack', 34, 18); T('mould', 37, 12); T('mould', 30, 18); T('mould', 32, 10); for (const c of [[33, 13], [34, 13], [33, 14], [34, 14]]) { L.pond(...c); L.hot.add(L.I(...c)); }
-    /* Great Central */
-    for (const z of [25, 29, 33]) T('column', 31, z); T('trolley', 33, 31); T('bench', 30, 30, { ry: PI / 2 }); T('lamp', 34, 24); T('lamp', 34, 33); T('barrel', 29, 34); T('trolley', 33, 26);
-    L.put('phoenix', 13, 13, 1); L.put('bell', 20, 12, 2); L.put('matcha', 1, 16, 1); L.put('gacha', 4, 34, 1); L.put('oolong', 24, 34, 3); L.put('forge', 35, 10, 2); L.put('double', 29, 19, 1); L.put('gen', 29, 24, 1); L.put('signal', 34, 29, 3); L.put('chai', 32, 34, 0);
-    L.gun('buzz', 12, 22, 1); L.gun('drum', 25, 19, 3); L.gun('comet', 9, 14, 3); L.gun('long', 12, 30, 2); L.gun('star', 28, 12, 1); L.gun('comet', 28, 27, 1);
-    L.deco('sLMkt', 25, 24, 3, 2.7); L.deco('sPark', 12, 16, 1, 2.7); L.deco('sFound', 28, 18, 1, 2.7); L.deco('sRush', 9, 30, 2, 2.7); L.deco('sStn', 28, 29, 1, 2.7); L.deco('sPie', 23, 28, 0, 2.7);
-  }
+  name: 'Loughborough', short: 'Loughborough', jp: '', blurb: 'Bells, steam and a market that won’t shut. Mind the train.', ch: 1, title: 'Cast in Loughborough', start: [18, 25], yaw: 0, stage: [38, 41], real: 1, stopped: [6, 16], thumb: [[18.5, 27, 0, .2], ['ludd', 'monk', 'runner', 'annis']], look: [.21, 0]
+  , plan() {}
 });
 HUSK.push(HUSK[3]);
 
 const LBORO = {
   BRK: '#9a4a36', BR2: '#7c3e34', CRM: '#e6dcc2', ASH: '#ddd2b2', COP: '#6cb49c', PST: '#e4ddc8', GCR: '#1f4a36',
   signs(sign) { sign('sLMkt', 'MARKET PLACE', '#e8e4d8', '#15181a', 0); sign('sPark', 'QUEEN’S PARK', '#1f3a2c', '#e8dcb8', 0); sign('sFound', 'BELL FOUNDRY', '#8a1c1c', '#f0e4c8', 0); sign('sRush', 'THE RUSHES', '#e8e4d8', '#15181a', 0); sign('sStn', 'LOUGHBOROUGH', '#1f4a36', '#f0e8d0', 0); sign('sPie', 'PIES & STILTON', '#16110f', '#e0b04a', 0); },
-  layout() {
-    const H = TOWN.houses = [], R0 = seeded(1221), t = TOWN, add = (x0, z0, x1, z1, h, kind, col, mat, ax, f, o = {}) => H.push({ x0, z0, x1, z1, h, kind, col, mat, ax, f, id: H.length, ...o });
-    const row = (ax, a0, a1, b0, b1, f, seq) => { let a = a0, i = 0; while (a < a1 - .5) { let w = 5 + (R0() * 3 | 0); if (a1 - a - w < 4.5) w = a1 - a; const s = { br: ['shop', this.BRK, 4], b2: ['shop', this.BR2, 4], bh: ['home', this.BRK, 4], cr: ['shop', this.CRM, 0], st: ['shop', t.LIM, 22] }[seq[i++ % seq.length]], h = 3.3 + (R0() < .5 ? 2 : 1) * 2.75 + .5; add(ax === 'x' ? a : b0, ax === 'x' ? b0 : a, ax === 'x' ? a + w : b1, ax === 'x' ? b1 : a + w, h, ...s, ax, f); a += w; } };
-    add(26, 8, 50, 24, 0, 'thall', this.ASH, 22, 'x', '');
-    add(18, 40, 26, 56, 9.6, 'deco', this.CRM, 0, 'z', 'ew'); row('z', 22, 36, 18, 26, 'ew', ['br', 'cr']);
-    row('z', 22, 30, 50, 56, 'w', ['st']); row('z', 34, 56, 50, 56, 'w', ['br', 'cr', 'b2']); add(56, 14, 58, 42, 0, 'works', this.BRK, 4, 'z', ''); add(78, 14, 80, 42, 0, 'works', this.BRK, 4, 'z', ''); add(56, 14, 80, 16, 0, 'works', this.BRK, 4, 'x', ''); add(56, 40, 80, 42, 0, 'works', this.BRK, 4, 'x', '');
-    row('x', 26, 36, 56, 62, 'ns', ['cr', 'br']); row('x', 40, 50, 56, 62, 'ns', ['b2', 'st']); row('x', 14, 26, 54, 62, 'ns', ['bh', 'cr']); add(0, 54, 10, 62, 8.8, 'home', this.BR2, 4, 'x', 'ns');
-    add(50, 56, 58, 64, 8.8, 'home', this.BRK, 4, 'z', 'ew'); add(50, 68, 58, 72, 8.8, 'shop', this.BR2, 4, 'z', 'ew'); add(56, 42, 58, 56, 6, 'bridge', this.BR2, 4, 'z', ''); add(-2, 60, 8, 72, 9, 'home', this.BRK, 4, 'z', 'e'); row('x', 8, 52, 70, 80, 'n', ['br', 'cr', 'b2', 'st', 'br', 'cr']);
-    add(56, 42, 80, 46, 0, 'bridge', this.BR2, 4, 'x', ''); add(56, 70, 80, 72, 0, 'bridge', this.BR2, 4, 'x', ''); add(-1, 22, 2, 54, 0, 'rail', this.PST, 0, 'z', ''); add(0, 21, 18, 24, 0, 'rail', this.PST, 0, 'x', '');
-  },
   /* round-headed window in the local wall frame */
   round(g, x, y0, w, ys, o = {}) {
     const P = [[-w / 2, y0], [-w / 2, ys]], n = 8; for (let i = 1; i < n; i++) { const a = PI - i / n * PI; P.push([Math.cos(a) * w / 2, ys + Math.sin(a) * w / 2]); } P.push([w / 2, ys], [w / 2, y0]);
@@ -55,7 +22,7 @@ const LBORO = {
   rails(g, x0, x1, y, z, h, col, step = .5) { g.set(C(col), 0); g.box((x0 + x1) / 2, y + .08, z, x1 - x0, .16, .3); g.box((x0 + x1) / 2, y + h - .07, z, x1 - x0, .14, .34); const n = Math.round((x1 - x0) / step); for (let i = 0; i <= n; i++) g.box(x0 + (x1 - x0) * i / n, y + h / 2, z, i % 6 ? .13 : .34, h - .2, i % 6 ? .13 : .32); },
   /* ---- buildings of its own; true = drawn here ---- */
   house(L, g, h, S, face) {
-    if (h.kind === 'thall') { this.townhall(g); return true; } if (h.kind === 'works' || h.kind === 'rail' || h.kind === 'bridge') return true;
+    if (h.kind === 'thall') { g.at(h.x0 - 26, 0, h.z0 - 8, 0, 0, 0, () => this.townhall(g)); return true; } if (h.kind === 'works' || h.kind === 'rail' || h.kind === 'bridge') return true; if (h.kind === 'allsaints') { BORO.allsaints(g, h); return true; }
     if (h.kind !== 'deco') return false;
     const cx = (h.x0 + h.x1) / 2, cz = (h.z0 + h.z1) / 2; g.set(C(h.col), 0); g.box(cx, (WH + h.h) / 2, cz, h.x1 - h.x0, h.h - WH, h.z1 - h.z0);
     face('w', W2 => { for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) TOWN.sash(g, -W2 / 2 + 1.4 + i * 2.6, 5 + j * 2.7, 1, 1.4, S() < .1); });
@@ -148,21 +115,6 @@ const LBORO = {
     if (t.k === 'stall' && t.c === 3) { t.c = 0; t.y = 1; } return false;
   },
   bunting(g, x0, x1, z, y, S) { const N = 22, P = i => { const t = i / N; return [lerp(x0, x1, t), y - 1.5 * 4 * t * (1 - t) * .5, z]; }, cs = ['#d8343a', '#f0c83a', '#7a3a9a', '#3a9ac8', '#e8e4d8', '#e87a2a']; g.set(C('#2a2624'), 0); for (let i = 0; i < N; i += 2) g.tube(P(i), P(i + 2), .015, .015, 4); for (let i = 0; i < N; i++) { const a = P(i + .15), b = P(i + .85), m = P(i + .5); g.set(C(cs[i % 6]), 17); g.poly([a, b, [m[0], m[1] - .62, m[2] + .08]], m[0], m[1], -99); } },
-  scenery(L, g, S) {
-    for (const h of TOWN.houses) TOWN.house(L, g, h, S); for (const t of L.things) TOWN.thing(L, g, t, S); this.hall(L, g, S); this.station(L, g, S); this.carillon(g, 11, 4);
-    for (const [z, y] of [[28, 7], [34, 7.2], [40, 7], [46, 7.2], [52, 7]]) this.bunting(g, 26, 50, z, y, S); for (const x of [14, 26, 38, 48]) { g.at(0, 0, 0, 0, 0, 0, () => { const N = 8; for (let i = 0; i < N; i++) { const a = 62 + i, m = a + .5; g.set(C(['#d8343a', '#f0c83a', '#3a9ac8', '#e87a2a'][i % 4]), 17); g.poly([[x, 6.4, a + .1], [x, 6.4, a + .9], [x + .05, 5.85, m]], x - 9, 6, m); } g.set(C('#2a2624'), 0); g.box(x, 6.42, 66, .03, .03, 8); }); }
-    g.set(C('#4c5a30'), 7); g.poly([[-300, -.14, -300], [380, -.14, -300], [380, -.14, 380], [-300, -.14, 380]], 0, -9, 0);
-    /* trees round the tower and beyond the railings */
-    for (const [x, z] of [[-4, 12], [-8, 0], [0, -10], [22, 10], [26, -6], [12, -16], [-7, 24], [-9, 34], [-7, 44], [-10, 52], [-16, 18], [-18, 38]]) { const k = 1.5 + S() * .6; g.set(C('#4a3a2e'), 0); g.at(x, 0, z, 0, 0, 0, () => { g.cyl(.3 * k, .16 * k, 3.6 * k, 7); for (let j = 0; j < 4; j++) L.crown(g, (S() - .5) * 3 * k, (3.8 + S() * 1.6) * k, (S() - .5) * 3 * k, 1.5 * k, ['#c8782a', '#8a7a2a', '#b85a24', '#6a7a34'][(j + (x & 3)) % 4], S, 44); }); }
-    /* All Saints, its tall tower over the rooftops */
-    g.at(84, 0, -46, 0, 0, 0, () => { g.set(C('#a89478'), 22); g.box(0, 17, 0, 11, 34, 11); for (const a of [-1, 1]) for (const b of [-1, 1]) { g.box(a * 5.4, 15, b * 5.4, 1.8, 30, 1.8); g.at(a * 5.2, 0, b * 5.2, 0, 0, 0, () => TOWN.pinnacle(g, 0, 33.8, 0, 6.5, 1.5)); } for (const r of [0, PI / 2, -PI / 2]) g.at(0, 0, 0, 0, r, 0, () => g.at(0, 0, 5.52, 0, 0, 0, () => { for (const s of [-1, 1]) TOWN.gothic(g, s * 1.9, 23, 2, 29, { m: 1, glass: '#1a1a1c', t: .16 }); g.set(C('#c0ac8c'), 0); for (const y of [11, 21.5, 33.6]) g.box(0, y, .1, 11.6, .4, .5); for (let i = 0; i < 8; i++) g.box(-4.9 + i * 1.4, 34.7, -.1, .8, 1.3, .5); })); g.set(C('#a89478'), 22); g.box(0, 6, 22, 14, 12, 34); });
-    /* the November fair past the end of the street: big wheel and helter-skelter */
-    g.at(20, 16, 112, 0, .2, 0, () => { const N = 24, r = 14; for (let i = 0; i < N; i++) { const a = i / N * TAU; g.set(C(i % 2 ? '#f0c83a' : '#d8343a'), 12); g.at(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a, () => g.box(0, 0, 0, .4, r * TAU / N + .1, .5)); if (i % 3 === 0) { g.set(C('#e8e4d8'), 0); g.at(Math.cos(a) * r / 2, Math.sin(a) * r / 2, 0, 0, 0, a, () => g.box(0, 0, 0, r, .16, .2)); g.set(C(['#d8343a', '#3a9ac8', '#f0c83a', '#7a3a9a'][i / 3 % 4]), 0); g.box(Math.cos(a) * r, Math.sin(a) * r - 1.4, 0, 1.9, 1.7, 1.5, .2); } } g.set(C('#e8e4d8'), 0); for (const s of [-1, 1]) g.at(s * 4.6, -8, .8, 0, 0, s * .5, () => g.box(0, 0, 0, .8, 19, .8)); });
-    g.at(48, 0, 104, 0, 0, 0, () => { for (let i = 0; i < 9; i++) { g.set(C(i % 2 ? '#e8e4d8' : '#d8343a'), 0); g.cyl(3.4 - i * .22, 3.18 - i * .22, 2, 14, i * 2); } g.set(C('#f0c83a'), 0); g.cyl(2, .1, 3.4, 14, 18); g.set(C('#f0c83a'), 0); for (let i = 0; i < 40; i++) { const a = i * .5, y = 16.5 - i * .4, r = 4 - y * .1; g.at(Math.cos(a) * r, y, Math.sin(a) * r, 0, -a, 0, () => g.box(0, 0, 0, 1, .16, 2.1)); } });
-    /* brick rooftops and mill chimneys to the horizon */
-    for (let i = 0; i < 100; i++) { const a = i / 100 * TAU + S() * .1, r = 82 + S() * 75, x = 40 + Math.cos(a) * r, z = 42 + Math.sin(a) * r, w = 7 + S() * 7, d = 7 + S() * 4, h = 5 + S() * 4; if (Math.hypot(x - 84, z + 40) < 26) continue; g.at(x, 0, z, 0, S() * 3, 0, () => { g.set(C(['#7a4436', '#8a5240', '#6e5a4c'][i % 3]), 0); g.box(0, h / 2, 0, w, h, d); g.set(C(i % 2 ? '#454850' : '#6a3c30'), 3); for (const s of [-1, 1]) g.poly([[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [w / 2, h + 3, 0], [-w / 2, h + 3, 0]], 0, 0, 0); g.set(C('#7a4436'), 0); g.box(w / 2 - 1, h + 3, 0, .8, 2, .8); }); }
-    for (const [x, z, h] of [[140, 20, 40], [128, 78, 34], [-60, 110, 36], [96, 130, 30], [-70, -20, 28]]) { g.set(C('#7a4436'), 0); g.at(x, 0, z, 0, 0, 0, () => { g.cyl(2.6, 1.5, h, 12); g.set(C('#4a2c26'), 0); g.cyl(1.9, 1.9, 1.2, 12, h - 1); }); g.set(C('#6e4438'), 0); g.box(x + 14, 6, z + 4, 24, 12, 16); }
-  },
   /* ---- meshes ---- */
   meshes(M) {
     M('ladle', g => { g.set(C('#4a4440'), 15); g.tube([0, 0, .15], [0, -.2, -.42], .022, .022, 7); g.at(0, -.32, -.52, 0, 0, 0, () => { g.lathe([[-.13, .001], [-.13, .1], [.08, .145], [.1, .125], [.08, .001]], 14); g.set(C('#ff8a2a'), 12); g.cyl(.118, .118, .02, 14, .075); }); });
@@ -174,11 +126,11 @@ const LBORO = {
     M('cloth', g => g.lathe([[-.02, .001], [-.02, 1], [.02, 1], [.02, .001]], 12));
   },
   /* ---- the train: pull the signal, stand back ---- */
-  useSignal(p, C2) { C2(p.x, p.z, 2.8, { t: 'Signal the train', d: 'Clears the track. Stand on the platform', cost: 750, no: p.cd > 0 ? 'Next train in ' + Math.ceil(p.cd) : 0, go() { p.cd = 55; G.train = { z: -34, t: 0, hit: 0 }; A.hit('train', { top: 1, x: 74, z: 50, far: 40 }) || A.play('charge'); UI.call('Stand clear!'); SAY.on('train'); } }); },
+  useSignal(p, C2) { C2(p.x, p.z, 2.8, { t: 'Signal the train', d: 'Clears the track. Stand on the platform', cost: 750, no: p.cd > 0 ? 'Next train in ' + Math.ceil(p.cd) : 0, go() { p.cd = 55; G.train = { z: -34, t: 0, hit: 0 }; const O = BORO.SO; A.hit('train', { top: 1, x: 74 + O.x, z: 50 + O.z, far: 40 }) || A.play('charge'); UI.call('Stand clear!'); SAY.on('train'); } }); },
   stepTrain(dt) {
-    const T = G.train; if (!T) return; T.t += dt; if (T.t < 1.5) { G.shake = Math.max(G.shake, .12); return; } const o = T.z; T.z += 24 * dt; const a = T.z - 40, b = T.z + 6.2; /* back of the last coach, front of the engine */ G.shake = Math.max(G.shake, .4 * clamp(1.4 - Math.hypot(P.x - 74, 0) / 30, 0, 1));
-    const on = (x, z) => x > 72 && x < 76.2 && z > a && z < b && z > 45.5 && z < 70.5; for (const e of G.en) if (!e.dead && e.rise <= 0 && on(e.x, e.z)) { if (e.boss) { if (!T.boss) { T.boss = 1; hurtEnemy(e, 1500, false, 'boom'); e.stun = 2.5; } } else { e.hx = 0; e.hz = 1; hurtEnemy(e, 1e6, false, 'boom'); e.kz = 9; e.kx = rnd(-7, -2); T.hit++; } }
-    if (on(P.x, P.z) && !T.me) { T.me = 1; P.perf = 0; P.dashT = 0; hurtPlayer(65, 74, P.z - 3); P.vx = -20; P.vz = 6; } if (P.x > 72 && T.me && T.z < 110) P.vx = Math.min(P.vx, -9);
+    const T = G.train; if (!T) return; T.t += dt; const O = BORO.SO, px = P.x - O.x, pz = P.z - O.z, shake = v => { if (Math.hypot(px - 74, pz - 58) < 40) G.shake = Math.max(G.shake, v); }; if (T.t < 1.5) { shake(.12); return; } T.z += 24 * dt; const a = T.z - 40, b = T.z + 6.2; /* back of the last coach, front of the engine */ shake(.4 * clamp(1.4 - Math.hypot(px - 74, 0) / 30, 0, 1));
+    const on = (x, z) => x > 72 && x < 76.2 && z > a && z < b && z > 45.5 && z < 70.5; for (const e of G.en) if (!e.dead && e.rise <= 0 && on(e.x - O.x, e.z - O.z)) { if (e.boss) { if (!T.boss) { T.boss = 1; hurtEnemy(e, 1500, false, 'boom'); e.stun = 2.5; } } else { e.hx = 0; e.hz = 1; hurtEnemy(e, 1e6, false, 'boom'); e.kz = 9; e.kx = rnd(-7, -2); T.hit++; } }
+    if (on(px, pz) && !T.me) { T.me = 1; P.perf = 0; P.dashT = 0; hurtPlayer(65, 74 + O.x, P.z - 3); P.vx = -20; P.vz = 6; } if (px > 72 && px < 80 && T.me && T.z < 110) P.vx = Math.min(P.vx, -9);
     if (T.z > 125) { if (T.hit > 2) SAY.on('trainb'); G.train = null; }
   },
   /* ---- the dead ---- */
@@ -226,7 +178,7 @@ const LBORO = {
     for (const b of G.burns) { const a = Math.min(1, b.t / 1.4), f = 1 + .06 * Math.sin(t * 9 + b.x); R.P('soft', b.x, .03, b.z, b.r * 1.12, 0, 1, 0, 7, C('#1a0c08'), a * .8); R.P('glow', b.x, .045, b.z, b.r * f, 0, .98, 0, 7, C('#ff6a1a'), a * .75); R.P('glow', b.x, .3, b.z, b.r * .8, 0, 0, 0, 16, C('#ff8a3a'), a * .22); }
     for (const q of G.quakes) R.P('glow', q.x, .05, q.z, q.r, 0, .3, 0, 7, C('#ff7a3a'), .7);
     for (const e of G.en) if (e.ward > 0 && !e.dead && e.by && !e.by.dead) { const h = headOf(e), m = headOf(e.by), k = e.T.s; R.P('glow', e.x, e.y + 1.02 * k, e.z, .8 * k, t * .5, .035, 0, 2, C('#ffd87a'), .2); R.P('glow', m[0], m[1] - .4, m[2], .018, h[0], h[1] - .5, h[2], 5, C('#ffd87a'), .22); }
-    const T = G.train; if (T) { const lit = T.z > 20 && T.z < 80; R.draw('loco', X(IDENT, 74, 0, T.z), [1, 1, 1], -1); for (const o of [17.2, 32.4]) R.draw('coach', X(IDENT, 74, 0, T.z - o), [1, 1, 1], -1); if (lit) { R.light(74, 2.6, T.z + 9, 14, [1.3, 1.1, .7]); for (let i = 0; i < 2; i++) part({ x: 74 + rnd(-.2, .2), y: 4, z: T.z + 5, vx: rnd(-.8, .8), vy: rnd(2, 4), vz: 5, s0: .5, s1: 1.8, l: 1.2, ty: 3, k: 'soft', c: C('#d8d4cc') }); } else if (T.t < 1.6) R.light(74, 2.4, 47, 10, [.9 * T.t, .8 * T.t, .5 * T.t]); }
+    const T = G.train; if (T) { const O = BORO.SO, lit = T.z > 20 && T.z < 80, car = (m, z) => { if (z > 34 && z < 80) R.draw(m, X(IDENT, 74 + O.x, 0, z + O.z), [1, 1, 1], -1); }; car('loco', T.z); for (const o of [17.2, 32.4]) car('coach', T.z - o); if (lit) { R.light(74 + O.x, 2.6, T.z + 9 + O.z, 14, [1.3, 1.1, .7]); for (let i = 0; i < 2; i++) part({ x: 74 + O.x + rnd(-.2, .2), y: 4, z: T.z + 5 + O.z, vx: rnd(-.8, .8), vy: rnd(2, 4), vz: 5, s0: .5, s1: 1.8, l: 1.2, ty: 3, k: 'soft', c: C('#d8d4cc') }); } else if (T.t < 1.6) R.light(74 + O.x, 2.4, 47 + O.z, 10, [.9 * T.t, .8 * T.t, .5 * T.t]); }
   },
   /* ---- General Ludd ---- */
   boss(e, dt, { L, dx, dz, d, face, walk, say, rage }) {
