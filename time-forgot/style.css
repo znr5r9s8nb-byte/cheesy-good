@@ -48,7 +48,7 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 #rlives { position: absolute; left: calc(16px + var(--sl)); top: calc(10px + var(--st)); font-size: 30px; line-height: 1; letter-spacing: 3px; color: #ff3a52; text-shadow: 0 2px 0 #0c0810, 0 0 3px #0c0810; } #rlives.low { animation: rbeat .7s infinite alternate; }
 @keyframes rbeat { to { opacity: .45; } }
 #rscore { position: absolute; right: calc(68px + var(--sr)); top: calc(8px + var(--st)); text-align: right; text-shadow: 0 2px 0 #0c0810; } #rscore b { display: block; font: 400 26px/1.1 var(--disp); color: #fff; font-variant-numeric: tabular-nums; } #rscore small { font-size: 16px; color: var(--gold); }
-#rammo { position: absolute; left: calc(152px + var(--sl)); bottom: calc(10px + var(--sb)); text-shadow: 0 2px 0 #0c0810; display: flex; align-items: baseline; gap: 8px; } #rammo b { font: 400 34px/1 var(--disp); color: #fff; } #rammo small { font-size: 17px; color: var(--cream); }
+#rammo { position: absolute; left: calc(142px + var(--sl)); bottom: calc(10px + var(--sb)); text-shadow: 0 2px 0 #0c0810; display: flex; align-items: baseline; gap: 8px; } #rammo b { font: 400 34px/1 var(--disp); color: #fff; } #rammo small { font-size: 17px; color: var(--cream); }
 #rwarn i { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%; border: 4px solid #ffd23a; box-shadow: 0 0 0 2px #0c0810aa; } #rwarn i.now { border-color: #ff2038; border-width: 6px; }
 #hud #rfork { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: min(560px, 90%); pointer-events: auto; } #rfork[hidden] { display: none !important; }
 #rfork p { flex-basis: 100%; margin: 0; text-align: center; font: 400 26px/1.2 var(--disp); color: #fff; text-shadow: 0 2px 0 #0c0810; }
@@ -60,7 +60,7 @@ h2 { margin: 0 0 10px; font: 400 30px/1.1 var(--disp); color: var(--cream); } .h
 .res .stats[hidden] { display: none; }
 /* short screens (sideways with the browser bars showing): a smaller logo and tighter buttons, so the text stays readable */
 .short .title .logo { width: min(31%, 270px); } .short .title .acts { gap: 7px; } .short .title .btn { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
-#hud #rduck { position: absolute; left: calc(18px + var(--sl)); bottom: calc(14px + var(--sb)); width: 118px; height: 88px; padding: 0; overflow: hidden; pointer-events: auto; font: 700 24px/1.1 var(--disp); color: #fff; background: #0c0810c0; border: 3px solid #efe6dad0; border-radius: 16px; touch-action: none; }
+#hud #rduck { position: absolute; left: calc(18px + var(--sl)); bottom: calc(14px + var(--sb)); width: 108px; height: 78px; padding: 0; overflow: hidden; pointer-events: auto; font: 700 24px/1.1 var(--disp); color: #fff; background: #0c0810c0; border: 3px solid #efe6dad0; border-radius: 16px; touch-action: none; }
 #rduck small { display: block; font: 700 13px/1.2 system-ui, sans-serif; opacity: .8; } #rduck i { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--gold); transform-origin: left; }
 #hud #rduck.on { background: #3a2a10e0; } #hud #rduck.low { border-color: var(--gold); }
 .lefty #hud #rduck { left: auto; right: calc(18px + var(--sr)); } .lefty #rammo { left: calc(16px + var(--sl)); }
