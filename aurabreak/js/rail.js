@@ -7,22 +7,22 @@ const RAIL = {
   HP: { husk: 1.7, runner: 3.7, brute: 1.4, knight: 1.5, lamp: 2.1, hexer: 1.7 }, /* how fast each kind walks at you */
   WIND: { husk: 1.25, runner: .95, brute: 1.7, knight: 1.45, lamp: 1.3, hexer: .9 }, /* warning before it lands a blow */
   route() {
-    const S = (at, look, waves, o = {}) => ({ at, look, waves, ...o });
+    const C2 = (x, y) => SLEAFORD.snap(G.lv, x, y, OPEN.seen), S = (at, look, waves, o = {}) => ({ at: C2(...at), look: C2(...look), waves, ...o });
     return [
       { act: 'The Monument' },
-      S([68, 43], [58, 43], [['husk', 'husk'], ['husk', 'husk', 'husk']]),
-      S([55, 45], [44, 44], [['husk', 'runner', 'husk'], ['husk', 'husk', 'lamp']], { folk: 0, crate: 'buzz' }),
-      S([37, 42], [37, 30], [['husk', 'husk', 'knight'], ['runner', 'husk', 'runner'], ['brute', 'husk', 'husk']], { folk: 1 }),
+      S([788, 684], [760, 615], [['husk', 'husk'], ['husk', 'husk', 'husk']]),
+      S([740, 588], [700, 510], [['husk', 'runner', 'husk'], ['husk', 'husk', 'lamp']], { folk: 0, crate: 'buzz' }),
+      S([664, 405], [660, 330], [['husk', 'husk', 'knight'], ['runner', 'husk', 'runner'], ['brute', 'husk', 'husk']], { folk: 1 }),
       { fork: [
-        { n: 'Northgate', d: 'A long street. Runners', steps: [S([21, 43], [21, 30], [['runner', 'runner'], ['husk', 'runner', 'runner', 'husk']], { folk: 2 }), S([21, 16], [21, 4], [['lamp', 'husk', 'husk'], ['knight', 'runner', 'runner']], { crate: 'drum' })] },
-        { n: 'The churchyard', d: 'Graves. Things that throw', steps: [S([29, 24], [29, 14], [['husk', 'husk', 'husk'], ['hexer', 'husk', 'husk']], { folk: 3 }), S([36, 7], [46, 7], [['husk', 'husk', 'husk', 'husk'], ['knight', 'hexer', 'husk']], { crate: 'drum' })] }] },
+        { n: 'Northgate', d: 'A long street. Runners', steps: [S([660, 280], [660, 200], [['runner', 'runner'], ['husk', 'runner', 'runner', 'husk']], { folk: 2 }), S([664, 190], [658, 100], [['lamp', 'husk', 'husk'], ['knight', 'runner', 'runner']], { crate: 'drum' })] },
+        { n: 'Eastgate', d: 'Past the church. Things that throw', steps: [S([760, 340], [850, 305], [['husk', 'husk', 'husk'], ['hexer', 'husk', 'husk']], { folk: 3 }), S([860, 302], [960, 265], [['husk', 'husk', 'husk', 'husk'], ['knight', 'hexer', 'husk']], { crate: 'drum' })] }] },
       { act: 'The wharf' },
-      S([47, 8], [58, 8], [['husk', 'runner', 'husk'], ['lamp', 'lamp', 'husk']]),
-      S([57, 12], [57, 2], [['knight', 'husk', 'runner'], ['hexer', 'runner', 'runner'], ['brute', 'lamp']], { folk: 4, crate: 'buzz' }),
-      S([63, 9], [74, 9], [['husk', 'husk', 'runner', 'runner'], ['knight', 'knight', 'lamp']], { folk: 6, crate: 'heart' }),
-      S([61, 31], [47, 31], [['runner', 'husk', 'husk', 'runner'], ['knight', 'lamp', 'hexer'], ['brute', 'husk', 'husk']], { folk: 7, crate: 'drum' }),
+      S([760, 340], [800, 390], [['husk', 'runner', 'husk'], ['lamp', 'lamp', 'husk']]),
+      S([832, 450], [870, 510], [['knight', 'husk', 'runner'], ['hexer', 'runner', 'runner'], ['brute', 'lamp']], { folk: 4, crate: 'buzz' }),
+      S([885, 525], [930, 600], [['husk', 'husk', 'runner', 'runner'], ['knight', 'knight', 'lamp']], { folk: 6, crate: 'heart' }),
+      S([815, 402], [890, 372], [['runner', 'husk', 'husk', 'runner'], ['knight', 'lamp', 'hexer'], ['brute', 'husk', 'husk']], { folk: 7, crate: 'drum' }),
       { act: 'The Black Bull' },
-      S([37, 42], [37, 30], [], { boss: 1 })
+      S([712, 338], [715, 290], [], { boss: 1 })
     ];
   },
   full() { return [6, 5, 4][SET.diff]; },
@@ -31,7 +31,7 @@ const RAIL = {
     G.railNext = 1; newRun(5, false); OPEN.nt = .78;
     const L = G.lv, c = from || null, steps = this.route(); el('hud').classList.add('rail'); P.guns = [blankGun('pop')]; P.gi = 0; P.guns[0].res = 999; G.dropGap = 1e9; G.eff = 1; G.state = 'fight';
     Object.assign(this, { steps, i: c ? c.i : 0, st: null, path: null, pi: 0, lives: c ? c.lives : this.full(), max: this.full(), combo: 0, best: 0, saved: c ? c.saved : 0, lost: c ? c.lost : 0, civ: null, crate: null, queue: [], wave: 0, spT: 0, t: 0, inv: 0, hold: null, fork: null, overT: 0, won: 0, ended: 0, done: 0, civAt: 0, warns: [], act: c ? c.act : null, cp: c || null, taken: c ? c.taken : null, tries: c ? c.tries : 0 });
-    if (c) { steps.splice(0, steps.length, ...c.steps); P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(70, 48); P.yaw = -PI / 2; }
+    if (c) { steps.splice(0, steps.length, ...c.steps); P.score = c.score; G.kills = c.kills; G.crits = c.crits; G.shotsF = c.shotsF; G.shotsH = c.shotsH; [P.x, P.z] = c.pos; P.yaw = c.yaw; } else { [P.x, P.z] = L.world(...SLEAFORD.snap(L, 815, 775, OPEN.seen)); P.yaw = 0; }
     P.y = L.ground(P.x, P.z, 1, 3); P.pitch = 0; A.music('battle5'); this.next(); this.say(c ? 'Once more' : 'Tap a zombie to shoot it', c ? this.act : 'Don’t shoot the townsfolk');
   },
   say(a, b) { UI.banner(a, b || ''); },
@@ -46,10 +46,10 @@ const RAIL = {
   choose(i) { if (!this.fork) return; const o = this.fork.o[i]; this.fork = null; el('rfork').hidden = true; this.taken = o.n; this.steps.splice(this.i, 1, ...o.steps); A.play('ui'); this.say(o.n); this.next(); },
   /* shortest way over the map's squares, then pulled tight wherever there is a clear line */
   find(from, to) {
-    const L = G.lv, id = (x, z) => z * 80 + x, ok = (x, z) => x >= 0 && z >= 0 && x < 80 && z < 72 && L.walk(x * 2 + 1, z * 2 + 1), a = [clamp(from[0] >> 1, 0, 79), clamp(from[1] >> 1, 0, 71)], b = [to[0] >> 1, to[1] >> 1], prev = new Int32Array(80 * 72).fill(-1), q = [id(...a)]; prev[q[0]] = q[0];
-    for (let h = 0; h < q.length; h++) { const c = q[h], x = c % 80, z = c / 80 | 0; if (x === b[0] && z === b[1]) break; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const u = x + dx, v = z + dz; if (!ok(u, v) || prev[id(u, v)] >= 0 || dx && dz && (!ok(x + dx, z) || !ok(x, z + dz))) continue; prev[id(u, v)] = c; q.push(id(u, v)); } }
+    const L = G.lv, N = L.W - 10, M = L.H - 10, id = (x, z) => z * N + x, ok = (x, z) => x >= 0 && z >= 0 && x < N && z < M && L.walk(x * 2 + 1, z * 2 + 1), a = [clamp(from[0] >> 1, 0, N - 1), clamp(from[1] >> 1, 0, M - 1)], b = [to[0] >> 1, to[1] >> 1], prev = new Int32Array(N * M).fill(-1), q = [id(...a)]; prev[q[0]] = q[0];
+    for (let h = 0; h < q.length; h++) { const c = q[h], x = c % N, z = c / N | 0; if (x === b[0] && z === b[1]) break; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const u = x + dx, v = z + dz; if (!ok(u, v) || prev[id(u, v)] >= 0 || dx && dz && (!ok(x + dx, z) || !ok(x, z + dz))) continue; prev[id(u, v)] = c; q.push(id(u, v)); } }
     if (prev[id(...b)] < 0) return [to];
-    const cells = []; for (let c = id(...b); c !== id(...a); c = prev[c]) cells.push([c % 80 * 2 + 1, (c / 80 | 0) * 2 + 1]); cells.reverse(); if (!cells.length) return [to];
+    const cells = []; for (let c = id(...b); c !== id(...a); c = prev[c]) cells.push([c % N * 2 + 1, (c / N | 0) * 2 + 1]); cells.reverse(); if (!cells.length) return [to];
     const out = []; let at = from, i = 0; while (i < cells.length) { let j = cells.length - 1; while (j > i && !L.clearWalk(at[0], at[1], cells[j][0], cells[j][1], .7)) j--; at = cells[j]; out.push(at); i = j + 1; }
     return out;
   },

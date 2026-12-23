@@ -89,7 +89,8 @@ Plain JavaScript and WebGL 2. No libraries, no build step, no image or audio fil
 | `js/move.js` | Jumping, climbing, bouncing, zip lines and the view from behind |
 | `js/rail.js` | The Night Walk: route, camera, tap-to-shoot and the finale |
 | `js/taxi.js` | Trolley Taxi: fares, clock, steering and the route arrow |
-| `js/open.js` | The Open Town: map, townsfolk, day and night, climbing zombies |
+| `js/open.js` | The Open Town: townsfolk, day and night, climbing zombies |
+| `js/sleaford.js` | The central Sleaford map, traced from the real streets |
 | `js/map.js` | The fading radar |
 | `js/progress.js` | Round upgrades, rank, unlocks, contracts and the goal finder |
 | `js/story.js` | Dialogue and camera shots |
@@ -101,7 +102,7 @@ To run it locally, serve this folder with any web server, for example `python3 -
 
 Landmarks are modelled from public photographs and listed-building descriptions. Streets are shortened to play well and shop names are invented. No real people appear.
 
-- **Open Town:** Market Place, St Denys', Northgate, Eastgate, Westgate, Southgate, the River Slea, Navigation Wharf and the Hub, Money's Mill, Cogglesford Mill, the castle, the station and the Bass Maltings, pulled closer together than they really are. Roundel facts come from Wikipedia, Wikivoyage, the Lincolnshire Heritage Explorer and local history sites. The idea of roundels comes from the town's own "When in Sleaford" trail; ours are not in the same places.
+- **Open Town:** central Sleaford from the station to Northgate and from Westgate to Eastgate, about 350 m square. The street layout is traced from OpenStreetMap (© OpenStreetMap contributors) with distances roughly halved and roads widened. Building heights and materials follow North Kesteven District Council's conservation area appraisal. Shop fronts are invented. Roundel facts come from Wikipedia, Wikivoyage, the Lincolnshire Heritage Explorer and local history sites.
 - **Sleaford:** the Market Place under St Denys' Church. Ring the church bell to stun every zombie that hears it.
 - **Loughborough:** the Market Place and Town Hall, Queen's Park, the bell foundry, The Rushes and the Great Central station. Pull the signal and a steam train clears the track. The Carillon is a war memorial, so it stands outside the fighting and cannot be damaged.
 
