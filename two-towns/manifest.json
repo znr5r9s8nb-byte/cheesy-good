@@ -1,0 +1,12 @@
+{
+  "name": "Time Forgot: Two Towns",
+  "short_name": "Two Towns",
+  "description": "Explore Sleaford and Loughborough, wake them up, and drive the train between them.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#14403a",
+  "theme_color": "#14302a",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

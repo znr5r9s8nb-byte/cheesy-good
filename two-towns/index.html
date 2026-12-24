@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Time Forgot: Two Towns</title>
+<meta name="description" content="An open-world adventure in two real English market towns. Explore Sleaford and Loughborough, do jobs for the people stuck at eleven o'clock, and drive the steam train between them.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14302a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Two Towns">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cabin:ital,wght@0,600;0,700;1,600&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Game view"></canvas>
+  <div id="hud" hidden>
+    <div id="frame" hidden><i></i><i></i><i></i><i></i></div>
+    <div id="marker" hidden><i></i><span></span></div>
+    <div id="bub" hidden></div>
+    <div id="behind" hidden><i></i></div>
+    <div class="tl"><div id="clock"><span></span><b></b></div><div id="goal"><b></b><small></small><div><i hidden></i></div></div><div id="note" role="status"></div></div>
+    <div id="kick"></div>
+    <button id="mapb" data-b="map" aria-label="Open the map"><canvas id="map" aria-hidden="true"></canvas></button>
+    <button id="pause" data-b="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button id="use" data-b="use" hidden><b></b><small></small></button>
+    <div id="pads">
+      <div id="stick"><i></i></div>
+      <button id="bdash" data-b="dash"><svg viewBox="0 0 48 48"><path d="M22 8l18 16-18 16v-9h-7l7-7-7-7h7zM5 15h11l3 4H8zM3 22h13v4H3zM5 33l3-4h11l-3 4z"/></svg><small>Dodge</small></button>
+      <button id="bjump" data-b="jump" aria-label="Jump"><svg viewBox="0 0 48 48"><path d="M24 6l16 18H30v16H18V24H8z"/></svg><small>Jump</small></button>
+    </div>
+    <div id="banner"><b></b><span></span></div>
+    <div id="chime" role="status"><b></b><span></span><small></small></div>
+    <div id="fact" role="status" hidden><b></b><p></p><small></small></div>
+    <div id="snap"></div>
+  </div>
+  <div id="menu"></div>
+  <div id="wait" hidden><b></b><span>One moment</span></div>
+  <div id="load"><b>Two Towns</b><span>It is eleven o’clock. It has been for a while.</span></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/game.js"></script>
+<script src="js/move.js"></script>
+<script src="js/town.js"></script>
+<script src="js/lboro.js"></script>
+<script src="js/open.js"></script>
+<script src="js/sleaford.js"></script>
+<script src="js/boro.js"></script>
+<script src="js/places.js"></script>
+<script src="js/base.js"></script>
+<script src="js/line.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/world.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
